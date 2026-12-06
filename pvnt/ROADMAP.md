@@ -1,0 +1,14 @@
+# Research and roadmap
+
+Public projects reviewed for architectural ideas: [FRP](https://github.com/fatedier/frp), [Rathole](https://github.com/rathole-org/rathole), [Headscale](https://github.com/juanfont/headscale), [Tailscale](https://github.com/tailscale/tailscale), [NetBird](https://github.com/netbirdio/netbird), [Xray-core](https://github.com/XTLS/Xray-core), [sing-box](https://github.com/SagerNet/sing-box), [QUIC-Go](https://github.com/quic-go/quic-go), [Chisel](https://github.com/jpillora/chisel), [ZeroTier](https://github.com/zerotier/ZeroTierOne) and [cloudflared](https://github.com/cloudflare/cloudflared). References are research links, not claims that their code has been incorporated. Review upstream licenses before any reuse.
+
+## Priorities
+
+1. Verify native kernel data-plane behavior and complete real-node TCP/UDP integration tests.
+2. Evaluate queue management and resource overhead under sustained load; retain existing settings unless measured improvement and rollback are established.
+3. Validate safe lifecycle and explicit capabilities for external engines. Complete browser testing and durable operational monitoring.
+4. Evaluate coordinated MTU/MSS changes using verified evidence from both ends; current paired-MTU utility only recommends values.
+5. Research connection preservation and aggregate capacity. Multiple logical tunnels do not guarantee physical diversity. MPTCP applies to compatible TCP endpoints, not arbitrary UDP. Native QUIC and single-flow aggregation are unfinished research candidates, not required runtime dependencies.
+6. Run a 72-hour canary on representative hardware before production acceptance.
+
+Performance, stability, and low resource use are higher priorities than adding protocols or increasing version numbers. Any change must have measurable benefits and documented limitations.
