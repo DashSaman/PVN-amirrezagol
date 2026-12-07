@@ -1,0 +1,63 @@
+--- a/scripts/native-mark-lab.py
++++ b/scripts/native-mark-lab.py
+@@ -7,7 +7,7 @@
+ from pathlib import Path
+ P=Path(__file__).resolve();T='198.19.0.10';PORT=19489
+ spec=importlib.util.spec_from_file_location('native_plan',P.with_name('native-mark-plan.py'));mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+-def run(*args,check=True):return subprocess.run(args,capture_output=True,text=True,check=check,timeout=5)
++def run(*args,check=True,input=None):return subprocess.run(args,capture_output=True,text=True,check=check,timeout=5,input=input)
+ def ns(pid,*args):return run('nsenter','-t',str(pid),'-n',*args)
+ def stop(p):
+  if p.poll() is None:p.terminate()
+@@ -141,16 +141,13 @@
+   run('ip','addr','add',outer+'/30','dev',a);run('ip','link','set',a,'up');ns(pid,'ip','addr','add',remote+'/30','dev',b);ns(pid,'ip','link','set',b,'up')
+   run('ip','link','add',dev,'type','wireguard');ns(pid,'ip','link','add',peer,'type','wireguard')
+   keys=[];pubs=[]
+-  for side in ('edge','peer'):
+-   key=run('wg','genkey').stdout.strip();pub=subprocess.run(['wg','pubkey'],input=key+'\n',text=True,capture_output=True,check=True,timeout=5).stdout.strip()
+-   path=Path(td)/f'{side}-{n}.key';fd=os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
+-   with os.fdopen(fd,'w') as f:f.write(key+'\n')
+-   keys.append(str(path));pubs.append(pub)
+-  try:
+-   run('wg','set',dev,'listen-port',str(19000+n),'private-key',keys[0],'peer',pubs[1],'allowed-ips',gw+'/32,'+T+'/32','endpoint',remote+':'+str(19100+n))
+-   ns(pid,'wg','set',peer,'listen-port',str(19100+n),'private-key',keys[1],'peer',pubs[0],'allowed-ips',src+'/32','endpoint',outer+':'+str(19000+n))
+-  finally:
+-   for path in keys:Path(path).unlink(missing_ok=True)
++  for _ in range(2):
++   key=run('wg','genkey').stdout.strip();pub=run('wg','pubkey',input=key+'\n').stdout.strip()
++   keys.append(key);pubs.append(pub)
++  # The runner may confine wg's file reads. Pass ephemeral keys via stdin,
++  # never on the command line, and avoid persistent key files entirely.
++  run('wg','set',dev,'listen-port',str(19000+n),'private-key','/dev/stdin','peer',pubs[1],'allowed-ips',gw+'/32,'+T+'/32','endpoint',remote+':'+str(19100+n),input=keys[0]+'\n')
++  run('nsenter','-t',str(pid),'-n','wg','set',peer,'listen-port',str(19100+n),'private-key','/dev/stdin','peer',pubs[0],'allowed-ips',src+'/32','endpoint',outer+':'+str(19000+n),input=keys[1]+'\n')
+   run('ip','link','set',dev,'mtu','1380');ns(pid,'ip','link','set',peer,'mtu','1380')
+  run('ip','addr','add',src+'/30','dev',dev);run('ip','link','set',dev,'up')
+  ns(pid,'ip','addr','add',gw+'/30','dev',peer);ns(pid,'ip','link','set',peer,'up');ns(pid,'ip','link','set','lo','up');ns(pid,'ip','addr','add',T+'/32','dev','lo')
+--- a/scripts/test-native-echo.py
++++ b/scripts/test-native-echo.py
+@@ -1,5 +1,7 @@
+ #!/usr/bin/env python3
+ import importlib.util,socket,threading,unittest,time
++from unittest.mock import patch
++from types import SimpleNamespace
+ from pathlib import Path
+ p=Path(__file__).with_name('native-mark-lab.py');spec=importlib.util.spec_from_file_location('native_lab',p);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+ class Echo(unittest.TestCase):
+@@ -16,4 +18,17 @@
+   self.assertTrue(slots.acquire(False));self.assertTrue(slots.acquire(False));self.assertFalse(slots.acquire(False))
+  def test_closed_client_releases_slot(self):
+   slots=threading.BoundedSemaphore(1);slots.acquire();a,b=socket.socketpair();b.close();m.echo_connection(a,b'A',slots,.1);self.assertTrue(slots.acquire(False))
++class WireGuardKeyTransport(unittest.TestCase):
++ def test_ephemeral_keys_go_to_stdin_not_arguments_or_files(self):
++  keys=iter(['edge-secret','peer-secret']);pubs=iter(['edge-public','peer-public']);calls=[]
++  def fake(*args,**kwargs):
++   calls.append((args,kwargs))
++   if args==('wg','genkey'):return SimpleNamespace(stdout=next(keys)+'\n')
++   if args==('wg','pubkey'):return SimpleNamespace(stdout=next(pubs)+'\n')
++   return SimpleNamespace(stdout='')
++  with patch.object(m,'run',side_effect=fake):m.create_link(1,123,'pvn1','peer1','198.18.1.1','198.18.1.2','/unused',True)
++  setup=[(a,k) for a,k in calls if 'private-key' in a];self.assertEqual(len(setup),2)
++  for (args,kw),key in zip(setup,['edge-secret','peer-secret']):
++   self.assertEqual(args[args.index('private-key')+1],'/dev/stdin');self.assertEqual(kw['input'],key+'\n');self.assertNotIn(key,args)
++  self.assertEqual(setup[1][0][:4],('nsenter','-t','123','-n'))
+ if __name__=='__main__':unittest.main()
