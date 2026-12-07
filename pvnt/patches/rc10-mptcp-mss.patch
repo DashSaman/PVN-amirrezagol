@@ -1,0 +1,102 @@
+--- a/scripts/mptcp-failover-lab.py
++++ b/scripts/mptcp-failover-lab.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """Disposable two-link MPTCP lab. Proves one socket survives link loss, not WAN or TLS migration."""
+-import hashlib,json,os,pathlib,secrets,select,socket,subprocess,sys,time
++import hashlib,ipaddress,json,os,pathlib,secrets,select,socket,subprocess,sys,time
+ 
+ PROTO=getattr(socket,'IPPROTO_MPTCP',262)
+ PORT=19491
+@@ -17,7 +17,12 @@
+  for line in text.splitlines():
+   parts=line.split()
+   if len(parts)>=5 and parts[0]=='ESTAB':
+-   pairs.add(tuple(v.rsplit(':',1)[0] for v in parts[3:5]))
++   try:
++    local,remote=(v.rsplit(':',1) for v in parts[3:5])
++    if int(remote[1])!=PORT:continue
++    # iproute2 ss appends %interface to device-bound IPv4 subflows.
++    pairs.add(tuple(str(ipaddress.IPv4Address(v[0].split('%',1)[0])) for v in (local,remote)))
++   except (ValueError,IndexError):continue
+  return pairs
+ 
+ def receive(c,n):
+--- a/scripts/test-mptcp-failover-lab.py
++++ b/scripts/test-mptcp-failover-lab.py
+@@ -4,6 +4,9 @@
+ class Lab(unittest.TestCase):
+  def test_pairs(self):
+   self.assertEqual(m.tcp_pairs('ESTAB 0 0 198.18.11.1:50000 198.18.11.2:19491\nLISTEN 0 8 0.0.0.0:19491 0.0.0.0:*\nESTAB 0 0 198.18.12.1:50001 198.18.12.2:19491'),{(m.A1,m.B1),(m.A2,m.B2)})
++ def test_device_scoped_ipv4_and_unrelated_port(self):
++  rows='ESTAB 0 0 198.18.12.1%mpl2:51000 198.18.12.2:19491\nESTAB 0 0 198.18.11.1:51001 198.18.11.2:1234\nESTAB 0 0 broken:12 198.18.12.2:19491'
++  self.assertEqual(m.tcp_pairs(rows),{(m.A2,m.B2)})
+  def test_integrity(self):
+   a,b=socket.socketpair()
+   with a,b:
+--- a/scripts/link-lab.py
++++ b/scripts/link-lab.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """Disposable Linux namespaces only: real veth MTU/queue/transport checks.
+-No host interface, shared link, WAN, MSS firewall or qdisc performance claim.
++No host interface, shared link, WAN, firewall MSS clamp or qdisc performance claim.
+ """
+ import json,os,subprocess,sys,time,hashlib,socket,secrets,threading
+ from pathlib import Path
+@@ -44,9 +44,11 @@
+     data=c.recv(65536)
+     if not data:break
+     c.sendall(data)
+-def transfer():
++def transfer(mss_limit=None):
+  data=secrets.token_bytes(32768)
+  with socket.create_connection(('198.18.0.2',19488),timeout=2) as c:
++  mss=c.getsockopt(socket.IPPROTO_TCP,socket.TCP_MAXSEG)
++  if mss_limit is not None and not 0<mss<=mss_limit:raise RuntimeError('negotiated TCP MSS exceeds staged limit: '+str(mss))
+   c.sendall(data);c.shutdown(socket.SHUT_WR);reply=b''
+   while True:
+    b=c.recv(65536)
+@@ -56,6 +58,16 @@
+   assert hashlib.sha256(reply).digest()==hashlib.sha256(data).digest()
+  with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as u:
+   u.settimeout(2);x=secrets.token_bytes(1352);u.sendto(x,('198.18.0.2',19488));r,src=u.recvfrom(65536);assert src==('198.18.0.2',19488) and r==x
++ return mss
++
++def route_mss(dev,source,pid=None,limit=None):
++ args=('ip','route','replace','198.18.0.0/30','dev',dev,'proto','kernel','scope','link','src',source)
++ if limit is not None:args+=('advmss',str(limit))
++ (ns(pid,*args) if pid else run(*args))
++
++def route_state(pid=None):
++ args=('ip','-j','route','show','198.18.0.0/30')
++ return json.loads((ns(pid,*args) if pid else run(*args)).stdout)
+ 
+ def inside():
+  # Refuse any existing network interfaces. Only newly created names are touched.
+@@ -84,7 +96,24 @@
+   # Poll readiness without indefinitely waiting for a pipe line.
+   import select
+   if not select.select([server.stdout],[],[],5)[0] or server.stdout.readline().strip()!='READY':raise RuntimeError('echo server unavailable')
+-  transfer();report['tcp_udp_integrity']='pass'
++  normal=transfer();report['tcp_udp_integrity']='pass'
++  # Only synthetic connected routes: advertise a smaller MSS on BOTH peers
++  # and verify the actual connected TCP socket value, not just arithmetic.
++  old_routes=(route_state(),route_state(peer.pid));limit=1200
++  if normal<=limit:raise RuntimeError('baseline MSS too low for discriminating test')
++  try:
++   route_mss('pvntlab0','198.18.0.1',limit=limit)
++   route_mss('pvntlab1','198.18.0.2',peer.pid,limit)
++   measured=transfer(limit)
++   report['route_advmss']={'configured_both':limit,'tcp_maxseg_before':normal,'tcp_maxseg_after':measured,'scope':'isolated route advertisement; not firewall clamp'}
++  finally:
++   route_mss('pvntlab0','198.18.0.1')
++   route_mss('pvntlab1','198.18.0.2',peer.pid)
++   if (route_state(),route_state(peer.pid))!=old_routes:raise RuntimeError('route rollback mismatch')
++  restored=transfer()
++  if restored<=limit:raise RuntimeError('TCP MSS not restored')
++  report['route_advmss']['tcp_maxseg_restored']=restored
++  report['route_advmss']['rollback']='pass'
+   original=rootq('pvntlab0');assert original=='noqueue'
+   for q in ('fq','fq_codel','cake'):
+    r=run('tc','qdisc','replace','dev','pvntlab0','root',q,check=False)

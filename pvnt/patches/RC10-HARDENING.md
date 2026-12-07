@@ -43,3 +43,9 @@ Run [47944577846](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/4794
 New overlay rc10-mptcp-engine.patch.gz, raw SHA-256 5868007b0201e74966837dd8b0b0b6fe4cdee3aa9b24b19a32c929a367885fd1. Adds an isolated two-veth MPTCP experiment: require actual two subflows, send random verified payload, disable primary lab link, send new payload on the same socket, restore link and repeat. Local three helper tests passed, namespace execution blocked by local permission. Independent CI job is required; no product TLS-session continuity, aggregation or WAN claim.
 
 Engine lifecycle staging guard now opens the private directory once and uses a directory-relative no-follow lock, rejects hardlinked locks and invalid unit names. Nine local tests passed, including three new negative regressions. No external service started/stopped, no remote T6 or WaterWall deployment or full lifecycle proof. No production modification.
+
+## Device-scoped MPTCP parsing and route MSS experiment
+
+Run 47945926950 failed the two-link test before link interruption: ss showed both intended TCP subflows but appended %mpl2 to the second local IPv4 address, which the parser did not normalize. The new rc10-mptcp-mss.patch normalizes only valid IPv4 address fields and filters the exact synthetic peer port. Four local helper tests passed, including the scoped address regression and unrelated port rejection. This does not yet prove continuity after link interruption.
+
+The same patch extends the existing isolated link lab with bilateral route advmss=1200, actual TCP_MAXSEG readback, TCP/UDP payload verification, route restoration and a fresh connection after rollback. Python compilation passed locally. Privileged execution is reserved for a disposable CI runner; this is not a production firewall MSS clamp or actual WAN transaction. No customer server changes. New CI result pending.
