@@ -12,3 +12,7 @@ Public projects reviewed for architectural ideas: [FRP](https://github.com/fated
 6. Run a 72-hour canary on representative hardware before production acceptance.
 
 Performance, stability, and low resource use are higher priorities than adding protocols or increasing version numbers. Any change must have measurable benefits and documented limitations.
+
+## v0.10.0 progress and remaining gates
+
+Implemented bounded Netlink-assisted route audit, validated previous-policy recovery, standalone read-only agent, bounded graceful TCP shutdown, opt-in Telegram warnings and optional native MPTCP negotiation checks. Local standalone service control and A/B acceptance gate are available for staging only. Complete remote engine lifecycle (including T6), coordinated live MTU/MSS/qdisc changes, full WireGuard/Xray UDP verification, actual multi-subflow bandwidth aggregation, independent QUIC and 72/168-hour real-node testing remain unverified or unfinished. The Go module proxy was unreachable for QUIC dependency acquisition. No automatic production network tuning is enabled.

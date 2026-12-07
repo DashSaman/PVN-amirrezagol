@@ -1,6 +1,6 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v0.9.0.**
+**Engineering preview — latest archived version: v0.10.0.**
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation only; the proprietary source snapshots, binaries and reconstructed Git bundle are maintained separately. This publication is not a GitHub Release or a publication of the original Git tags.
 
@@ -24,7 +24,8 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 | [v0.6.0](versions/v0.6.0.md) | Dashboard efficiency | fd8c9ee |
 | [v0.7.0](versions/v0.7.0.md) | Adaptive monitoring | a42a0c8 |
 | [v0.8.0](versions/v0.8.0.md) | Read-only diagnostics and archive readiness | 831a4a8 |
-| [v0.9.0](versions/v0.9.0.md) | UltraLite NOC, read-only Doctor and bounded retry backoff | Local archive |
+| [v0.9.0](versions/v0.9.0.md) | UltraLite NOC, read-only Doctor and bounded retry backoff | 2398e35 |
+| [v0.10.0](versions/v0.10.0.md) | Netlink, policy recovery, read-only agent, optional MPTCP and alerts | 64d8841 |
 
 - [Architecture and requirements](ARCHITECTURE.md)
 - [Validation and acceptance](VALIDATION.md)
@@ -35,4 +36,4 @@ All hashes refer to separately retained ZIP files, not downloadable assets in th
 
 ## Source publication status
 
-Public source publication has been authorized by the owner. The original source bundle and the v0.1–v0.8 ZIP archives have been verified and prepared for import. The repository currently contains documentation only; the source and archive upload is still pending. See [publication instructions](PUBLISH.md) and [original Git object manifest](SOURCE-HISTORY.json).
+Public source publication has been authorized by the owner. The reconstructed source bundle now contains v0.1–v0.10 with ten local Git tags. ZIP archives are separately retained. The repository currently contains documentation only; the source and archive upload is still pending. See [publication instructions](PUBLISH.md) and [original Git object manifest](SOURCE-HISTORY.json).
