@@ -1,0 +1,119 @@
+name: PVNT RC.10 parallel isolated acceptance labs
+on:
+  push:
+    branches: [pvnt-review-rc10]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/pvnt-review-rc10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Verify and unpack source
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+      - name: Build and scan on disposable CI runner only
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          cd "$RUNNER_TEMP/pvnt-source"
+          bash scripts/build-reviewed.sh "$RUNNER_TEMP/pvnt-review"
+          cp "$RUNNER_TEMP/pvnt-review"/pvnt-linux-* .
+          python3 scripts/integration.py > "$RUNNER_TEMP/pvnt-review/integration.txt" 2>&1
+          python3 scripts/test-central-access-local.py > "$RUNNER_TEMP/pvnt-review/central-access.txt" 2>&1
+          python3 scripts/test-endpoint-admission-local.py > "$RUNNER_TEMP/pvnt-review/endpoint-admission.txt" 2>&1
+          for test in scripts/test-*.py; do
+            case "$test" in *-local.py) continue;; esac
+            python3 "$test"
+          done > "$RUNNER_TEMP/pvnt-review/python-tests.txt" 2>&1
+      - name: Retain unsigned reviewed build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc10-unsigned-review
+          path: ${{ runner.temp }}/pvnt-review/
+          retention-days: 7
+          if-no-files-found: error
+  native:
+    if: github.ref == 'refs/heads/pvnt-review-rc10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        transport: [veth, wireguard]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and unpack source
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+      - name: Verify pinned Xray release
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-evidence" "$RUNNER_TEMP/xray"
+          curl --proto '=https' --tlsv1.2 --fail --location --max-time 120 'https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip' -o "$RUNNER_TEMP/xray.zip"
+          echo "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82  $RUNNER_TEMP/xray.zip" | sha256sum -c -
+          unzip -j "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
+          chmod 755 "$RUNNER_TEMP/xray/xray"
+      - name: Prepare WireGuard on disposable runner
+        if: matrix.transport == 'wireguard'
+        run: |
+          if ! command -v wg >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends wireguard-tools; fi
+          sudo modprobe wireguard
+      - name: Run isolated Xray TCP UDP lab
+        env:
+          TRANSPORT: ${{ matrix.transport }}
+        run: |
+          args=()
+          if [[ "$TRANSPORT" == wireguard ]]; then args+=(--wireguard); fi
+          sudo unshare -n python3 "$RUNNER_TEMP/pvnt-source/scripts/native-mark-lab.py" --inside "$RUNNER_TEMP/xray/xray" "${args[@]}" > "$RUNNER_TEMP/native-evidence/result.txt" 2>&1
+      - name: Retain actual lab receipts, including any failure output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc10-native-${{ matrix.transport }}
+          path: ${{ runner.temp }}/native-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+  queue:
+    if: github.ref == 'refs/heads/pvnt-review-rc10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify and unpack source
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+      - name: Run isolated HTB queue comparison
+        run: |
+          mkdir -p "$RUNNER_TEMP/queue-evidence"
+          sudo modprobe sch_htb
+          sudo modprobe sch_fq_codel
+          sudo unshare -n python3 "$RUNNER_TEMP/pvnt-source/scripts/queue-ab-lab.py" --inside > "$RUNNER_TEMP/queue-evidence/result.json" 2> "$RUNNER_TEMP/queue-evidence/run.log"
+      - name: Retain queue receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc10-queue-lab
+          path: ${{ runner.temp }}/queue-evidence/
+          retention-days: 7
+          if-no-files-found: warn
