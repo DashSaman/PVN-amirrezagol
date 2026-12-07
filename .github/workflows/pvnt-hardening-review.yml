@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Verify original source and both overlays
+      - name: Verify original source and all overlays
         run: |
           echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
           git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
@@ -23,7 +23,15 @@ jobs:
           echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
-          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         with:
           go-version: '1.27.x'
@@ -51,7 +59,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Verify original source and both overlays
+      - name: Verify original source and all overlays
         run: |
           echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
           git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
@@ -60,7 +68,15 @@ jobs:
           echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
-          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
       - name: Python unit tests
         run: |
           set -o pipefail
@@ -85,7 +101,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Verify original source and both overlays
+      - name: Verify original source and all overlays
         run: |
           echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
           git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
@@ -94,7 +110,15 @@ jobs:
           echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
-          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         with:
           go-version: '1.27.x'
@@ -115,3 +139,73 @@ jobs:
           name: pvnt-hardening-integration
           path: ${{ runner.temp }}/integration-evidence/
           retention-days: 7
+  browser:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Install isolated browser test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/pip" install 'playwright==1.57.0'
+          "$RUNNER_TEMP/browser-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Test live local dashboard and persisted policy rollback
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/browser-evidence"
+          cd "$RUNNER_TEMP/pvnt-source"
+          CGO_ENABLED=0 go build -o pvnt-linux-amd64 .
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p=Path('scripts/browser-test.py')
+          s=p.read_text()
+          edits=[
+            ("status_listen=f'127.0.0.1:{sp}',health_seconds=1", "status_listen=f'127.0.0.1:{sp}',policy_state_file=str(td/'policies.json'),health_seconds=1"),
+            ("executable_path='/usr/bin/chromium',", ""),
+            ("page.locator('#hold_seconds').fill('180')", "previous=next(r['policy']['hold_seconds'] for r in page.request.get(url+'/status').json() if r['id']=='DE');assert previous!=180;page.locator('#hold_seconds').fill('180')"),
+            ("includes('اعمال شد')", "includes('اعمال و ذخیره شد')"),
+            ("page.wait_for_timeout(5500);", "assert next(r['policy']['hold_seconds'] for r in page.request.get(url+'/status').json() if r['id']=='DE')==180;page.on('dialog',lambda dialog:dialog.accept());page.locator('#token').fill('x'*32);page.locator('#rollback').click();page.wait_for_function(\"document.getElementById('message').textContent.includes('بازگردانی شدند')\");assert next(r['policy']['hold_seconds'] for r in page.request.get(url+'/status').json() if r['id']=='DE')==previous;page.wait_for_timeout(5500);"),
+            ("'/mnt/data/PVNT-v0.10-dashboard-local.png'", repr(str(Path(os.environ['RUNNER_TEMP'])/'browser-evidence'/'dashboard.png'))),
+            ("browser.close()", "page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(250);assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert not errors,errors;browser.close()"),
+          ]
+          for a,b in edits:
+              if s.count(a)!=1: raise SystemExit('unexpected browser harness: '+a)
+              s=s.replace(a,b)
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          PY
+          "$RUNNER_TEMP/browser-venv/bin/python" scripts/browser-test.py 2>&1 | tee "$RUNNER_TEMP/browser-evidence/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-hardening-live-browser
+          path: ${{ runner.temp }}/browser-evidence/
+          retention-days: 7
+          if-no-files-found: warn
