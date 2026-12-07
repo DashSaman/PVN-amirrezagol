@@ -20,3 +20,7 @@ Implemented bounded Netlink-assisted route audit, validated previous-policy reco
 ## Integrated v0.16.0-preview.1
 
 Telemetry profiles, reusable UDP probe HMAC, partial quality score, admission rejection telemetry, read-only AutoTune capability inventory, repeated A/B gate and verified binary staging implemented. This does not close all milestones. Commercial readiness is blocked on actual encrypted data-plane and Xray UDP, live browser, real-node lifecycle, paired MTU/MSS and qdisc A/B, WAN throughput and recovery, hard-failure session continuity, independent security review and 168h soak. QUIC dependency inaccessible. No automatic live network tuning.
+
+## v0.16.0-preview.2
+
+Persistent authenticated probe sessions, unlocked route I/O with pending verification, PSI/conntrack diagnostics, fuzzing and continuous TCP staging runner implemented. Next: native Netlink route I/O and scoped privilege separation, safe startup isolation, additional chaos tests, supported Go and vulnerability checks, signing, production evidence. No automatic live network changes.

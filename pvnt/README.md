@@ -1,6 +1,6 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v0.16.0-preview.1.**
+**Engineering preview — latest archived version: v0.16.0-preview.2.**
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
@@ -27,6 +27,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 | [v0.9.0](versions/v0.9.0.md) | UltraLite NOC, read-only Doctor and bounded retry backoff | 2398e35 |
 | [v0.10.0](versions/v0.10.0.md) | Netlink, policy recovery, read-only agent, optional MPTCP and alerts | 64d8841 |
 | [v0.16.0-preview.1](versions/v0.16.0-preview.1.md) | Partial integrated pre-commercial preview, telemetry profiles and evidence gate | 690c1d6 |
+| [v0.16.0-preview.2](versions/v0.16.0-preview.2.md) | Persistent probes, bounded diagnostics and long-run staging | 788a8cb |
 
 - [Architecture and requirements](ARCHITECTURE.md)
 - [Validation and acceptance](VALIDATION.md)
@@ -37,4 +38,4 @@ All hashes refer to separately retained ZIP files, not downloadable assets in th
 
 ## Source publication status
 
-The owner authorized public source publication. [Download the Git source history bundle](source-history.bundle) containing all 11 archived version tags (v0.1–v0.10 and v0.16.0-preview.1). After downloading the raw bundle file, clone with `git clone source-history.bundle pvnt-source`, inspect `git tag`, and checkout the desired tag. SHA-256: `c588163a820c4138652a2b02adbf55d1e6c5259102edc3cb22ba5a13ad4b1993`. Separate ZIP archives and compiled binaries have not been uploaded. The original source history is contained in this bundle, not imported as this repository's branch history or tags. No production signoff.
+[Download the Git source history bundle](source-history.bundle) containing all 12 archived version tags (v0.1–v0.10, v0.16.0-preview.1 and preview.2). After downloading the raw file, run `git clone -b main source-history.bundle pvnt-source`, inspect `git tag`, and checkout the desired tag. SHA-256: `22e2cc09225a8ad40f28a5d1e39c4572a72ea1b9d98533a41d8a519d0abae91c`. Separate ZIP archives and compiled binaries have not been uploaded. Bundle refs are not independent GitHub Releases or tags. No production signoff.

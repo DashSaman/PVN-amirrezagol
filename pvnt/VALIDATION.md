@@ -27,3 +27,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## v0.16.0-preview.1
 
 52 Go tests under race detector passed; two privileged namespace tests passed separately (loopback only for route test; real Netlink events). 40 Python tests passed. Linux builds, go vet, local TCP/mTLS integration, local agent-central, offline Chromium fixture and verified binary staging passed. Release evidence gate remains blocked (5/19 checks with evidence present). All resource results are local and do not establish WAN/Hetzner performance.
+
+## v0.16.0-preview.2
+
+57 Go tests under race detector, 44 Python tests, two isolated namespace tests, 58,292 fuzz executions, vet, Linux builds, TCP/mTLS integration and offline browser fixture passed. Route namespace test is loopback-only. No real iperf3 run, WAN, supported Go rebuild or security approval. Commercial gate remains blocked: 5/19 evidence present.
