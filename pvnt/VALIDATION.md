@@ -59,3 +59,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.7 local evidence
 
 87 Go tests with race detector, three fuzz seed suites, 144 Python tests, six isolated namespace tests, vet, JS syntax, Linux builds and local TCP/mTLS integration passed. Actual SIGTERM cleanup with fixture process and established local port detection passed. Four generated offline peer configurations checked. Supported toolchain and scanner unavailable. Commercial evidence gate remains blocked at 6/22.
+
+## RC.8 local evidence
+
+92 Go tests, 144 Python tests, six isolated namespace tests, actual two-agent central access/audit integration, local TCP/mTLS, disposable veth TCP/UDP and MTU/queue rollback, vet and Linux builds passed. Local toolchain old; gate 6/22. RC.7 reviewed Go 1.27.4 artifact distinct. No real WAN, WG, Xray or security signoff.

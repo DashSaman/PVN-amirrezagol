@@ -52,3 +52,7 @@ Passive conflict and headroom inventory, prepare-before-guard startup, optional 
 ## RC.7 progress
 
 Bounded passive shadow review, actual-config resource coverage, reciprocal offline peer checks, improved test-process shutdown, and supported compiler metadata gate implemented. Production remains blocked; no additional data-plane feature activated or approved.
+
+## RC.8 progress
+
+Scoped read-only central RBAC and bounded audit, reduced edge probe scheduling overhead, disposable veth MTU/queue and rollback lab implemented. Native direct forwarding and real network optimization/acceptance remain open.
