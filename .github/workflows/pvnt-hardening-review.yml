@@ -141,7 +141,7 @@ jobs:
           retention-days: 7
   browser:
     if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
