@@ -24,3 +24,7 @@ Telemetry profiles, reusable UDP probe HMAC, partial quality score, admission re
 ## v0.16.0-preview.2
 
 Persistent authenticated probe sessions, unlocked route I/O with pending verification, PSI/conntrack diagnostics, fuzzing and continuous TCP staging runner implemented. Next: native Netlink route I/O and scoped privilege separation, safe startup isolation, additional chaos tests, supported Go and vulnerability checks, signing, production evidence. No automatic live network changes.
+
+## v1.0.0-rc.1-candidate
+
+Native effective-route lookup, cooperative ownership locks, optional offline per-group configuration, signature-verifying staging and lightweight NOC filters are implemented and locally tested. Candidate approval remains blocked; full privilege separation, native enumeration/mutation, real network and upgrade tests, supported build and independent security/signatures remain mandatory. No production changes.
