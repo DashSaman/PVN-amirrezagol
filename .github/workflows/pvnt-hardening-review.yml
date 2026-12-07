@@ -27,6 +27,10 @@ jobs:
           echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -72,6 +76,10 @@ jobs:
           echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -114,6 +122,10 @@ jobs:
           echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -160,6 +172,10 @@ jobs:
           echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
