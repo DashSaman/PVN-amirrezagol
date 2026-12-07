@@ -48,3 +48,7 @@ Optional headless controller and separate unprivileged read-only observer, guard
 ## RC.6 progress
 
 Passive conflict and headroom inventory, prepare-before-guard startup, optional partial quarantine recovery, guarded low-rate test runner, offline canary and reciprocal fresh MTU report validation implemented. No active tests on loaded customer servers. Do not treat unknown capacity or a passive preflight as deployment approval. All remaining real-node, transport and commercial gates stay open.
+
+## RC.7 progress
+
+Bounded passive shadow review, actual-config resource coverage, reciprocal offline peer checks, improved test-process shutdown, and supported compiler metadata gate implemented. Production remains blocked; no additional data-plane feature activated or approved.

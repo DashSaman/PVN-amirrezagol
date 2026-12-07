@@ -55,3 +55,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.6 local evidence
 
 87 Go tests with race detector, three fuzz seed suites, 119 Python tests, six isolated namespace tests, Go vet, local TCP/mTLS, JS syntax and Linux builds passed. Actual isolated occupied-UDP startup preserves unicast route. Local passive preflight blocked on unknown capacity. No actual WireGuard, Xray, netem or iperf3 run; Go upgrade failed DNS. Gate blocked at 6/22. No new UI or end-to-end resource benchmark.
+
+## RC.7 local evidence
+
+87 Go tests with race detector, three fuzz seed suites, 144 Python tests, six isolated namespace tests, vet, JS syntax, Linux builds and local TCP/mTLS integration passed. Actual SIGTERM cleanup with fixture process and established local port detection passed. Four generated offline peer configurations checked. Supported toolchain and scanner unavailable. Commercial evidence gate remains blocked at 6/22.
