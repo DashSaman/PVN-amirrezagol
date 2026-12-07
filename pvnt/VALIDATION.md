@@ -67,3 +67,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.9 local evidence
 
 97 Go tests, 150 Python unit tests, six isolated namespace tests, actual shared quota mTLS and central access integrations, local TCP/mTLS, disposable link lab and direct SO_MARK route-guard test passed. Old local toolchain; gate 6/22. RC.8 reviewed Go 1.27.4 artifact distinct. Xray/WG optional test not run locally; no WAN or security approval.
+
+## RC.10 local evidence
+
+98 Go tests, three fuzz seed suites, 155 Python tests, six isolated namespace tests and actual cross-UID observer, local TCP/mTLS and endpoint/central integration, native SO_MARK test, vet and Linux builds passed. Local queue bottleneck blocked: HTB unavailable. RC.9 reviewed build succeeded but its native lab failed and WG skipped. RC.10 old local toolchain; gate 6/22. No WAN or production change.

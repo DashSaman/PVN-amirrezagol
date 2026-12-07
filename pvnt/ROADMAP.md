@@ -60,3 +60,7 @@ Scoped read-only central RBAC and bounded audit, reduced edge probe scheduling o
 ## RC.9 progress
 
 Process-local shared endpoint admission, optional per-flow measured RTT send sizing, offline native-mark direct-Xray plan and disposable marked-socket test implemented. No live bandwidth-aware switching or direct Xray production approval.
+
+## RC.10 progress
+
+Accurate edge probe completion timestamps and stale-selection rejection, native lab timeout isolation, matched synthetic queue A/B harness. Remaining network and commercial gates stay open.

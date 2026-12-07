@@ -1,6 +1,6 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v1.0.0-rc.9-candidate (approval blocked).**
+**Engineering preview — latest archived version: v1.0.0-rc.10-candidate (approval blocked).**
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
@@ -37,6 +37,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 | [v1.0.0-rc.7-candidate](versions/v1.0.0-rc.7-candidate.md) | Shadow review, reciprocal inventory, bounded test termination, compiler gate | 7152364 |
 | [v1.0.0-rc.8-candidate](versions/v1.0.0-rc.8-candidate.md) | Scoped central access, bounded probes, isolated link lab | 90c3440 |
 | [v1.0.0-rc.9-candidate](versions/v1.0.0-rc.9-candidate.md) | Shared endpoint admission, TCP send sizing and native-mark lab | c6007e4 |
+| [v1.0.0-rc.10-candidate](versions/v1.0.0-rc.10-candidate.md) | Probe freshness, lab recovery and isolated queue comparison | 2100376 |
 
 - [Architecture and requirements](ARCHITECTURE.md)
 - [Validation and acceptance](VALIDATION.md)
@@ -47,4 +48,4 @@ All hashes refer to separately retained ZIP files, not downloadable assets in th
 
 ## Source publication status
 
-[Download the Git source history bundle](source-history.bundle) containing all 21 archived version tags. Download the raw file and run `git clone -b main source-history.bundle pvnt-source`, then inspect `git tag` and checkout the desired tag. SHA-256: `ebf0d276a5a9fe3f51ba682af6b68c0e58a906e012cc4da9c74b026d1f651038`. ZIP archives and compiled binaries remain separate. Bundle refs are not independent GitHub Releases or tags. RC.9 is a controlled staging candidate; no production signoff.
+[Download the Git source history bundle](source-history.bundle) containing all 22 archived version tags. Download the raw file and run `git clone -b main source-history.bundle pvnt-source`, then inspect `git tag` and checkout the desired tag. SHA-256: `ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`. ZIP archives and compiled binaries remain separate. Bundle refs are not independent GitHub Releases or tags. RC.10 is a controlled staging candidate; no production signoff.
