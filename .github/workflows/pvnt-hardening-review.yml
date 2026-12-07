@@ -50,6 +50,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -118,6 +122,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -183,6 +191,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -252,6 +264,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -326,6 +342,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -394,6 +414,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -457,6 +481,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -519,6 +547,10 @@ jobs:
           echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -542,5 +574,72 @@ jobs:
         with:
           name: pvnt-mptcp-mtls
           path: ${{ runner.temp }}/pvnt-mptcp-mtls/
+          retention-days: 7
+          if-no-files-found: warn
+  queue-cake-comparison:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+          cp "$GITHUB_WORKSPACE/pvnt/tests/browser-test.py" "$RUNNER_TEMP/pvnt-source/scripts/browser-test.py"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+          gzip -dc pvnt/patches/rc10-mptcp-engine.patch.gz > "$RUNNER_TEMP/mptcp-engine.patch"
+          echo "5868007b0201e74966837dd8b0b0b6fe4cdee3aa9b24b19a32c929a367885fd1  $RUNNER_TEMP/mptcp-engine.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-engine.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-engine.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+          gzip -dc pvnt/patches/rc10-mptcp-mtls.patch.gz > "$RUNNER_TEMP/mptcp-mtls.patch"
+          echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
+      - name: Compare FQ-CoDel and CAKE under isolated HTB workload
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/queue-cake"
+          cd "$RUNNER_TEMP/pvnt-source"
+          python3 scripts/test-queue-ab-lab.py
+          sudo unshare -n python3 scripts/queue-ab-lab.py --inside-cake 2>&1 | tee "$RUNNER_TEMP/queue-cake/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-queue-cake-comparison
+          path: ${{ runner.temp }}/queue-cake/
           retention-days: 7
           if-no-files-found: warn
