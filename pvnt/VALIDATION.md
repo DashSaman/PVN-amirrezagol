@@ -51,3 +51,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.5 local evidence
 
 82 Go tests and three fuzz seed suites under race detector, 98 Python tests, five isolated namespace tests, Go vet, Linux builds and local TCP/mTLS integration passed. Actual separate UID observer with CapEff=0 and controller-only secret denied; local live HTTP and read-only rejection passed. Actual TCP socket buffer readback passed. No live browser, systemd engine transition, production WireGuard or WAN claims. Commercial evidence gate blocked at 6/22.
+
+## RC.6 local evidence
+
+87 Go tests with race detector, three fuzz seed suites, 119 Python tests, six isolated namespace tests, Go vet, local TCP/mTLS, JS syntax and Linux builds passed. Actual isolated occupied-UDP startup preserves unicast route. Local passive preflight blocked on unknown capacity. No actual WireGuard, Xray, netem or iperf3 run; Go upgrade failed DNS. Gate blocked at 6/22. No new UI or end-to-end resource benchmark.

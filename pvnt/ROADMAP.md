@@ -44,3 +44,7 @@ Signed staging transaction and recovery, central bounded persistent health histo
 ## RC.5 progress
 
 Optional headless controller and separate unprivileged read-only observer, guarded standalone staging engine lifecycle and bounded outbound TCP buffer A/B knob implemented. Remaining: actual deployment and privilege tests with real kernel forwarding, direct Xray native data path, live bilateral and capacity-aware control, coordinated MTU/MSS and queue evidence, full engine lifecycle, optional transport modules, independent security and real-node validation. No live optimization applied.
+
+## RC.6 progress
+
+Passive conflict and headroom inventory, prepare-before-guard startup, optional partial quarantine recovery, guarded low-rate test runner, offline canary and reciprocal fresh MTU report validation implemented. No active tests on loaded customer servers. Do not treat unknown capacity or a passive preflight as deployment approval. All remaining real-node, transport and commercial gates stay open.
