@@ -43,3 +43,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.3 local results
 
 79 Go tests/suites under race detector, 71 Python unit tests, 5 namespace tests, 34,032 fuzz executions, vet, two architecture builds, local TCP/mTLS/crash/quota tests, fleet and offline browser fixture passed. 512 MiB local integrity test 9.964 Gbit/s; idle agent 6.832 MiB and 0.04517% of one core over two short sample intervals. Gate blocked 6/22; no real WAN, supported Go rebuild, independent security approval or soak.
+
+## RC.4
+
+79 Go tests under Race Detector, 90 Python unit tests, five isolated namespace tests, vet, Linux builds and local TCP/mTLS integration passed. Actual staging switch and rollback with ephemeral Ed25519 key passed. Offline browser passed; live HTTP blocked. Commercial gate 6/22 evidence present; no operational restart, real-WAN, official signature or production signoff.

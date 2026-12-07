@@ -36,3 +36,7 @@ Opt-in native route mutation and startup quarantine, stricter ownership, non-exe
 ## RC.3
 
 Native ownership enumeration, observer recovery, staggered probes, optional independent keys and device verification, per-route TCP quotas, fleet and bounded central observation history, offline SmartPath implemented. Remaining priorities: supported Go and independent security/signoff, isolated real WireGuard/Xray tests, privilege separation, direct forwarding, capacity and queue A/B, live paired changes and long soak. No global automatic tuning.
+
+## RC.4
+
+Signed staging transaction and recovery, central bounded persistent health history and repeated matched performance gate implemented. Operational restart/rollback, official signing, supported toolchain and real network evidence still pending. No new forwarding-engine changes.
