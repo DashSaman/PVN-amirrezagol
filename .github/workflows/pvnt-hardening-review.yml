@@ -46,6 +46,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -110,6 +114,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -171,6 +179,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -236,6 +248,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -306,6 +322,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -370,6 +390,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -429,6 +453,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -487,6 +515,10 @@ jobs:
           echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
