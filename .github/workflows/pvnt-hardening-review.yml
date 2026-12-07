@@ -1,0 +1,117 @@
+name: PVNT hardening parallel review
+on:
+  push:
+    branches: [pvnt-review-rc11-hardening]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reviewed-build:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and both overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Reviewed build and vulnerability scan
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          cd "$RUNNER_TEMP/pvnt-source"
+          bash scripts/build-reviewed.sh "$RUNNER_TEMP/review"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-hardening-unsigned-review
+          path: ${{ runner.temp }}/review/
+          retention-days: 7
+          if-no-files-found: warn
+  python:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and both overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+      - name: Python unit tests
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/python-evidence"
+          cd "$RUNNER_TEMP/pvnt-source"
+          for test in scripts/test-*.py; do
+            case "$test" in *-local.py) continue;; esac
+            echo "=== $test ==="
+            python3 "$test" || exit 1
+          done 2>&1 | tee "$RUNNER_TEMP/python-evidence/results.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-hardening-python
+          path: ${{ runner.temp }}/python-evidence/
+          retention-days: 7
+  integration:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and both overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" diff --check
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Actual loopback integration
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/integration-evidence"
+          cd "$RUNNER_TEMP/pvnt-source"
+          CGO_ENABLED=0 go build -o pvnt-linux-amd64 .
+          for test in scripts/integration.py scripts/test-endpoint-admission-local.py scripts/test-central-access-local.py; do
+            python3 "$test" 2>&1 | tee "$RUNNER_TEMP/integration-evidence/$(basename "$test").txt"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-hardening-integration
+          path: ${{ runner.temp }}/integration-evidence/
+          retention-days: 7
