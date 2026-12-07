@@ -23,3 +23,9 @@ New third overlay `rc10-soak-performance.patch.gz`: decompressed SHA-256 `81d7a1
 The earlier browser job failed during dependency setup, before UI tests ran: Playwright 1.57.0 does not support Ubuntu 26.04. Only the browser job is pinned to ubuntu-24.04; no product behavior was changed for this issue.
 
 New overlay rc10-evidence-identity.patch.gz, decompressed SHA-256 a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a, requires clean Git build metadata and the same source revision across reviewed architecture binaries. Paired MTU evidence rejects non-boolean completion flags, non-integer attempt counts and non-finite/non-numeric loss. Local 14 release-gate and 6 paired-MTU tests passed. No actual staging MTU or MSS transaction has been performed. No production modification; fresh CI required.
+
+## CSP-compatible browser and performance comparison
+
+Run 47943168519 installed Playwright on Ubuntu 24.04 but a string-based wait_for_function failed under the actual CSP (unsafe-eval prohibited). Replaced the live browser harness with locator assertions, checks for unchanged CSP, unauthorized write rejection, policy persistence and rollback, desktop/mobile layout. No product CSP or authorization weakening. Local Python compilation passed; local Chromium navigation was blocked by the environment (ERR_BLOCKED_BY_ADMINISTRATOR). The new live browser CI result is not yet known.
+
+The separate acceptance-compare helper now requires absolute candidate packet loss <=0.1% and host CPU <=85% in addition to relative comparisons. Six acceptance-compare and seven performance-gate local tests passed. These are conservative staging thresholds, not verified real WAN performance. No production modification.

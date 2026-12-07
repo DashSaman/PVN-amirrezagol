@@ -1,0 +1,35 @@
+diff --git a/scripts/acceptance-compare.py b/scripts/acceptance-compare.py
+--- a/scripts/acceptance-compare.py
++++ b/scripts/acceptance-compare.py
+@@ -5,7 +5,7 @@
+ import argparse,json,math,pathlib,sys
+ KEYS=('throughput_mbps','p95_rtt_ms','jitter_ms','loss_percent','host_cpu_percent','controller_rss_mib')
+ def valid(r):
+- if not isinstance(r,dict) or not isinstance(r.get('workload_id'),str) or not r['workload_id'] or not isinstance(r.get('duration_seconds'),int) or r['duration_seconds']<60 or r.get('integrity_verified') is not True:raise ValueError('same measured workload, >=60 seconds and data integrity required')
++ if not isinstance(r,dict) or not isinstance(r.get('workload_id'),str) or not r['workload_id'] or type(r.get('duration_seconds')) is not int or r['duration_seconds']<60 or r.get('integrity_verified') is not True:raise ValueError('same measured workload, >=60 seconds and data integrity required')
+  for k in KEYS:
+   x=r.get(k)
+   if type(x) not in (int,float) or not math.isfinite(x) or x<0:raise ValueError('missing/invalid measured '+k)
+@@ -14,7 +14,7 @@
+ def assess(base,new):
+  a,b=valid(base),valid(new)
+  if a['workload_id']!=b['workload_id'] or a['duration_seconds']!=b['duration_seconds']:raise ValueError('unmatched workload')
+- checks={'throughput_no_regression':b['throughput_mbps']>=.95*a['throughput_mbps'],'latency_no_regression':b['p95_rtt_ms']<=1.05*a['p95_rtt_ms'],'jitter_no_regression':b['jitter_ms']<=a['jitter_ms']+.1,'loss_no_regression':b['loss_percent']<=a['loss_percent']+.01,'cpu_no_regression':b['host_cpu_percent']<=a['host_cpu_percent']+1,'rss_no_regression':b['controller_rss_mib']<=a['controller_rss_mib']+1}
++ checks={'throughput_no_regression':b['throughput_mbps']>=.95*a['throughput_mbps'],'latency_no_regression':b['p95_rtt_ms']<=1.05*a['p95_rtt_ms'],'jitter_no_regression':b['jitter_ms']<=a['jitter_ms']+.1,'loss_no_regression':b['loss_percent']<=a['loss_percent']+.01,'cpu_no_regression':b['host_cpu_percent']<=a['host_cpu_percent']+1,'rss_no_regression':b['controller_rss_mib']<=a['controller_rss_mib']+1,'loss_absolute':b['loss_percent']<=0.1,'cpu_absolute':b['host_cpu_percent']<=85}
+  return {'status':'candidate_pass' if all(checks.values()) else 'candidate_rejected','checks':checks,'deltas':{k:b[k]-a[k] for k in KEYS},'note':'Illustrative conservative gate, not production acceptance; repeat multiple runs and perform soak. Never automatically applies a network change.'}
+ def main():
+  p=argparse.ArgumentParser(description=__doc__);p.add_argument('baseline');p.add_argument('candidate');a=p.parse_args()
+diff --git a/scripts/test-acceptance-compare.py b/scripts/test-acceptance-compare.py
+--- a/scripts/test-acceptance-compare.py
++++ b/scripts/test-acceptance-compare.py
+@@ -9,4 +9,10 @@
+   with self.assertRaises(ValueError):m.assess(a,dict(a,workload_id='other'))
+  def test_missing(self):
+   with self.assertRaises(ValueError):m.assess(a,dict(a,p95_rtt_ms=None))
++ def test_unsafe_equal_baselines(self):
++  for key,value in [('loss_percent',1),('host_cpu_percent',90)]:
++   with self.subTest(key=key):
++    bad=dict(a,**{key:value});self.assertEqual(m.assess(bad,bad)['status'],'candidate_rejected')
++ def test_boolean_duration(self):
++  with self.assertRaises(ValueError):m.assess(a,dict(a,duration_seconds=True))
+ if __name__=='__main__':unittest.main()
