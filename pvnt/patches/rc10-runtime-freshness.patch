@@ -1,0 +1,130 @@
+--- a/main.go
++++ b/main.go
+@@ -265,7 +265,10 @@
+ func gatewayConn(c Config, t *tls.Config, raw net.Conn) {
+ 	defer raw.Close()
+ 	s := tls.Server(raw, t)
+-	s.SetDeadline(time.Now().Add(c.timeout()))
++	deadline := time.Now().Add(c.timeout())
++	if e := s.SetDeadline(deadline); e != nil {
++		return
++	}
+ 	if e := s.Handshake(); e != nil {
+ 		return
+ 	}
+@@ -287,7 +290,7 @@
+ 		io.WriteString(s, "ERR\n")
+ 		return
+ 	}
+-	d := &net.Dialer{Timeout: c.timeout()}
++	d := &net.Dialer{Deadline: deadline}
+ 	applyTCPBuffer(d, c.TCPBufferKiB)
+ 	target, e := d.Dial("tcp", dest)
+ 	if e != nil {
+@@ -302,7 +305,9 @@
+ 	if _, e = io.WriteString(s, "OK\n"); e != nil {
+ 		return
+ 	}
+-	s.SetDeadline(time.Time{})
++	if e = s.SetDeadline(time.Time{}); e != nil {
++		return
++	}
+ 	relay(s, target, r, target)
+ }
+ 
+--- a/routing.go
++++ b/routing.go
+@@ -392,10 +392,18 @@
+ 		g.rank()
+ 	}
+ 	a := make([]int, 0, len(g.ranked))
+-	for _, i := range g.ranked {
+-		p := g.paths[i]
+-		if !p.down && !now.Before(p.retryAfter) {
+-			a = append(a, i)
++	// Keep the cached ranking within each class. A stale or degraded path
++	// remains a connection-tested fallback, but must not precede a fresh
++	// healthy path. No active stream or kernel route is changed here.
++	fresh := func(p *pathState) bool {
++		return g.probeFreshness <= 0 || (p.sampled && p.bad == 0 && p.freshAt(now, g.probeFreshness))
++	}
++	for _, preferred := range [...]bool{true, false} {
++		for _, i := range g.ranked {
++			p := &g.paths[i]
++			if !p.down && !now.Before(p.retryAfter) && fresh(p) == preferred {
++				a = append(a, i)
++			}
+ 		}
+ 	}
+ 	return a
+@@ -759,6 +767,7 @@
+ 	if g.active >= 0 {
+ 		r.Active = g.endpoints[g.active].ID
+ 	}
++	now := time.Now()
+ 	for i := range g.paths {
+ 		p := &g.paths[i]
+ 		st := "unknown"
+@@ -766,6 +775,8 @@
+ 			st = "recovering"
+ 		} else if p.down {
+ 			st = "down"
++		} else if p.sampled && g.probeFreshness > 0 && !p.freshAt(now, g.probeFreshness) {
++			st = "unknown"
+ 		} else if p.sampled && p.bad == 0 {
+ 			st = "healthy"
+ 		} else if p.bad > 0 {
+--- /dev/null
++++ b/runtime_freshness_test.go
+@@ -0,0 +1,51 @@
++package main
++
++import (
++	"reflect"
++	"testing"
++	"time"
++)
++
++func TestDialOrderFreshFirstWithoutChangingActive(t *testing.T) {
++	g := testGroup()
++	now := time.Now()
++	g.probeFreshness = 3 * time.Second
++	g.paths[0].observeAt(10, true, g.policy, now.Add(-4*time.Second))
++	g.paths[1].observeAt(50, true, g.policy, now)
++	g.active = 0
++	g.rank()
++	if got := g.order(now); !reflect.DeepEqual(got, []int{1, 0}) {
++		t.Fatalf("fresh path not preferred: %v", got)
++	}
++	if g.active != 0 {
++		t.Fatal("dial order changed active selection")
++	}
++	if got := g.snapshot().Paths[0].State; got != "unknown" {
++		t.Fatalf("stale path advertised as %s", got)
++	}
++	g.paths[1].retryAfter = now.Add(time.Second)
++	if got := g.order(now); !reflect.DeepEqual(got, []int{0}) {
++		t.Fatalf("stale emergency fallback or cooldown broken: %v", got)
++	}
++	g.paths[0].down = true
++	if got := g.order(now); len(got) != 0 {
++		t.Fatalf("down path retried: %v", got)
++	}
++}
++
++func TestDialOrderPreservesFreshRank(t *testing.T) {
++	g := testGroup()
++	now := time.Now()
++	g.probeFreshness = 3 * time.Second
++	g.paths[0].observeAt(50, true, g.policy, now)
++	g.paths[1].observeAt(10, true, g.policy, now)
++	g.active = 0
++	g.rank()
++	if got := g.order(now); !reflect.DeepEqual(got, []int{0, 1}) {
++		t.Fatalf("fresh active lost priority: %v", got)
++	}
++	g.paths[0].observeAt(0, false, g.policy, now)
++	if got := g.order(now); !reflect.DeepEqual(got, []int{1, 0}) {
++		t.Fatalf("degraded path preferred: %v", got)
++	}
++}

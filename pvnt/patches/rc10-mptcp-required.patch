@@ -1,0 +1,30 @@
+--- a/scripts/integration.py
++++ b/scripts/integration.py
+@@ -2,6 +2,7 @@
+ import json, pathlib, socket, ssl, subprocess, tempfile, time, threading, os
+ root=pathlib.Path(__file__).resolve().parents[1]
+ binary=root/'pvnt-linux-amd64'
++require_mptcp=os.environ.get('PVNT_REQUIRE_MPTCP')=='1'
+ with tempfile.TemporaryDirectory() as td:
+     d=pathlib.Path(td); pki=d/'pki'
+     subprocess.run([root/'scripts/make-pki.sh',pki],check=True)
+@@ -30,7 +31,7 @@
+     def start(name,c):
+         f=d/(name+'.json');f.write_text(json.dumps(c));subprocess.run([binary,'check','-config',f],check=True)
+         p=subprocess.Popen([binary,'run','-config',f],env={**os.environ,"PVNT_PANEL_TOKEN":"a"*32});procs.append(p);return p
+-    def tlsfiles(n):return dict(ca=str(pki/'ca.crt'),cert=str(pki/(n+'.crt')),key=str(pki/(n+'.key')),timeout_seconds=1,max_connections=64)
++    def tlsfiles(n):return dict(ca=str(pki/'ca.crt'),cert=str(pki/(n+'.crt')),key=str(pki/(n+'.key')),timeout_seconds=1,max_connections=64,multipath_tcp=require_mptcp)
+     def recv_exact(s,n):
+         buf=b''
+         while len(buf)<n:
+@@ -59,6 +60,10 @@
+         import urllib.request, urllib.error
+         base=f'http://127.0.0.1:{status}'
+         assert b'PVNETWORK' in urllib.request.urlopen(base+'/').read()
++        if require_mptcp:
++            states=json.load(urllib.request.urlopen(base+'/status',timeout=2))
++            assert all(r['mptcp_negotiated']>0 and r['mptcp_tcp_fallback']==0 and r['mptcp_unknown']==0 for r in states),states
++            print('PASS actual MPTCP negotiation on both mTLS route groups; loopback only, no subflow or aggregation claim',flush=True)
+         with socket.create_connection(('127.0.0.1',edge),timeout=4) as live:
+             assert recv_exact(live,1)==b'A';live.sendall(b'x'*10000);assert recv_exact(live,10000)==b'x'*10000
+             # The AUTO listener is full; the separate DE group must keep serving.
