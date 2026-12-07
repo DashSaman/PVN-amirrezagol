@@ -71,3 +71,14 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.10 local evidence
 
 98 Go tests, three fuzz seed suites, 155 Python tests, six isolated namespace tests and actual cross-UID observer, local TCP/mTLS and endpoint/central integration, native SO_MARK test, vet and Linux builds passed. Local queue bottleneck blocked: HTB unavailable. RC.9 reviewed build succeeded but its native lab failed and WG skipped. RC.10 old local toolchain; gate 6/22. No WAN or production change.
+
+## RC.10 independent CI evidence (2026-12-07 UTC)
+
+[Run 47938105574](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/47938105574) on review branch at `e0c4f09a455b9b55b5f8d063cb8b2f10b730f12d` verified bundle SHA-256 `ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9` and source commit `2100376057bcdba54a5d324fa3fd3f2d370b0565`. Three of four jobs succeeded; overall run failed. Downloaded evidence independently inspected:
+
+- Unsigned review artifact 16110594807: Go 1.27.4, race/vet, amd64/arm64 builds, local integration, scoped central access, shared endpoint admission and Python suites; govulncheck reported No vulnerabilities found. Both binary SHA-256 hashes independently recomputed and matched the receipt (amd64 `aa1967429165f3893f5e1a5150e71839fb2d508142a4ea82ba1db0face4fa05a`, arm64 `a962e86886647bde651184b2a23f27f2f41f37e5e83234b0e261750c97f31e13`). Not signed, not independent human security approval, not ARM64 runtime evidence.
+- Native veth artifact 16113066387: actual Xray 26.11.9 local SOCKS-to-freedom marked TCP/UDP, country selection, unchanged unmarked main routing, no main fallback on marked route loss, empty-table guard, recovery and IPv6 unreachable rules passed. Unencrypted veth only; not WAN or WireGuard.
+- Queue artifact 16111213801: three alternating 20 Mbps HTB A/B pairs, medians PFIFO vs FQ-CoDel P95 39.843 vs 1.923 ms, P99 41.007 vs 3.044 ms, payload 19.139 vs 19.126 Mbps, UDP probe loss 0% each; all six TCP integrity checks passed. Synthetic veth experiment, not evidence for live queue mutation or universal performance improvement. The receipt expressly says qualified_for_production=false.
+- WireGuard artifact 16112462943: failed during first `wg set` before end-to-end traffic. Original lab captured but did not print subprocess stderr; root cause remains unconfirmed. Review-branch commit `35f1f434572ba96635702e0732a94219c932af77` adds explicit stderr, isolated standalone WireGuard configuration preflight, and verified source export. No production service was changed; no new run result is claimed here.
+
+The published local commercial gate remains 6/22; the CI evidence must be formally mapped to complete gate criteria without treating partial or synthetic tests as commercial approval. No customer deployment, WAN validation, 168-hour soak, official signing or independent security approval has occurred.
