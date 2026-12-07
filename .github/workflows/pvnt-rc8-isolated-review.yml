@@ -1,0 +1,47 @@
+name: PVNT isolated RC.8 build review
+on:
+  push:
+    branches: [pvnt-review-rc8]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/pvnt-review-rc8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Verify and unpack source
+        run: |
+          echo '43c28ef4c010c9eb0d813d0d400eb9c720dd5f9fd806d9b58cb8d92313bef495  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '90c3440b37a8abbc4c650c559d8d337f4b16f653'
+      - name: Build and scan on disposable CI runner only
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          cd "$RUNNER_TEMP/pvnt-source"
+          bash scripts/build-reviewed.sh "$RUNNER_TEMP/pvnt-review"
+          cp "$RUNNER_TEMP/pvnt-review"/pvnt-linux-* .
+          python3 scripts/integration.py > "$RUNNER_TEMP/pvnt-review/integration.txt" 2>&1
+          python3 scripts/test-central-access-local.py > "$RUNNER_TEMP/pvnt-review/central-access.txt" 2>&1
+          for test in scripts/test-*.py; do
+            case "$test" in *test-agent-local.py|*test-release-local.py|*test-central-access-local.py) continue;; esac
+            python3 "$test"
+          done > "$RUNNER_TEMP/pvnt-review/python-tests.txt" 2>&1
+      - name: Retain unsigned reviewed build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc8-unsigned-review
+          path: ${{ runner.temp }}/pvnt-review/
+          retention-days: 7
+          if-no-files-found: error
