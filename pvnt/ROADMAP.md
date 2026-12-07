@@ -40,3 +40,7 @@ Native ownership enumeration, observer recovery, staggered probes, optional inde
 ## RC.4
 
 Signed staging transaction and recovery, central bounded persistent health history and repeated matched performance gate implemented. Operational restart/rollback, official signing, supported toolchain and real network evidence still pending. No new forwarding-engine changes.
+
+## RC.5 progress
+
+Optional headless controller and separate unprivileged read-only observer, guarded standalone staging engine lifecycle and bounded outbound TCP buffer A/B knob implemented. Remaining: actual deployment and privilege tests with real kernel forwarding, direct Xray native data path, live bilateral and capacity-aware control, coordinated MTU/MSS and queue evidence, full engine lifecycle, optional transport modules, independent security and real-node validation. No live optimization applied.

@@ -47,3 +47,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.4
 
 79 Go tests under Race Detector, 90 Python unit tests, five isolated namespace tests, vet, Linux builds and local TCP/mTLS integration passed. Actual staging switch and rollback with ephemeral Ed25519 key passed. Offline browser passed; live HTTP blocked. Commercial gate 6/22 evidence present; no operational restart, real-WAN, official signature or production signoff.
+
+## RC.5 local evidence
+
+82 Go tests and three fuzz seed suites under race detector, 98 Python tests, five isolated namespace tests, Go vet, Linux builds and local TCP/mTLS integration passed. Actual separate UID observer with CapEff=0 and controller-only secret denied; local live HTTP and read-only rejection passed. Actual TCP socket buffer readback passed. No live browser, systemd engine transition, production WireGuard or WAN claims. Commercial evidence gate blocked at 6/22.
