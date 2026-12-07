@@ -32,3 +32,7 @@ Native effective-route lookup, cooperative ownership locks, optional offline per
 ## RC.2 candidate
 
 Opt-in native route mutation and startup quarantine, stricter ownership, non-executing binary staging, artifact-bound evidence declarations, logical topology and lightweight soak recorder implemented. Do not deploy before supported toolchain, security review, official signatures and staging validation. Native enumeration, process privilege separation, real queue/MTU and WAN tests, engine lifecycle, fleet RBAC/audit and optional QUIC/multipath remain open.
+
+## RC.3
+
+Native ownership enumeration, observer recovery, staggered probes, optional independent keys and device verification, per-route TCP quotas, fleet and bounded central observation history, offline SmartPath implemented. Remaining priorities: supported Go and independent security/signoff, isolated real WireGuard/Xray tests, privilege separation, direct forwarding, capacity and queue A/B, live paired changes and long soak. No global automatic tuning.

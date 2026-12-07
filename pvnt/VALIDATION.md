@@ -39,3 +39,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## RC.2 candidate
 
 70 passing Go top-level tests under race detector, 62 Python unit tests, four isolated namespace tests, go vet, Linux amd64/arm64 builds, local TCP/mTLS integration, offline UI fixture and 15-second local telemetry smoke test passed. Native mutation tested only on loopback. ARM64 runtime and real VPS not tested. Gate remains blocked: 6/22 local evidence criteria, 16 pending.
+
+## RC.3 local results
+
+79 Go tests/suites under race detector, 71 Python unit tests, 5 namespace tests, 34,032 fuzz executions, vet, two architecture builds, local TCP/mTLS/crash/quota tests, fleet and offline browser fixture passed. 512 MiB local integrity test 9.964 Gbit/s; idle agent 6.832 MiB and 0.04517% of one core over two short sample intervals. Gate blocked 6/22; no real WAN, supported Go rebuild, independent security approval or soak.
