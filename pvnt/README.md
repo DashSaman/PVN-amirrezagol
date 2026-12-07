@@ -1,8 +1,8 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v0.10.0.**
+**Engineering preview — latest archived version: v0.16.0-preview.1.**
 
-Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation only; the proprietary source snapshots, binaries and reconstructed Git bundle are maintained separately. This publication is not a GitHub Release or a publication of the original Git tags.
+Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
 ## Goal
 
@@ -26,6 +26,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 | [v0.8.0](versions/v0.8.0.md) | Read-only diagnostics and archive readiness | 831a4a8 |
 | [v0.9.0](versions/v0.9.0.md) | UltraLite NOC, read-only Doctor and bounded retry backoff | 2398e35 |
 | [v0.10.0](versions/v0.10.0.md) | Netlink, policy recovery, read-only agent, optional MPTCP and alerts | 64d8841 |
+| [v0.16.0-preview.1](versions/v0.16.0-preview.1.md) | Partial integrated pre-commercial preview, telemetry profiles and evidence gate | 690c1d6 |
 
 - [Architecture and requirements](ARCHITECTURE.md)
 - [Validation and acceptance](VALIDATION.md)
@@ -36,4 +37,4 @@ All hashes refer to separately retained ZIP files, not downloadable assets in th
 
 ## Source publication status
 
-Public source publication has been authorized by the owner. The reconstructed source bundle now contains v0.1–v0.10 with ten local Git tags. ZIP archives are separately retained. The repository currently contains documentation only; the source and archive upload is still pending. See [publication instructions](PUBLISH.md) and [original Git object manifest](SOURCE-HISTORY.json).
+The owner authorized public source publication. [Download the Git source history bundle](source-history.bundle) containing all 11 archived version tags (v0.1–v0.10 and v0.16.0-preview.1). After downloading the raw bundle file, clone with `git clone source-history.bundle pvnt-source`, inspect `git tag`, and checkout the desired tag. SHA-256: `c588163a820c4138652a2b02adbf55d1e6c5259102edc3cb22ba5a13ad4b1993`. Separate ZIP archives and compiled binaries have not been uploaded. The original source history is contained in this bundle, not imported as this repository's branch history or tags. No production signoff.

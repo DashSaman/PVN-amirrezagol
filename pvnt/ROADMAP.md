@@ -16,3 +16,7 @@ Performance, stability, and low resource use are higher priorities than adding p
 ## v0.10.0 progress and remaining gates
 
 Implemented bounded Netlink-assisted route audit, validated previous-policy recovery, standalone read-only agent, bounded graceful TCP shutdown, opt-in Telegram warnings and optional native MPTCP negotiation checks. Local standalone service control and A/B acceptance gate are available for staging only. Complete remote engine lifecycle (including T6), coordinated live MTU/MSS/qdisc changes, full WireGuard/Xray UDP verification, actual multi-subflow bandwidth aggregation, independent QUIC and 72/168-hour real-node testing remain unverified or unfinished. The Go module proxy was unreachable for QUIC dependency acquisition. No automatic production network tuning is enabled.
+
+## Integrated v0.16.0-preview.1
+
+Telemetry profiles, reusable UDP probe HMAC, partial quality score, admission rejection telemetry, read-only AutoTune capability inventory, repeated A/B gate and verified binary staging implemented. This does not close all milestones. Commercial readiness is blocked on actual encrypted data-plane and Xray UDP, live browser, real-node lifecycle, paired MTU/MSS and qdisc A/B, WAN throughput and recovery, hard-failure session continuity, independent security review and 168h soak. QUIC dependency inaccessible. No automatic live network tuning.

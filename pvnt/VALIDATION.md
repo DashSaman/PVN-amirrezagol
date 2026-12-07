@@ -23,3 +23,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## v0.10.0 local evidence
 
 48 passing Go tests under the race detector; two privileged tests additionally run in a disposable user/network namespace (route test on loopback because dummy devices unavailable; real Netlink event received). Go vet and Linux amd64/arm64 builds passed. Local TCP/mTLS integration includes controlled shutdown drain with an existing stream, failover/recovery and country isolation. 22 Python tests passed (including mocked external-service lifecycle and A/B gate). Agent-to-central local HTTP integration passed; a short idle sample measured 6.746 MiB RSS and 0.120% of one core averaged over two five-second intervals after initial sample. Not a WAN, full controller, or Hetzner load benchmark. MPTCP test used TCP fallback; no aggregation demonstrated. Offline Chromium fixture including rollback UI passed; direct HTTP browser navigation blocked. Telegram transport tested against a mock; no messages to a real chat. No live server was modified.
+
+## v0.16.0-preview.1
+
+52 Go tests under race detector passed; two privileged namespace tests passed separately (loopback only for route test; real Netlink events). 40 Python tests passed. Linux builds, go vet, local TCP/mTLS integration, local agent-central, offline Chromium fixture and verified binary staging passed. Release evidence gate remains blocked (5/19 checks with evidence present). All resource results are local and do not establish WAN/Hetzner performance.
