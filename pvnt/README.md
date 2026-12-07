@@ -1,6 +1,6 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v1.0.0-rc.1-candidate (approval blocked).**
+**Engineering preview — latest archived version: v1.0.0-rc.2-candidate (approval blocked).**
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
@@ -29,6 +29,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 | [v0.16.0-preview.1](versions/v0.16.0-preview.1.md) | Partial integrated pre-commercial preview, telemetry profiles and evidence gate | 690c1d6 |
 | [v0.16.0-preview.2](versions/v0.16.0-preview.2.md) | Persistent probes, bounded diagnostics and long-run staging | 788a8cb |
 | [v1.0.0-rc.1-candidate](versions/v1.0.0-rc.1-candidate.md) | Native route lookup, cooperative locks, signed staging and NOC filters | 2de4674 |
+| [v1.0.0-rc.2-candidate](versions/v1.0.0-rc.2-candidate.md) | Optional native route mutation, quarantine, safe staging, topology and soak recorder | 1fcc52a |
 
 - [Architecture and requirements](ARCHITECTURE.md)
 - [Validation and acceptance](VALIDATION.md)
@@ -39,4 +40,4 @@ All hashes refer to separately retained ZIP files, not downloadable assets in th
 
 ## Source publication status
 
-[Download the Git source history bundle](source-history.bundle) containing all 13 archived version tags (v0.1–v0.10, preview.1, preview.2, and v1.0.0-rc.1-candidate). After downloading the raw file, run `git clone -b main source-history.bundle pvnt-source`, inspect `git tag`, and checkout the desired tag. SHA-256: `693efb8ac299f75575a487f17b3681c59bbe87a17588602fabdd199a18e4027e`. Separate ZIP archives and compiled binaries have not been uploaded. Bundle refs are not independent GitHub Releases or tags. The engineering candidate remains blocked on commercial evidence, supported Go and independent signing/security gates.
+[Download the Git source history bundle](source-history.bundle) containing all 14 archived version tags. After downloading the raw file, run `git clone -b main source-history.bundle pvnt-source`, inspect `git tag`, and checkout the desired tag. SHA-256: `84eb716deff4d30135d8a258eb55cb7dd6fa2d0f9acec7a5ef32cfdf99206e71`. Separate ZIP archives and compiled binaries have not been uploaded. Bundle refs are not independent GitHub Releases or tags. The engineering candidate remains blocked on commercial evidence, supported Go and independent signing/security gates.

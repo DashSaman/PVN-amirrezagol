@@ -35,3 +35,7 @@ Measure bidirectional throughput, concurrent connection churn, p50/p95/p99 RTT, 
 ## v1.0.0-rc.1-candidate
 
 62 passing top-level Go tests/fuzz seed suites, 3 separate isolated namespace tests, 53 Python tests, 55,706 fuzz executions, vet, both Linux builds, TCP/mTLS crash/recovery and offline UI passed locally. Benchmark native effective lookup 5,937 ns/op vs 1,305,873 ns/op for ip+JSON on isolated loopback. Gate 6/22 evidence present, 16 blocked; Go 1.23.2 unsupported, signed-stage tests used disposable keys only, no live VPS evidence or formal release signature.
+
+## RC.2 candidate
+
+70 passing Go top-level tests under race detector, 62 Python unit tests, four isolated namespace tests, go vet, Linux amd64/arm64 builds, local TCP/mTLS integration, offline UI fixture and 15-second local telemetry smoke test passed. Native mutation tested only on loopback. ARM64 runtime and real VPS not tested. Gate remains blocked: 6/22 local evidence criteria, 16 pending.

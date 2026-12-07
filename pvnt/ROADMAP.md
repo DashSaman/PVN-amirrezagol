@@ -28,3 +28,7 @@ Persistent authenticated probe sessions, unlocked route I/O with pending verific
 ## v1.0.0-rc.1-candidate
 
 Native effective-route lookup, cooperative ownership locks, optional offline per-group configuration, signature-verifying staging and lightweight NOC filters are implemented and locally tested. Candidate approval remains blocked; full privilege separation, native enumeration/mutation, real network and upgrade tests, supported build and independent security/signatures remain mandatory. No production changes.
+
+## RC.2 candidate
+
+Opt-in native route mutation and startup quarantine, stricter ownership, non-executing binary staging, artifact-bound evidence declarations, logical topology and lightweight soak recorder implemented. Do not deploy before supported toolchain, security review, official signatures and staging validation. Native enumeration, process privilege separation, real queue/MTU and WAN tests, engine lifecycle, fleet RBAC/audit and optional QUIC/multipath remain open.
