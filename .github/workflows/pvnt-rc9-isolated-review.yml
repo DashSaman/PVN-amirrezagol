@@ -1,0 +1,83 @@
+name: PVNT isolated RC.9 build and native lab review
+on:
+  push:
+    branches: [pvnt-review-rc9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.ref == 'refs/heads/pvnt-review-rc9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Verify and unpack source
+        run: |
+          echo 'ebf0d276a5a9fe3f51ba682af6b68c0e58a906e012cc4da9c74b026d1f651038  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = 'c6007e4e7770217a57fb67efb5f2f672f16147ac'
+      - name: Build and scan on disposable CI runner only
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.10.0
+          cd "$RUNNER_TEMP/pvnt-source"
+          bash scripts/build-reviewed.sh "$RUNNER_TEMP/pvnt-review"
+          cp "$RUNNER_TEMP/pvnt-review"/pvnt-linux-* .
+          python3 scripts/integration.py > "$RUNNER_TEMP/pvnt-review/integration.txt" 2>&1
+          python3 scripts/test-central-access-local.py > "$RUNNER_TEMP/pvnt-review/central-access.txt" 2>&1
+          python3 scripts/test-endpoint-admission-local.py > "$RUNNER_TEMP/pvnt-review/endpoint-admission.txt" 2>&1
+          for test in scripts/test-*.py; do
+            case "$test" in *-local.py) continue;; esac
+            python3 "$test"
+          done > "$RUNNER_TEMP/pvnt-review/python-tests.txt" 2>&1
+      - name: Retain unsigned reviewed build evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc9-unsigned-review
+          path: ${{ runner.temp }}/pvnt-review/
+          retention-days: 7
+          if-no-files-found: error
+  native-lab:
+    if: github.ref == 'refs/heads/pvnt-review-rc9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify source and pinned official Xray release
+        run: |
+          echo 'ebf0d276a5a9fe3f51ba682af6b68c0e58a906e012cc4da9c74b026d1f651038  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = 'c6007e4e7770217a57fb67efb5f2f672f16147ac'
+          mkdir -p "$RUNNER_TEMP/native-evidence" "$RUNNER_TEMP/xray"
+          curl --proto '=https' --tlsv1.2 --fail --location --max-time 120 'https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip' -o "$RUNNER_TEMP/xray.zip"
+          echo "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82  $RUNNER_TEMP/xray.zip" | sha256sum -c -
+          unzip -j "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
+          chmod 755 "$RUNNER_TEMP/xray/xray"
+      - name: Real Xray marked TCP UDP on disposable veth only
+        run: |
+          sudo unshare -n python3 "$RUNNER_TEMP/pvnt-source/scripts/native-mark-lab.py" --inside "$RUNNER_TEMP/xray/xray" > "$RUNNER_TEMP/native-evidence/xray-veth.json" 2>&1
+      - name: Real Xray marked TCP UDP over disposable WireGuard links
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends wireguard-tools
+          sudo modprobe wireguard
+          sudo unshare -n python3 "$RUNNER_TEMP/pvnt-source/scripts/native-mark-lab.py" --inside "$RUNNER_TEMP/xray/xray" --wireguard > "$RUNNER_TEMP/native-evidence/xray-wireguard.json" 2>&1
+      - name: Retain actual lab receipts, including any failure output
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc9-native-lab-evidence
+          path: ${{ runner.temp }}/native-evidence/
+          retention-days: 7
+          if-no-files-found: warn
