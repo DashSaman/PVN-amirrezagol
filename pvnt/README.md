@@ -31,3 +31,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 - [Archive checksums](SHA256SUMS)
 
 All hashes refer to separately retained ZIP files, not downloadable assets in this repository. No server credentials, private keys, live addresses or private deployment configurations are published here.
+
+## Source publication status
+
+Public source publication has been authorized by the owner. The original source bundle and all eight ZIP archives have been verified and prepared for import. The repository currently contains documentation only; the source and archive upload is still pending. See [publication instructions](PUBLISH.md) and [original Git object manifest](SOURCE-HISTORY.json).

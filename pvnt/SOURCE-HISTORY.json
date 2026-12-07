@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "publication_status": "pending_source_import",
+  "source_bundle": "PVNetwork-Tunnel-v0.1-to-v0.8.bundle",
+  "bundle_sha256": "d2b68c5f340e5339e338b744da1c4a47ae90a9d63c27903da291729d26d8e34e",
+  "latest_tree": "c7123ebe27fad433c915bcd5eb4f8d06bc0df49a",
+  "versions": [
+    {
+      "version": "v0.1.0",
+      "target_tag": "pvnt/v0.1.0",
+      "original_tag_object": "21628c641975b2e13f64bd51c31e615904ae8e34",
+      "original_source_commit": "fda8014089d529221b8255165737afa57a5ced4e"
+    },
+    {
+      "version": "v0.2.0",
+      "target_tag": "pvnt/v0.2.0",
+      "original_tag_object": "aee85fe468c99e55931f35ebfa685d0010311787",
+      "original_source_commit": "c41597933f22ce3a837f47b917ee7658b3400d72"
+    },
+    {
+      "version": "v0.3.0",
+      "target_tag": "pvnt/v0.3.0",
+      "original_tag_object": "ea5b36167fbee28049d8a832b829fe31a7445e6b",
+      "original_source_commit": "23d4c6cd5cd6818af4771e5d324c2eebc1057fa3"
+    },
+    {
+      "version": "v0.4.0",
+      "target_tag": "pvnt/v0.4.0",
+      "original_tag_object": "eec40d9b306223ae2c74c0c9367502138a68fbb1",
+      "original_source_commit": "b3f6557b27b1628efeb427de67d75197ce67bb87"
+    },
+    {
+      "version": "v0.5.0",
+      "target_tag": "pvnt/v0.5.0",
+      "original_tag_object": "438a73ed5304ed4fca9890d9019dd36ee9dc0c9d",
+      "original_source_commit": "e2de43c8266a66e8953d6951474b6a6593f21b1c"
+    },
+    {
+      "version": "v0.6.0",
+      "target_tag": "pvnt/v0.6.0",
+      "original_tag_object": "164b9616c808dfe61334c252a3a13a9b11add8bb",
+      "original_source_commit": "fd8c9eec841e158c5c952841eb66836e57f96403"
+    },
+    {
+      "version": "v0.7.0",
+      "target_tag": "pvnt/v0.7.0",
+      "original_tag_object": "8cbed92cb09e5ce21944ac498f7ab0787b0ec8db",
+      "original_source_commit": "a42a0c8b667a4ca240042ace0b3c99b41c3d1cc5"
+    },
+    {
+      "version": "v0.8.0",
+      "target_tag": "pvnt/v0.8.0",
+      "original_tag_object": "011f9800044531ababd8cb32ebe2ad0d92d3e205",
+      "original_source_commit": "831a4a8dd03b53cbae0decaa041c00c9f0a6f3ab"
+    }
+  ]
+}
