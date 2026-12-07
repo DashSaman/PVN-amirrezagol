@@ -56,3 +56,7 @@ Bounded passive shadow review, actual-config resource coverage, reciprocal offli
 ## RC.8 progress
 
 Scoped read-only central RBAC and bounded audit, reduced edge probe scheduling overhead, disposable veth MTU/queue and rollback lab implemented. Native direct forwarding and real network optimization/acceptance remain open.
+
+## RC.9 progress
+
+Process-local shared endpoint admission, optional per-flow measured RTT send sizing, offline native-mark direct-Xray plan and disposable marked-socket test implemented. No live bandwidth-aware switching or direct Xray production approval.
