@@ -81,7 +81,43 @@ jobs:
         run: |
           args=()
           if [[ "$TRANSPORT" == wireguard ]]; then args+=(--wireguard); fi
+          # Capture the subprocess stderr which RC.10's original traceback omitted.
+          # The modification is lab-only; the verified source bundle stays unchanged.
+          python3 - "$RUNNER_TEMP/pvnt-source/scripts/native-mark-lab.py" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          s = p.read_text()
+          old = 'def run(*args,check=True):return subprocess.run(args,capture_output=True,text=True,check=check,timeout=5)'
+          new = '''def run(*args,check=True):
+              try:
+                  return subprocess.run(args,capture_output=True,text=True,check=check,timeout=5)
+              except subprocess.CalledProcessError as e:
+                  print("lab command failed:", args[0], "exit:", e.returncode, "stderr:", e.stderr, flush=True)
+                  raise'''
+          if s.count(old) != 1:
+              raise SystemExit("unexpected run helper; refusing diagnostic patch")
+          p.write_text(s.replace(old, new))
+          PY
+          if [[ "$TRANSPORT" == wireguard ]]; then
+            sudo unshare -n bash -eu -o pipefail -c '
+              umask 077
+              d=$(mktemp -d)
+              trap '\''ip link del pvntdiag 2>/dev/null || true; rm -rf "$d"'\'' EXIT
+              uname -r
+              wg --version
+              ip link add pvntdiag type wireguard
+              wg genkey > "$d/private"
+              wg genkey | wg pubkey > "$d/peer"
+              wg set pvntdiag listen-port 19001 private-key "$d/private" peer "$(cat "$d/peer")" allowed-ips 198.18.1.2/32,198.19.0.10/32 endpoint 198.18.101.2:19101
+              echo "standalone WireGuard set passed"
+            ' > "$RUNNER_TEMP/native-evidence/wg-preflight.txt" 2>&1 || echo "WireGuard preflight failed; continuing to capture lab error"
+          fi
+          set +e
           sudo unshare -n python3 "$RUNNER_TEMP/pvnt-source/scripts/native-mark-lab.py" --inside "$RUNNER_TEMP/xray/xray" "${args[@]}" > "$RUNNER_TEMP/native-evidence/result.txt" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/native-evidence/result.txt"
+          exit "$rc"
       - name: Retain actual lab receipts, including any failure output
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -117,3 +153,26 @@ jobs:
           path: ${{ runner.temp }}/queue-evidence/
           retention-days: 7
           if-no-files-found: warn
+  source-audit:
+    if: github.ref == 'refs/heads/pvnt-review-rc10'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Export verified original source for offline audit
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/audit-source"
+          test "$(git -C "$RUNNER_TEMP/audit-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          mkdir -p "$RUNNER_TEMP/source-audit"
+          git -C "$RUNNER_TEMP/audit-source" archive --format=zip --output="$RUNNER_TEMP/source-audit/rc10-source.zip" HEAD
+          cd "$RUNNER_TEMP/source-audit"
+          sha256sum rc10-source.zip > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pvnt-rc10-source-audit
+          path: ${{ runner.temp }}/source-audit/
+          retention-days: 7
+          if-no-files-found: error
