@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Reconstruct the same reviewed source in every disposable CI job.
+# No installation, privileged commands or deployment.
+set -euo pipefail
+: "${GITHUB_WORKSPACE:?checkout path required}"
+: "${RUNNER_TEMP:?temporary directory required}"
+cd "$GITHUB_WORKSPACE"
+test -d "$RUNNER_TEMP"
+test ! -e "$RUNNER_TEMP/pvnt-source"
+test ! -L "$RUNNER_TEMP/pvnt-source"
+# Verify every uncompressed overlay and the browser harness by its Git blob ID.
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-wireguard-stdin.patch')" = '8ab8debb25fddcb73a43bf2f2bb9db2a23bf4b5e'
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-acceptance-compare.patch')" = 'd295f72771591004233dc14b6c89d6aa075106f3'
+test "$(git hash-object --no-filters 'pvnt/tests/browser-test.py')" = '5734cffdaeaca1d74b1413b15109c056efad29a3'
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-runtime-freshness.patch')" = '50d01fcef10d07867b21291c8d1bc8faf0f1498b'
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-mptcp-required.patch')" = '836b3a098b2e491350c077200fb323889f3f3bcd'
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-mptcp-mss.patch')" = '52c96437142724ef0c3fae4b4c7e3b26ac721753'
+test "$(git hash-object --no-filters 'pvnt/patches/rc10-pin-canary.patch')" = '6e621b474592480cac04e59a17c69c227b717fff'
+echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+cp "$GITHUB_WORKSPACE/pvnt/tests/browser-test.py" "$RUNNER_TEMP/pvnt-source/scripts/browser-test.py"
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+gzip -dc pvnt/patches/rc10-mptcp-engine.patch.gz > "$RUNNER_TEMP/mptcp-engine.patch"
+echo "5868007b0201e74966837dd8b0b0b6fe4cdee3aa9b24b19a32c929a367885fd1  $RUNNER_TEMP/mptcp-engine.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-engine.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-engine.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+gzip -dc pvnt/patches/rc10-mptcp-mtls.patch.gz > "$RUNNER_TEMP/mptcp-mtls.patch"
+echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
+gzip -dc pvnt/patches/rc10-capacity-engine.patch.gz > "$RUNNER_TEMP/capacity-engine.patch"
+echo "0ce9eb158cc089b2ccf8b573eb84d3c8bbe5e36dd737a16ae28831df285c3f1b  $RUNNER_TEMP/capacity-engine.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-engine.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-engine.patch"
+gzip -dc pvnt/patches/rc10-capacity-benchmark.patch.gz > "$RUNNER_TEMP/capacity-benchmark.patch"
+echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
+gzip -dc pvnt/patches/rc10-paced-benchmark.patch.gz > "$RUNNER_TEMP/paced-benchmark.patch"
+echo "100be5031aa230f2c42ef13435ee34aff29cd1680c1c313f5edf93b78d2e4059  $RUNNER_TEMP/paced-benchmark.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/paced-benchmark.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/paced-benchmark.patch"
+gzip -dc pvnt/patches/rc10-release-journal.patch.gz > "$RUNNER_TEMP/release-journal.patch"
+echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+gzip -dc pvnt/patches/rc10-capacity-advice.patch.gz > "$RUNNER_TEMP/capacity-advice.patch"
+echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
+gzip -dc pvnt/patches/rc10-report-strict.patch.gz > "$RUNNER_TEMP/report-strict.patch"
+echo "30c040e5a653c546341c13bb8e5cb3e280b1125ab443511099235feb4309077b  $RUNNER_TEMP/report-strict.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/report-strict.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/report-strict.patch"
+git -C "$RUNNER_TEMP/pvnt-source" add -A
+git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
