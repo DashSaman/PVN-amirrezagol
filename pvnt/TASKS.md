@@ -40,7 +40,8 @@ Updated 2026-12-08, RC.12 review cycle. Status values: Pending, In Progress, Imp
 | P-11 | 07 | X-UI and XVAI outbound and routing-group integration on a test panel instance | Blocked | needs a disposable panel instance |
 | P-12 | 08 | Coordinated bilateral MTU and MSS change with rollback of the first side when the second fails | Pending | current utility recommends only |
 | P-13 | 10 | Read process CPU in `benchmark.py` from the per-process CPU clock, or keep both sources and fail the receipt when they disagree | Pending | KNOWN-ISSUES item 11; changes the candidate, so it re-opens its verification |
-| P-14 | 10 | Reproduce the single missed readiness window of the paced loopback benchmark, or close it as a lab clock artefact | Pending | KNOWN-ISSUES item 12; not reproduced in three re-runs and twelve start-ups |
+| P-14 | 10 | Explain the single missed readiness window of the paced loopback benchmark | Completed | test certificate dated into the future by a wall clock step; shown by a controlled experiment on the lab host, KNOWN-ISSUES item 12 |
+| P-15 | 02 | Expose the last probe failure category per path in `/status` | Pending | KNOWN-ISSUES item 13 |
 
 ## Evaluation items that may not be enabled without a benchmark
 

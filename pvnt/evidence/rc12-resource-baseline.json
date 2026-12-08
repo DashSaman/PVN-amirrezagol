@@ -131,7 +131,14 @@
    "telemetry_complete": false,
    "integrity_verified": false,
    "explanation": "all 121 rows were observed; nine carried a wall timestamp earlier than their predecessor because the host wall clock stepped backwards, so the recorder refused to call the capture complete"
-  }
+  },
+  "validity": "Invalid as a healthy idle figure. The lab sink of this run listened but never accepted connections. The health probe asks the gateway to open the service, so once the listen backlog was full the probes failed and all four routes were down for the rest of the window: the status capture at the end shows an empty active field for every route. The numbers describe an edge whose routes are down. They are kept as recorded. The healthy idle is in rc12-idle-observation.json",
+  "route_state_at_end_of_window": [
+   "",
+   "",
+   "",
+   ""
+  ]
  },
  "load": [
   {
@@ -599,7 +606,48 @@
     "wall_clock_steps": 0
    }
   ],
-  "conclusion": "The failure did not reproduce: three re-runs of the same official command passed and twelve further start-ups became active within 0.052 s. The first attempt missed the 10 s readiness window of the benchmark while the host wall clock stepped six times. The cause is not established; the association with the clock steps is temporal only."
+  "conclusion": "The same command passed three re-runs and twelve further start-ups became active within 0.052 s. The cause was then shown in a controlled experiment: benchmark.py issues its test certificates when it starts and waits 10 s for the route; the host wall clock stepped 9.47 s forward and back within the first quarter second of the failed run, while those certificates were being issued; a certificate signed inside such an excursion is not yet valid for 9.47 s and the edge does not use a path whose peer certificate is not valid. With the gateway certificate dated 12 s ahead the route became active after about 16 s, outside the 10 s window. Whether the certificate of the failed attempt was signed inside the excursion cannot be shown after the fact.",
+  "controlled_experiment": {
+   "setup": "gateway certificate issued with a validity starting 12 s after start; otherwise the benchmark topology with a sink that accepts; pvnt probe run while the route was not active",
+   "certificate_valid_from_seconds_after_start": 12,
+   "route_active_after_seconds": 16.07,
+   "earlier_repetitions_route_active_after_seconds": [
+    16.13,
+    16.03
+   ],
+   "probes_while_not_valid": [
+    {
+     "at_seconds": 1.6,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:29+03:30 is before 2026-12-08T15:14:40Z"
+    },
+    {
+     "at_seconds": 4.5,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:32+03:30 is before 2026-12-08T15:14:40Z"
+    },
+    {
+     "at_seconds": 4.6,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:32+03:30 is before 2026-12-08T15:14:40Z"
+    },
+    {
+     "at_seconds": 4.7,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:32+03:30 is before 2026-12-08T15:14:40Z"
+    },
+    {
+     "at_seconds": 8.6,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:36+03:30 is before 2026-12-08T15:14:40Z"
+    },
+    {
+     "at_seconds": 8.7,
+     "exit_code": 1,
+     "message": "DE/local FAIL tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-08T18:44:36+03:30 is before 2026-12-08T15:14:40Z"
+    }
+   ]
+  }
  },
  "agreement": {
   "paced_points": 7,
@@ -755,5 +803,7 @@
  "raw_result": {
   "file": "resource-baseline.json of the lab run",
   "sha256": "3c6d719a822240930645255754bb06659a13b93f673b426e1fb39d866d4d9148"
- }
+ },
+ "healthy_idle": "rc12-idle-observation.json",
+ "amended": "2026-12-08: idle validity, cause of the failed point, pointer to the healthy idle observation; no measured value changed"
 }

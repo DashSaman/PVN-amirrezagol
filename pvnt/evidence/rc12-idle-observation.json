@@ -1,0 +1,521 @@
+{
+ "scope": "loopback_lab_idle_observation_not_wan_not_ci_not_soak",
+ "recorded": "2026-12-08",
+ "note": "Healthy idle of the RC.12 official binary on one isolated host, loopback only: one edge with nine gateways, all four routes active, an echo sink that accepts connections. 45 minutes idle, then 5 minutes of short connections through the three DE gateways only, then 5 minutes without traffic. Not CI evidence, not a soak, not an acceptance result.",
+ "candidate": {
+  "source_revision": "69a0fd7e21b3de3395596f4aa6f866b4ba0b375b",
+  "binary_sha256": "811769de60a7fe818ba0aa5394644631ca8f58c79fc83cd299aba85953ad9227",
+  "architecture": "linux-amd64"
+ },
+ "lab_host": {
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "os": "24.04.5 LTS (Noble Numbat)",
+  "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "logical_cpus": 12
+ },
+ "method": "RSS from /proc/<pid>/status every 15 s; CPU from the per-process CPU clock (the counter getrusage reports); slopes by least squares",
+ "phases": {
+  "idle_seconds": 2700,
+  "churn_seconds": 300,
+  "churn_connections_per_second": 10,
+  "churn_payload_bytes_per_connection": 65536,
+  "settle_seconds": 300,
+  "observed_seconds": 3301
+ },
+ "route_state": "all four routes active, read from /status at 18.5 minutes of the idle phase and again with the memory map capture",
+ "rss_mib_by_minute": [
+  {
+   "minute": 0,
+   "edge": 15.5,
+   "de_gateways_mean": 12.06,
+   "other_gateways_mean": 12.2
+  },
+  {
+   "minute": 5,
+   "edge": 15.32,
+   "de_gateways_mean": 14.47,
+   "other_gateways_mean": 14.22
+  },
+  {
+   "minute": 10,
+   "edge": 15.96,
+   "de_gateways_mean": 14.54,
+   "other_gateways_mean": 14.38
+  },
+  {
+   "minute": 15,
+   "edge": 16.4,
+   "de_gateways_mean": 14.39,
+   "other_gateways_mean": 14.41
+  },
+  {
+   "minute": 20,
+   "edge": 16.77,
+   "de_gateways_mean": 14.53,
+   "other_gateways_mean": 14.4
+  },
+  {
+   "minute": 25,
+   "edge": 17.43,
+   "de_gateways_mean": 14.46,
+   "other_gateways_mean": 14.54
+  },
+  {
+   "minute": 30,
+   "edge": 17.58,
+   "de_gateways_mean": 14.33,
+   "other_gateways_mean": 14.41
+  },
+  {
+   "minute": 35,
+   "edge": 18.16,
+   "de_gateways_mean": 14.38,
+   "other_gateways_mean": 14.5
+  },
+  {
+   "minute": 40,
+   "edge": 18.89,
+   "de_gateways_mean": 14.47,
+   "other_gateways_mean": 14.47
+  },
+  {
+   "minute": 45,
+   "edge": 18.26,
+   "de_gateways_mean": 14.55,
+   "other_gateways_mean": 14.5
+  },
+  {
+   "minute": 50,
+   "edge": 19.04,
+   "de_gateways_mean": 14.58,
+   "other_gateways_mean": 14.54
+  },
+  {
+   "minute": 55,
+   "edge": 18.64,
+   "de_gateways_mean": 14.69,
+   "other_gateways_mean": 14.51
+  }
+ ],
+ "slope_kib_per_minute": {
+  "idle_5_to_45_min": {
+   "edge": {
+    "per_process": [
+     79.371
+    ],
+    "mean": 79.371
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     4.998,
+     0.555,
+     4.623
+    ],
+    "mean": 3.392
+   },
+   "other_gateways_control": {
+    "per_process": [
+     -3.148,
+     5.91,
+     7.071,
+     5.859,
+     5.771,
+     2.921
+    ],
+    "mean": 4.064
+   }
+  },
+  "idle_25_to_45_min": {
+   "edge": {
+    "per_process": [
+     19.541
+    ],
+    "mean": 19.541
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     3.107,
+     6.704,
+     6.179
+    ],
+    "mean": 5.33
+   },
+   "other_gateways_control": {
+    "per_process": [
+     -20.391,
+     0.329,
+     5.344,
+     7.371,
+     4.888,
+     -2.703
+    ],
+    "mean": -0.86
+   }
+  },
+  "churn_45_to_50_min": {
+   "edge": {
+    "per_process": [
+     84.261
+    ],
+    "mean": 84.261
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     43.311,
+     23.355,
+     -6.855
+    ],
+    "mean": 19.937
+   },
+   "other_gateways_control": {
+    "per_process": [
+     0.824,
+     23.58,
+     4.516,
+     19.571,
+     9.946,
+     12.119
+    ],
+    "mean": 11.759
+   }
+  },
+  "settle_50_to_55_min": {
+   "edge": {
+    "per_process": [
+     -153.714
+    ],
+    "mean": -153.714
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     17.55,
+     34.529,
+     10.686
+    ],
+    "mean": 20.922
+   },
+   "other_gateways_control": {
+    "per_process": [
+     21.267,
+     8.433,
+     2.843,
+     9.246,
+     -4.785,
+     18.217
+    ],
+    "mean": 9.204
+   }
+  }
+ },
+ "cpu_percent_one_core": {
+  "idle": {
+   "edge": {
+    "per_process": [
+     1.1107
+    ],
+    "mean": 1.1107
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     0.1434,
+     0.1446,
+     0.1431
+    ],
+    "mean": 0.1437
+   },
+   "other_gateways_control": {
+    "per_process": [
+     0.1363,
+     0.1357,
+     0.139,
+     0.1364,
+     0.1356,
+     0.1224
+    ],
+    "mean": 0.1342
+   }
+  },
+  "churn": {
+   "edge": {
+    "per_process": [
+     3.8202
+    ],
+    "mean": 3.8202
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     2.33,
+     0.1377,
+     0.137
+    ],
+    "mean": 0.8682
+   },
+   "other_gateways_control": {
+    "per_process": [
+     0.131,
+     0.1317,
+     0.1336,
+     0.1317,
+     0.1314,
+     0.1145
+    ],
+    "mean": 0.129
+   }
+  },
+  "settle": {
+   "edge": {
+    "per_process": [
+     1.0047
+    ],
+    "mean": 1.0047
+   },
+   "de_gateways_churned": {
+    "per_process": [
+     0.146,
+     0.1431,
+     0.139
+    ],
+    "mean": 0.1427
+   },
+   "other_gateways_control": {
+    "per_process": [
+     0.1329,
+     0.133,
+     0.1357,
+     0.1346,
+     0.1334,
+     0.116
+    ],
+    "mean": 0.1309
+   }
+  }
+ },
+ "peak_rss_mib": {
+  "de-1": 15.07,
+  "de-2": 14.82,
+  "de-3": 14.62,
+  "edge": 18.75,
+  "fi-1": 14.28,
+  "fi-2": 14.54,
+  "tr-1": 14.56,
+  "tr-2": 14.52,
+  "tr-3": 14.64,
+  "us-1": 14.65
+ },
+ "threads_range": {
+  "de-1": [
+   10,
+   13
+  ],
+  "de-2": [
+   12,
+   14
+  ],
+  "de-3": [
+   11,
+   14
+  ],
+  "edge": [
+   17,
+   19
+  ],
+  "fi-1": [
+   10,
+   13
+  ],
+  "fi-2": [
+   9,
+   15
+  ],
+  "tr-1": [
+   10,
+   16
+  ],
+  "tr-2": [
+   10,
+   15
+  ],
+  "tr-3": [
+   10,
+   14
+  ],
+  "us-1": [
+   11,
+   13
+  ]
+ },
+ "churn": {
+  "ok": 3004,
+  "failed": 0
+ },
+ "all_processes_alive_at_end": true,
+ "memory_map_at_capture": {
+  "de-1": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.21,
+   "threads": 13,
+   "categories": {
+    "binary text/data": 7.06,
+    "anonymous (thread stacks, runtime arenas)": 6.82,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "de-2": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.57,
+   "threads": 14,
+   "categories": {
+    "binary text/data": 7.19,
+    "anonymous (thread stacks, runtime arenas)": 7.05,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "de-3": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.37,
+   "threads": 13,
+   "categories": {
+    "binary text/data": 7.19,
+    "anonymous (thread stacks, runtime arenas)": 6.86,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "edge": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 16.61,
+   "threads": 19,
+   "categories": {
+    "anonymous (thread stacks, runtime arenas)": 8.54,
+    "binary text/data": 7.75,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "fi-1": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.29,
+   "threads": 13,
+   "categories": {
+    "binary text/data": 7.04,
+    "anonymous (thread stacks, runtime arenas)": 6.94,
+    "binary data": 0.29,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "fi-2": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.59,
+   "threads": 14,
+   "categories": {
+    "anonymous (thread stacks, runtime arenas)": 7.14,
+    "binary text/data": 7.12,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "tr-1": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.4,
+   "threads": 14,
+   "categories": {
+    "binary text/data": 7.12,
+    "anonymous (thread stacks, runtime arenas)": 6.95,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "tr-2": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.18,
+   "threads": 13,
+   "categories": {
+    "binary text/data": 7.06,
+    "anonymous (thread stacks, runtime arenas)": 6.79,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "tr-3": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.43,
+   "threads": 14,
+   "categories": {
+    "binary text/data": 7.12,
+    "anonymous (thread stacks, runtime arenas)": 6.98,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  },
+  "us-1": {
+   "age_seconds": 1148,
+   "vm_rss_mib": 14.36,
+   "threads": 13,
+   "categories": {
+    "binary text/data": 7.12,
+    "anonymous (thread stacks, runtime arenas)": 6.9,
+    "binary data": 0.3,
+    "main stack": 0.02,
+    "other anon ([vdso])": 0.01,
+    "other anon ([vvar])": 0.0,
+    "other anon ([vvar_vclock])": 0.0
+   }
+  }
+ },
+ "go_gc_trace": {
+  "gateway-1": [
+   {
+    "at_seconds": 47,
+    "line": "3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 12 P"
+   },
+   {
+    "at_seconds": 141,
+    "line": "3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 12 P"
+   }
+  ],
+  "edge": [
+   {
+    "at_seconds": 40,
+    "line": "3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 12 P"
+   },
+   {
+    "at_seconds": 107,
+    "line": "3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 12 P"
+   },
+   {
+    "at_seconds": 170,
+    "line": "3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 12 P"
+   }
+  ]
+ },
+ "raw_series_sha256": "8a1ccd358cf25838d58bdd4736235c285d32667c3b7ab8fd248610fb580981c2"
+}

@@ -92,21 +92,24 @@ The first version of the fixture was executed against the same real systemd befo
 
 ## Resource results (lab, loopback)
 
-Measured on the official AMD64 binary `811769de…` with the project's own tools. Raw values and method: [evidence/rc12-resource-baseline.json](evidence/rc12-resource-baseline.json). The CPU of a process is read from its per-process CPU clock, which is the counter `getrusage` reports. The path is sender, edge (one mTLS record layer), gateway, sink, all on one host. Nothing in this section is WAN evidence, a soak or a capacity claim.
+Measured on the official AMD64 binary `811769de…` with the project's own tools. Raw values and method: [evidence/rc12-resource-baseline.json](evidence/rc12-resource-baseline.json) and [evidence/rc12-idle-observation.json](evidence/rc12-idle-observation.json). The CPU of a process is read from its per-process CPU clock, which is the counter `getrusage` reports. The path is sender, edge (one mTLS record layer), gateway, sink, all on one host. Nothing in this section is WAN evidence, a soak or a capacity claim.
 
-### Idle: ten controller processes for ten minutes
+### Idle: ten controller processes with all routes up, 45 minutes
 
-One edge with four country groups and nine gateways, one probe per second. 61 samples over 600 s.
+A first ten-minute idle run is **not** reported as an idle result. Its lab sink listened but never accepted connections. The health probe asks the gateway to open the service, so once the listen backlog was full the probes failed and all four routes were down for the rest of that window. The evidence file keeps its figures with that remark; they describe an edge whose routes are down. One thing from that run stands regardless of the route state, because it is about a tool on this host: the official recorder wrote all 121 rows and still returned `telemetry_complete: false` with coverage 0.926, because nine rows carried a wall timestamp earlier than the row before them (the host wall clock stepped backwards, see the host notes below). The recorder refused to call such a capture complete, which is the right behaviour on an unreliable clock.
 
-| Process | CPU, percent of one core | RSS p50 | RSS peak | Threads |
-|---|---|---|---|---|
-| Edge | 0.37 | 16.1 MiB | 16.7 MiB | 17 |
-| Gateway, each of the nine | 0.03 | 13.1 to 13.5 MiB | 14.3 MiB at most | 8 to 13 |
+The valid idle figures come from a separate run with a sink that accepts: one edge with four country groups and nine gateways, one probe per second, all four routes active (read from `/status` during the run), 45 minutes, then five minutes of short connections and five minutes without traffic. Raw values: [evidence/rc12-idle-observation.json](evidence/rc12-idle-observation.json).
 
-- RSS was not flat in the window: each gateway went from about 11.0 MiB to about 13.6 MiB and the edge from 15.6 MiB to 16.6 MiB in ten minutes. Ten minutes cannot separate a bounded history buffer from a leak. A longer observation was started after this record; its result is recorded separately once it exists.
-- The controller's own telemetry agrees: CPU p50 0.33, p95 0.53, max 0.58 percent of one core; RSS p50 16.1, max 16.9 MiB. The host was 0.49 percent busy across twelve CPUs, with no steal.
-- Peak RSS of all ten processes together: 140 MiB.
-- The official recorder wrote all 121 rows and still returned `telemetry_complete: false` with coverage 0.926: nine rows carried a wall timestamp earlier than the row before them, because the host wall clock stepped backwards (see the host notes below). The recorder refused to call such a capture complete. That is the right behaviour on an unreliable clock. The process epoch did not change.
+| Process | CPU, percent of one core | RSS at 5 minutes | RSS at 55 minutes | RSS peak | Threads |
+|---|---|---|---|---|---|
+| Edge | 1.11 | 15.3 MiB | 18.6 MiB | 18.8 MiB | 17 to 19 |
+| Gateway, each of the nine | 0.12 to 0.14 | 14.2 to 14.5 MiB | 14.5 to 14.7 MiB | 15.1 MiB at most | 10 to 13 |
+
+- Gateway memory rose from about 12 MiB to about 14.4 MiB in the first five minutes and then stayed flat for fifty minutes: the mean of each gateway group lies between 14.2 and 14.7 MiB at every five-minute sample from minute 5 to minute 55. About 7.4 MiB of it is the text and data of the binary itself.
+- Edge memory rose from 15.5 MiB to about 18 to 19 MiB with a falling slope, 79 KiB per minute over minutes 5 to 45 and 20 KiB per minute over minutes 25 to 45, and it gave memory back after the short connections. The edge keeps a fixed ring of at most 360 metric samples, five seconds apart, thirty minutes (`historyCapacity`, profile `balanced`), whose pages are touched as the ring fills. That fits the curve. It is not proof that nothing else grows: 55 minutes is the longest idle observation made.
+- A diagnostic run with `GODEBUG=gctrace=1` shows the Go runtime with the same heap goal in every collection, 4 MiB: two collections in three minutes for a gateway, three for an edge.
+- Short connections: 3,004 echo connections in five minutes through the three DE gateways, none failed. During those five minutes the edge used 3.82 percent of one core and each of the three gateways 0.87; the six gateways without traffic stayed at 0.13. The three grew by 0.21, 0.12 and minus 0.03 MiB in that time, against 0.02 to 0.12 MiB for the six without traffic. A retention of 0.2 KiB per connection would have added 0.2 MiB per gateway, about the largest movement seen; a smaller one, or one that needs more time, would not show in five minutes.
+- All ten processes were alive at the end.
 
 ### Under load: paced loopback, 30 s per point
 
@@ -131,10 +134,10 @@ Controller CPU is edge plus gateway. Every point below met its rate target and v
 
 ### Failures and limits of this measurement
 
-- The adaptive 300 Mbps 16-stream point **failed once** in the main run: `RuntimeError: local route not ready` inside the 10 s readiness window of the benchmark, while the host wall clock stepped six times. Three re-runs of the unchanged command passed (299.4 Mbps over 30.06 s), and twelve further start-ups of the same topology became active within 0.052 s. The cause is not established; the association with the clock steps is temporal only (KNOWN-ISSUES item 12).
+- The adaptive 300 Mbps 16-stream point **failed once** in the main run: `RuntimeError: local route not ready` inside the 10 s readiness window of the benchmark. Three re-runs of the unchanged command passed (299.4 Mbps over 30.06 s), and twelve further start-ups of the same topology became active within 0.052 s. Cause, shown in a controlled experiment: the benchmark issues its test certificates when it starts, and the host wall clock stepped 9.47 s forward and back within the first quarter second of that run, while they were being issued. A certificate signed inside such an excursion is not yet valid for 9.47 s, and the edge does not use a path whose peer certificate is not valid. With the gateway certificate dated 12 s ahead, the route became active 16 s after start while `pvnt probe` reported `x509: certificate has expired or is not yet valid`. Whether the certificate of the failed attempt was signed inside the excursion cannot be shown after the fact (KNOWN-ISSUES items 12 and 13).
 - In the three 4-stream adaptive points the receipt shows `adaptive_send_applied: 0, adaptive_send_skipped: 4`. The adaptive send did not act on loopback, so the two buffer modes are not distinguishable here and the table above is not an A/B result. E-01 stays blocked on real staging.
 - The `utime` and `stime` fields of `/proc/<pid>/stat`, which `benchmark.py` reads, were seen in two preliminary runs to grow in whole-second steps for idle processes: 35 to 39 percent of one core for the edge, against 0.3 percent from the tick counter, the controller's own `getrusage` figure and the host total. In the recorded run both sources agreed. Read any CPU number from this host with the tick counter beside it (KNOWN-ISSUES item 11).
-- Not measured: throughput on a WAN link, latency, jitter, loss, CPU steal on a shared VPS, memory growth over days.
+- Not measured: throughput on a WAN link, latency, jitter, loss, CPU steal on a shared VPS, memory over days.
 
 ### Host notes
 
