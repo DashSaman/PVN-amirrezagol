@@ -108,6 +108,10 @@ gzip -dc pvnt/patches/rc11-relay-buffer.patch.gz > "$RUNNER_TEMP/relay-buffer.pa
 echo "ba2dd3b35e8ca001e605ded3c19dcb25e55102b1905fb2954ae531fea83e63b5  $RUNNER_TEMP/relay-buffer.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/relay-buffer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/relay-buffer.patch"
+gzip -dc pvnt/patches/rc11-queue-udp-evidence.patch.gz > "$RUNNER_TEMP/queue-udp-evidence.patch"
+echo "07090eeeb7331eeadfc3d7b9ac2f0b649ea559113425c2c8d00225e76f554cf3  $RUNNER_TEMP/queue-udp-evidence.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/queue-udp-evidence.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/queue-udp-evidence.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
