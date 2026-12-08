@@ -1,0 +1,140 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:e41dcacf-b0c2-42a9-8c53-d72a71c3653a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-08T17:51:58+03:30",
+    "tools": [
+      {
+        "vendor": "CycloneDX",
+        "name": "cyclonedx-gomod",
+        "version": "v1.12.0",
+        "hashes": [
+          {
+            "alg": "MD5",
+            "content": "e66edddb5b2d1ceb30ac79c879254bc5"
+          },
+          {
+            "alg": "SHA-1",
+            "content": "820cc31c63749082f340221e878bd223a5b3996f"
+          },
+          {
+            "alg": "SHA-256",
+            "content": "82a86af5c9996ee0b08ad3ff4c94df0cf276ae0fb845272af93e58d527ae4e7b"
+          },
+          {
+            "alg": "SHA-384",
+            "content": "72c339a45e01355bd488b52cfd7b464838a36588ba22d920b098a1c306fa99e0bcb98922436e6d40565fd96a09c7d7d7"
+          },
+          {
+            "alg": "SHA-512",
+            "content": "46d41609e6b3dae59f45c21a27fdf33bdca484f3b1231654c3d4354b7a58e493c0b0eb469db35d6a986a0e13db9e69745e78eb727e72ce7773a31f4dd490682e"
+          }
+        ],
+        "externalReferences": [
+          {
+            "url": "https://github.com/CycloneDX/cyclonedx-gomod",
+            "type": "vcs"
+          },
+          {
+            "url": "https://cyclonedx.org",
+            "type": "website"
+          }
+        ]
+      }
+    ],
+    "component": {
+      "bom-ref": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?type=module",
+      "type": "application",
+      "name": "pvnt.local/core",
+      "version": "v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc",
+      "purl": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?goarch=amd64&goos=linux&type=module",
+      "properties": [
+        {
+          "name": "cdx:gomod:build:env:CGO_ENABLED",
+          "value": "0"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOARCH",
+          "value": "amd64"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOOS",
+          "value": "linux"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOVERSION",
+          "value": "go1.27.4"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "pvnt:scope",
+        "value": "generated on the author's lab host; not an independent review; not signed"
+      },
+      {
+        "name": "pvnt:source_revision",
+        "value": "69a0fd7e21b3de3395596f4aa6f866b4ba0b375b"
+      },
+      {
+        "name": "pvnt:source_tree",
+        "value": "1c39d1326bd71af663304a0ead089a1ad4777b07"
+      },
+      {
+        "name": "pvnt:integrated_from",
+        "value": "base bundle commit 2100376057bcdba54a5d324fa3fd3f2d370b0565 plus the overlays registered in pvnt/ci/reconstruct-reviewed-source.sh"
+      },
+      {
+        "name": "pvnt:artifact",
+        "value": "pvnt-linux-amd64"
+      },
+      {
+        "name": "pvnt:artifact_sha256",
+        "value": "811769de60a7fe818ba0aa5394644631ca8f58c79fc83cd299aba85953ad9227"
+      },
+      {
+        "name": "pvnt:binary_mod_version",
+        "value": "v1.0.0-rc.9-candidate.0.20261208000000-69a0fd7e21b3"
+      },
+      {
+        "name": "pvnt:binary_version_label",
+        "value": "1.0.0-rc.10"
+      },
+      {
+        "name": "pvnt:version_field_note",
+        "value": "the version of the main component is the pseudo-version Go derives from the nearest tag, v1.0.0-rc.10-candidate at the base commit; it does not name the candidate"
+      },
+      {
+        "name": "pvnt:source_archive",
+        "value": "pvnt-reviewed-source.tar.gz sha256 5c8083dbb8fe8535ed7c979e84a5b6aaf63ffe2309722d2d9f5995d853c2585b"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/command-line-arguments@go1.27.4?type=module",
+      "type": "library",
+      "name": "command-line-arguments",
+      "version": "go1.27.4",
+      "scope": "required",
+      "purl": "pkg:golang/command-line-arguments@go1.27.4?goarch=amd64&goos=linux&type=module",
+      "properties": [
+        {
+          "name": "pvnt:note",
+          "value": "the Go standard library of go1.27.4; the generator reports it under the module name that go list prints"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?type=module"
+    },
+    {
+      "ref": "pkg:golang/command-line-arguments@go1.27.4?type=module"
+    }
+  ]
+}

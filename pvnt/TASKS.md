@@ -34,7 +34,7 @@ Updated 2026-12-08, RC.12 review cycle. Status values: Pending, In Progress, Imp
 | P-05 | 10 | Structured error instead of a traceback in the three recorder tools | Pending | KNOWN-ISSUES item 3 |
 | P-06 | 02 | Close health echo before route guards are removed in kernel-run teardown, or document the window | Pending | KNOWN-ISSUES item 6, not reproduced |
 | P-07 | 01 | First-time installer and uninstaller; upgrade and rollback currently exist only as `stage-release.py` and `release-switch.py` | Pending | must be reversible and must not touch other services |
-| P-08 | 10 | Software bill of materials for each candidate | Pending | the module has no external Go dependencies; an SBOM document is still required for delivery |
+| P-08 | 10 | Software bill of materials for each candidate | Implemented | [evidence/rc12-sbom.md](evidence/rc12-sbom.md): CycloneDX 1.6 for both targets, validated against the official schema; made on the lab host, not signed; CI has no step that regenerates it |
 | P-09 | 09 | Review the alert catalogue against the required list (server down, tunnel down, recovery, CPU, RAM, latency, loss, capacity, upgrade failure, rollback result) | Pending | |
 | P-10 | 07 | Engine matrix: license, maintenance, resource use and lifecycle coverage per external engine | Pending | |
 | P-11 | 07 | X-UI and XVAI outbound and routing-group integration on a test panel instance | Blocked | needs a disposable panel instance |

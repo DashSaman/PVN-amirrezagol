@@ -21,6 +21,7 @@ Recorded 2026-12-08 after the RC.12 review cycle.
 - Four verified overlay patches with regression tests, registered in the official reconstruction script and reconstructible to one deterministic source revision.
 - A candidate whose local checks are all green on the lab host: race, vet, vulnerability scan, both builds, Python suites, loopback integration, seven privileged namespace regressions, fuzzing without crasher, the real systemd lifecycle.
 - A lab resource baseline of the official binary, idle and under paced loopback load ([TEST-RESULTS.md](TEST-RESULTS.md), Resource results). It is loopback evidence and says nothing about WAN capacity.
+- A software bill of materials per target, validated against the CycloneDX schema ([rc12-sbom.md](evidence/rc12-sbom.md)). It is not signed, and CI does not regenerate it yet.
 - Documentation of state: [ACCEPTANCE-MATRIX.md](ACCEPTANCE-MATRIX.md), [TEST-RESULTS.md](TEST-RESULTS.md), [TASKS.md](TASKS.md), [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ARCHITECTURE-DECISIONS.md](ARCHITECTURE-DECISIONS.md).
 
 ## What must happen before the verdict can change, in order

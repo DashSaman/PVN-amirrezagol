@@ -18,6 +18,7 @@ Candidate: integrated source revision `69a0fd7e21b3de3395596f4aa6f866b4ba0b375b`
 | Linux ARM64 build | OK | OK, `8807d5e6…` | same |
 | Python unit suites | 32 pass, 0 fail | 32 pass, 0 fail | every `scripts/test-*.py` except `*-local.py` |
 | `go test -race` flake | 1 failure of `TestAuditRotationRestartAndFailClosed` in 4 full runs | 30 consecutive runs pass after the test fix | see KNOWN-ISSUES; the test depended on durable-write latency |
+| Software bill of materials | not produced | CycloneDX 1.6 for both targets, valid against the official schema; one library component (the Go standard library), no third-party Go module in either binary | `cyclonedx-gomod v1.12.0 app -json -std`; [rc12-sbom.md](evidence/rc12-sbom.md) |
 
 ## Fuzzing (live, race detector enabled)
 

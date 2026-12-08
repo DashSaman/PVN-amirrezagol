@@ -13,6 +13,8 @@ The source of truth is `scripts/release-gate.py` of the reconstructed source. It
 | Linux AMD64 SHA-256 | `811769de60a7fe818ba0aa5394644631ca8f58c79fc83cd299aba85953ad9227` |
 | Linux ARM64 SHA-256 | `8807d5e61898efd0802e1fb08834353146e085cbaca25fb835ce340ca020ea58` |
 | Compiler | Go 1.27.4, `CGO_ENABLED=0`, `-trimpath`, `vcs.modified=false` |
+| Module version printed by `go version -m` | `v1.0.0-rc.9-candidate.0.20261208000000-69a0fd7e21b3` (a pseudo-version; the revision it ends with is the candidate) |
+| Software bill of materials | [rc12-sbom.md](evidence/rc12-sbom.md): CycloneDX 1.6 for AMD64 and ARM64; lab made, not signed |
 | CI run for this revision | none yet (revision not pushed); last run on the previous revision `b31c911`: [48041465576](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48041465576), 18 of 19 jobs, the failing job is fixed in this cycle |
 | Gate result | [rc12-local-gate.json](evidence/rc12-local-gate.json): blocked, 6 of 22 |
 
