@@ -100,6 +100,10 @@ gzip -dc pvnt/patches/rc11-wan-interval.patch.gz > "$RUNNER_TEMP/wan-interval.pa
 echo "edd408da0f44fdc4b7450852b2a9474e1570b7173483967aee34c4d8d290887d  $RUNNER_TEMP/wan-interval.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/wan-interval.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/wan-interval.patch"
+gzip -dc pvnt/patches/rc11-dial-recheck.patch.gz > "$RUNNER_TEMP/dial-recheck.patch"
+echo "9365b703ef201d4660a36950d12b21220e212891588e8385a96e532b46bef061  $RUNNER_TEMP/dial-recheck.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/dial-recheck.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/dial-recheck.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
