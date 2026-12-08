@@ -104,6 +104,10 @@ gzip -dc pvnt/patches/rc11-dial-recheck.patch.gz > "$RUNNER_TEMP/dial-recheck.pa
 echo "9365b703ef201d4660a36950d12b21220e212891588e8385a96e532b46bef061  $RUNNER_TEMP/dial-recheck.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/dial-recheck.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/dial-recheck.patch"
+gzip -dc pvnt/patches/rc11-relay-buffer.patch.gz > "$RUNNER_TEMP/relay-buffer.patch"
+echo "ba2dd3b35e8ca001e605ded3c19dcb25e55102b1905fb2954ae531fea83e63b5  $RUNNER_TEMP/relay-buffer.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/relay-buffer.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/relay-buffer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
