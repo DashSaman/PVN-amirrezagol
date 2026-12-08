@@ -62,6 +62,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -142,6 +146,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -219,6 +227,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -300,6 +312,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -386,6 +402,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -466,6 +486,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -541,6 +565,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -615,6 +643,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -696,6 +728,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -771,6 +807,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -846,6 +886,10 @@ jobs:
           echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
