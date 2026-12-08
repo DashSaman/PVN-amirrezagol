@@ -1,0 +1,759 @@
+{
+ "scope": "loopback_lab_resource_baseline_not_wan_not_ci_not_soak",
+ "recorded": "2026-12-08",
+ "note": "Lab baseline of the RC.12 candidate on one isolated host. Loopback only: no WAN, no packet loss, no NIC; thirty seconds per load point; ten minutes idle. Not CI evidence, not a soak, not an acceptance result.",
+ "candidate": {
+  "source_revision": "69a0fd7e21b3de3395596f4aa6f866b4ba0b375b",
+  "binary_sha256": "811769de60a7fe818ba0aa5394644631ca8f58c79fc83cd299aba85953ad9227",
+  "architecture": "linux-amd64",
+  "tool_sha256": {
+   "benchmark.py": "28b6c6248f8bf5f13717eaad1fe1f53d0e8348576a1a8b30008c69cf0f789e72",
+   "benchmark-pacing.py": "f9ada010d2a765432f9b657962e03e8079ef43f8a42b5e536eaa58a0f7a93b1a",
+   "make-pki.sh": "cc415415340a4c911ced62a755f684cc28e387e3de4c77bb51e9f7ec61782514",
+   "soak-record.py": "1f4d284d46a7c190906a1628edf13edf16e61f1f063ba80bd5d608dbec0736b2",
+   "resource-report.py": "8dddc02a18cc6369097cebd8cb12650695cc177cf072d1a93c426019f94e5406"
+  }
+ },
+ "lab_host": {
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "os": "24.04.5 LTS (Noble Numbat)",
+  "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "logical_cpus": 12,
+  "clocksource": "tsc",
+  "loadavg_at_start": [
+   "0.08",
+   "0.15",
+   "0.78"
+  ],
+  "loadavg_at_end": [
+   "0.41",
+   "0.37",
+   "0.46"
+  ]
+ },
+ "method": {
+  "idle": "ten controller processes started with pvnt run on loopback (one edge, nine gateways in four country groups, one probe per second); CPU from the per-process CPU clock (clock_getcpuclockid, the counter getrusage reports); RSS from /proc/<pid>/status; the official soak-record.py audit ran for the whole window and resource-report.py summarized the controller telemetry",
+  "load": "scripts/benchmark.py of the candidate, paced (PVNT_BENCH_RATE_MBPS, PVNT_BENCH_SECONDS=30) and unpaced; a separate observer sampled the same tick counter of the two controller processes every 50 ms; the receipt field process_cpu_seconds comes from /proc/<pid>/stat",
+  "caveats": [
+   "the path is sender, edge (one mTLS record layer), gateway, sink on one host",
+   "paced points measure application payload after pacing; no latency, jitter or loss was measured",
+   "the host wall clock was stepped repeatedly during the run (see clock_steps); monotonic time was checked against the host clock (see monotonic_rate_check)",
+   "a CPU tick is 10 ms, so over the ten-minute idle window the figures resolve to about 0.002 percent of one core"
+  ]
+ },
+ "idle": {
+  "topology": "target_like_4_groups_9_gateways",
+  "gateways": 9,
+  "routes": 4,
+  "window_seconds": 600.0,
+  "wall_window_seconds": 595.1,
+  "samples": 61,
+  "edge": {
+   "cpu_percent_one_core": 0.3675,
+   "stat_adjusted_cpu_percent": 0.367,
+   "cpu_seconds_over_window": 2.2047,
+   "rss_mib": {
+    "samples": 61,
+    "min": 15.426,
+    "p50": 16.129,
+    "p95": 16.535,
+    "max": 16.668
+   },
+   "peak_rss_mib": 16.67,
+   "threads_max": 17.0
+  },
+  "gateway_cpu_percent_one_core": {
+   "min": 0.0307,
+   "max": 0.0336,
+   "sum": 0.2872
+  },
+  "gateway_stat_adjusted_cpu_percent_sum": 0.287,
+  "gateway_rss_mib_p50": {
+   "min": 13.066,
+   "max": 13.523,
+   "sum": 118.82
+  },
+  "gateway_peak_rss_mib_max": 14.26,
+  "all_processes_peak_rss_mib_sum": 140.06,
+  "host": {
+   "steal_percent": 0.0,
+   "busy_percent": 0.494
+  },
+  "host_tcp_memory_mib": {
+   "samples": 61,
+   "min": 3.1,
+   "p50": 3.1,
+   "p95": 3.1,
+   "max": 3.1
+  },
+  "controller_telemetry": {
+   "samples_in_window": 120,
+   "cpu_one_core_percent": {
+    "samples": 120,
+    "p50": 0.3335748440940607,
+    "p95": 0.5311013378529688,
+    "max": 0.5761020247265775
+   },
+   "process_rss_mib": {
+    "samples": 120,
+    "p50": 16.1171875,
+    "p95": 16.58984375,
+    "max": 16.91015625
+   },
+   "host_cpu_percent": {
+    "samples": 120,
+    "p50": 0.45037531276063136,
+    "p95": 0.8499999999999952,
+    "max": 1.5986677768526247
+   },
+   "host_cpu_steal_percent": {
+    "samples": 120,
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+   },
+   "host_available_mib": {
+    "samples": 120,
+    "p50": 16705.3125,
+    "p95": 16720.4140625,
+    "max": 16726.61328125
+   },
+   "note": "Passive samples only; no WAN capacity, one-way loss or service acceptance claim."
+  },
+  "soak_audit": {
+   "requested_seconds": 600,
+   "interval_seconds": 5,
+   "records": 121,
+   "unique_fresh_samples": 112,
+   "coverage_fraction": 0.9256,
+   "max_internal_gap_seconds": 15.0,
+   "controller_epochs": 1,
+   "telemetry_complete": false,
+   "integrity_verified": false,
+   "explanation": "all 121 rows were observed; nine carried a wall timestamp earlier than their predecessor because the host wall clock stepped backwards, so the recorder refused to call the capture complete"
+  }
+ },
+ "load": [
+  {
+   "mode": "kernel",
+   "requested_mbps": 300,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.225,
+   "payload_mbps": 297.76,
+   "verified_gib": 1.048,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 0,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 2.1346,
+    "edge": 2.0882
+   },
+   "cpu_seconds_tick_based_total": 4.2228,
+   "cpu_seconds_receipt": 4.22,
+   "cpu_percent_one_core": 13.97,
+   "cpu_ms_per_mib": 3.935,
+   "cpu_seconds_per_gib": 4.0294,
+   "peak_rss_mib": {
+    "gateway-1": 13.89,
+    "edge": 14.95
+   },
+   "host_busy_percent": 2.387,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 3.9,
+   "clock_steps_during_run": 3,
+   "failure": null
+  },
+  {
+   "mode": "kernel",
+   "requested_mbps": 600,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.322,
+   "payload_mbps": 593.63,
+   "verified_gib": 2.095,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 0,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 4.2643,
+    "edge": 4.1315
+   },
+   "cpu_seconds_tick_based_total": 8.3958,
+   "cpu_seconds_receipt": 8.39,
+   "cpu_percent_one_core": 27.69,
+   "cpu_ms_per_mib": 3.9136,
+   "cpu_seconds_per_gib": 4.0075,
+   "peak_rss_mib": {
+    "gateway-1": 13.77,
+    "edge": 14.18
+   },
+   "host_busy_percent": 4.432,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 3.31,
+   "clock_steps_during_run": 0,
+   "failure": null
+  },
+  {
+   "mode": "kernel",
+   "requested_mbps": 1000,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.437,
+   "payload_mbps": 985.66,
+   "verified_gib": 3.492,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 0,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 6.5911,
+    "edge": 6.4545
+   },
+   "cpu_seconds_tick_based_total": 13.0456,
+   "cpu_seconds_receipt": 13.05,
+   "cpu_percent_one_core": 42.86,
+   "cpu_ms_per_mib": 3.6483,
+   "cpu_seconds_per_gib": 3.7359,
+   "peak_rss_mib": {
+    "gateway-1": 14.06,
+    "edge": 14.4
+   },
+   "host_busy_percent": 6.905,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 2.89,
+   "clock_steps_during_run": 2,
+   "failure": null
+  },
+  {
+   "mode": "adaptive",
+   "requested_mbps": 300,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.195,
+   "payload_mbps": 298.07,
+   "verified_gib": 1.048,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 4,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 2.146,
+    "edge": 2.1084
+   },
+   "cpu_seconds_tick_based_total": 4.2544,
+   "cpu_seconds_receipt": 4.27,
+   "cpu_percent_one_core": 14.09,
+   "cpu_ms_per_mib": 3.9644,
+   "cpu_seconds_per_gib": 4.0595,
+   "peak_rss_mib": {
+    "gateway-1": 13.75,
+    "edge": 14.53
+   },
+   "host_busy_percent": 2.592,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 3.37,
+   "clock_steps_during_run": 0,
+   "failure": null
+  },
+  {
+   "mode": "adaptive",
+   "requested_mbps": 600,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.319,
+   "payload_mbps": 593.68,
+   "verified_gib": 2.095,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 4,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 4.1746,
+    "edge": 4.0753
+   },
+   "cpu_seconds_tick_based_total": 8.2499,
+   "cpu_seconds_receipt": 8.26,
+   "cpu_percent_one_core": 27.21,
+   "cpu_ms_per_mib": 3.8456,
+   "cpu_seconds_per_gib": 3.9379,
+   "peak_rss_mib": {
+    "gateway-1": 13.9,
+    "edge": 14.32
+   },
+   "host_busy_percent": 4.479,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 4.15,
+   "clock_steps_during_run": 2,
+   "failure": null
+  },
+  {
+   "mode": "adaptive",
+   "requested_mbps": 1000,
+   "streams": 4,
+   "exit_code": 0,
+   "elapsed_seconds": 30.428,
+   "payload_mbps": 985.94,
+   "verified_gib": 3.492,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 4,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 6.6454,
+    "edge": 6.5001
+   },
+   "cpu_seconds_tick_based_total": 13.1455,
+   "cpu_seconds_receipt": 13.16,
+   "cpu_percent_one_core": 43.2,
+   "cpu_ms_per_mib": 3.6762,
+   "cpu_seconds_per_gib": 3.7645,
+   "peak_rss_mib": {
+    "gateway-1": 13.77,
+    "edge": 14.55
+   },
+   "host_busy_percent": 6.814,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 3.29,
+   "clock_steps_during_run": 0,
+   "failure": null
+  },
+  {
+   "mode": "kernel",
+   "requested_mbps": 300,
+   "streams": 16,
+   "exit_code": 0,
+   "elapsed_seconds": 30.06,
+   "payload_mbps": 299.4,
+   "verified_gib": 1.048,
+   "integrity_verified": true,
+   "rate_target_met": true,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 0,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 1.7176,
+    "edge": 1.6422
+   },
+   "cpu_seconds_tick_based_total": 3.3598,
+   "cpu_seconds_receipt": 3.41,
+   "cpu_percent_one_core": 11.18,
+   "cpu_ms_per_mib": 3.1308,
+   "cpu_seconds_per_gib": 3.2059,
+   "peak_rss_mib": {
+    "gateway-1": 15.09,
+    "edge": 14.69
+   },
+   "host_busy_percent": 2.485,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 3.63,
+   "clock_steps_during_run": 3,
+   "failure": null
+  },
+  {
+   "mode": "adaptive",
+   "requested_mbps": 300,
+   "streams": 16,
+   "exit_code": 1,
+   "elapsed_seconds": null,
+   "payload_mbps": null,
+   "verified_gib": null,
+   "integrity_verified": null,
+   "rate_target_met": null,
+   "adaptive_send_applied": null,
+   "adaptive_send_skipped": null,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 0.0081,
+    "edge": 0.1114
+   },
+   "cpu_seconds_tick_based_total": 0.1195,
+   "cpu_seconds_receipt": null,
+   "cpu_percent_one_core": null,
+   "cpu_ms_per_mib": null,
+   "cpu_seconds_per_gib": null,
+   "peak_rss_mib": {
+    "gateway-1": 9.76,
+    "edge": 11.61
+   },
+   "host_busy_percent": 0.987,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 1.87,
+   "clock_steps_during_run": 6,
+   "failure": [
+    "RuntimeError: local route not ready"
+   ]
+  },
+  {
+   "mode": "kernel",
+   "requested_mbps": null,
+   "streams": 2,
+   "exit_code": 0,
+   "elapsed_seconds": 0.199,
+   "payload_mbps": 10799.3,
+   "verified_gib": 0.25,
+   "integrity_verified": true,
+   "rate_target_met": null,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 0,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 0.2804,
+    "edge": 0.2919
+   },
+   "cpu_seconds_tick_based_total": 0.5723,
+   "cpu_seconds_receipt": 0.5700000000000001,
+   "cpu_percent_one_core": 287.8,
+   "cpu_ms_per_mib": 2.2355,
+   "cpu_seconds_per_gib": 2.2892,
+   "peak_rss_mib": {
+    "gateway-1": 9.48,
+    "edge": 10.28
+   },
+   "host_busy_percent": 24.758,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 1.87,
+   "clock_steps_during_run": 0,
+   "failure": null
+  },
+  {
+   "mode": "adaptive",
+   "requested_mbps": null,
+   "streams": 2,
+   "exit_code": 0,
+   "elapsed_seconds": 0.192,
+   "payload_mbps": 11206.05,
+   "verified_gib": 0.25,
+   "integrity_verified": true,
+   "rate_target_met": null,
+   "adaptive_send_applied": 0,
+   "adaptive_send_skipped": 2,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 0.1857,
+    "edge": 0.1801
+   },
+   "cpu_seconds_tick_based_total": 0.3658,
+   "cpu_seconds_receipt": 0.48,
+   "cpu_percent_one_core": 190.88,
+   "cpu_ms_per_mib": 1.4289,
+   "cpu_seconds_per_gib": 1.4632,
+   "peak_rss_mib": {
+    "gateway-1": 9.51,
+    "edge": 9.92
+   },
+   "host_busy_percent": 21.526,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 0.0,
+   "clock_steps_during_run": 0,
+   "failure": null
+  }
+ ],
+ "failed_point": {
+  "first_attempt": {
+   "mode": "adaptive",
+   "requested_mbps": 300,
+   "streams": 16,
+   "exit_code": 1,
+   "elapsed_seconds": null,
+   "payload_mbps": null,
+   "verified_gib": null,
+   "integrity_verified": null,
+   "rate_target_met": null,
+   "adaptive_send_applied": null,
+   "adaptive_send_skipped": null,
+   "cpu_seconds_tick_based": {
+    "gateway-1": 0.0081,
+    "edge": 0.1114
+   },
+   "cpu_seconds_tick_based_total": 0.1195,
+   "cpu_seconds_receipt": null,
+   "cpu_percent_one_core": null,
+   "cpu_ms_per_mib": null,
+   "cpu_seconds_per_gib": null,
+   "peak_rss_mib": {
+    "gateway-1": 9.76,
+    "edge": 11.61
+   },
+   "host_busy_percent": 0.987,
+   "host_steal_percent": 0.0,
+   "host_tcp_memory_mib_max": 1.87,
+   "clock_steps_during_run": 6,
+   "failure": [
+    "RuntimeError: local route not ready"
+   ]
+  },
+  "re_runs": [
+   {
+    "re_run": 0,
+    "exit_code": 0,
+    "payload_mbps": 299.38,
+    "elapsed_seconds": 30.062,
+    "rate_target_met": true,
+    "clock_steps_during_run": 0,
+    "cpu_seconds_tick_based": {
+     "gateway-1": 1.7915,
+     "edge": 1.718
+    },
+    "cpu_seconds_tick_based_total": 3.5095,
+    "cpu_percent_one_core": 11.67,
+    "peak_rss_mib": {
+     "gateway-1": 15.08,
+     "edge": 15.25
+    }
+   },
+   {
+    "re_run": 1,
+    "exit_code": 0,
+    "payload_mbps": 299.36,
+    "elapsed_seconds": 30.064,
+    "rate_target_met": true,
+    "clock_steps_during_run": 2,
+    "cpu_seconds_tick_based": {
+     "gateway-1": 1.806,
+     "edge": 1.7119
+    },
+    "cpu_seconds_tick_based_total": 3.5179,
+    "cpu_percent_one_core": 11.7,
+    "peak_rss_mib": {
+     "gateway-1": 15.14,
+     "edge": 14.68
+    }
+   },
+   {
+    "re_run": 2,
+    "exit_code": 0,
+    "payload_mbps": 299.37,
+    "elapsed_seconds": 30.063,
+    "rate_target_met": true,
+    "clock_steps_during_run": 0,
+    "cpu_seconds_tick_based": {
+     "gateway-1": 1.7978,
+     "edge": 1.704
+    },
+    "cpu_seconds_tick_based_total": 3.5018,
+    "cpu_percent_one_core": 11.65,
+    "peak_rss_mib": {
+     "gateway-1": 14.84,
+     "edge": 15.12
+    }
+   }
+  ],
+  "start_up_trials": [
+   {
+    "trial": 0,
+    "active_after_seconds": 0.016,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 1,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 2,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 3,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 4,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 5,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 6,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 7,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 8,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 9,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 10,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   },
+   {
+    "trial": 11,
+    "active_after_seconds": 0.052,
+    "wall_clock_steps": 0
+   }
+  ],
+  "conclusion": "The failure did not reproduce: three re-runs of the same official command passed and twelve further start-ups became active within 0.052 s. The first attempt missed the 10 s readiness window of the benchmark while the host wall clock stepped six times. The cause is not established; the association with the clock steps is temporal only."
+ },
+ "agreement": {
+  "paced_points": 7,
+  "cpu_tick_vs_receipt_max_relative_difference_percent": 1.494,
+  "note": "unpaced runs last 0.2 s and are too short for the observer to resolve; their receipt value is kept as printed"
+ },
+ "preliminary_runs_with_polluted_stat_fields": {
+  "runs": [
+   {
+    "run": "20261208T133312Z",
+    "window_seconds": 20.4,
+    "edge_stat_cpu_percent": 39.26,
+    "gateways_stat_cpu_percent_sum": 39.26,
+    "edge_tick_cpu_percent": null,
+    "controller_getrusage_cpu_p50": 0.321,
+    "controller_getrusage_cpu_max": 0.502,
+    "host_busy_percent": 0.651
+   },
+   {
+    "run": "20261208T133838Z",
+    "window_seconds": 40.0,
+    "edge_stat_cpu_percent": 34.9989,
+    "gateways_stat_cpu_percent_sum": 39.9985,
+    "edge_tick_cpu_percent": null,
+    "controller_getrusage_cpu_p50": 0.326,
+    "controller_getrusage_cpu_max": 0.5,
+    "host_busy_percent": 0.521
+   },
+   {
+    "run": "20261208T134435Z",
+    "window_seconds": 40.0,
+    "edge_stat_cpu_percent": 0.3606,
+    "gateways_stat_cpu_percent_sum": 0.3486,
+    "edge_tick_cpu_percent": 0.3606,
+    "controller_getrusage_cpu_p50": 0.309,
+    "controller_getrusage_cpu_max": 0.534,
+    "host_busy_percent": 0.503
+   }
+  ],
+  "note": "in two preliminary runs the utime and stime fields of /proc/<pid>/stat grew in whole-second steps for idle processes; the tick counter, the controller getrusage figure and ps agreed with each other and with the host total"
+ },
+ "clock_steps": {
+  "count": 91,
+  "sizes": [
+   -13.0,
+   -10.7,
+   -9.8,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.5,
+   -9.4,
+   0.4,
+   9.1,
+   9.1,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.5,
+   9.9
+  ],
+  "max_abs_seconds": 13.006,
+  "net_offset_change_seconds": -4.896,
+  "in_idle_window": 71,
+  "cause": "two time authorities apply to the lab host: the Windows host clock that WSL applies and systemd-timesyncd"
+ },
+ "monotonic_rate_check": {
+  "reference": "Windows host clock read through cmd.exe %TIME% (10 ms resolution)",
+  "host_seconds": 120.08,
+  "monotonic_seconds": 120.037,
+  "ratio": 0.99964,
+  "difference_percent": -0.036
+ },
+ "wall_vs_host_clock": {
+  "wall_seconds": 903.925,
+  "host_seconds": 903.926
+ },
+ "raw_result": {
+  "file": "resource-baseline.json of the lab run",
+  "sha256": "3c6d719a822240930645255754bb06659a13b93f673b426e1fb39d866d4d9148"
+ }
+}

@@ -26,6 +26,10 @@ Date of record: 2026-12-08, RC.12 review cycle. Items are ordered by priority. N
 
 10. **The WireGuard path of the native-mark lab depends on the `wireguard` kernel module** of the runner.
 
+11. **`benchmark.py` reads process CPU from a field that was unreliable on the lab host.** The `utime` and `stime` fields of `/proc/<pid>/stat` are derived by the scheduler. In two preliminary idle runs on the lab host they grew in whole-second steps for processes that were doing nothing: 35 to 39 percent of one core for the edge, against 0.3 percent from the per-process CPU clock (`clock_getcpuclockid`, the counter `getrusage` reports), the controller's own figure and the host total. In the recorded run both sources agreed within 1.5 percent. The receipt field `process_cpu_seconds` therefore has no second source on a host with this behaviour. Status: Open, low, lab host only; not reproduced on a production kernel because none was available. Proposed: read the per-process CPU clock in `benchmark.py`, or keep both sources and fail the receipt when they disagree. Not implemented: it would change the candidate and re-open its verification.
+
+12. **One paced loopback point missed its readiness window once.** `benchmark.py` failed with `local route not ready` inside its 10 s readiness window while the lab wall clock stepped six times. The same command passed three re-runs (one of them also during two clock steps) and twelve further start-ups of the same topology became active within 0.052 s. Status: Open, low. The cause is not established. A backward step of the wall clock shortly after the test certificates are issued is a suspected trigger, because `make-pki.sh` issues them valid from the moment of creation; a deployment uses certificates issued in advance.
+
 ## Review findings rejected after verification
 
 - **Telegram alerts and an ambient HTTPS proxy.** For an HTTPS target a proxy sees only the CONNECT host; the bot token stays inside TLS. In Iran an ambient proxy is often required to reach Telegram, so forcing a direct connection would break alerts. Not changed.

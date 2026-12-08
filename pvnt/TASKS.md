@@ -17,6 +17,7 @@ Updated 2026-12-08, RC.12 review cycle. Status values: Pending, In Progress, Imp
 | T-09 | An integer too large for a float is invalid evidence, not a crash | Tested | tests in `test-release-gate.py`, `test-canary-gate.py`, `test-performance-gate.py` | rc12-gate-tooling |
 | T-10 | `paired-mtu.py` exit status follows its decision | Tested | `test_exit_code_follows_decision` | rc12-gate-tooling |
 | T-11 | Integration harness bounds its waits on the candidate | Tested | harness run on the candidate (12 PASS lines) | rc12-gate-tooling |
+| T-12 | Resource baseline of the official binary in the lab: ten minutes idle, paced loopback at 300, 600 and 1000 Mbps | Tested | [evidence/rc12-resource-baseline.json](evidence/rc12-resource-baseline.json); loopback only, not WAN evidence | none (measurement) |
 
 ## Blocker that stops every row above from becoming Verified
 
@@ -38,6 +39,8 @@ Updated 2026-12-08, RC.12 review cycle. Status values: Pending, In Progress, Imp
 | P-10 | 07 | Engine matrix: license, maintenance, resource use and lifecycle coverage per external engine | Pending | |
 | P-11 | 07 | X-UI and XVAI outbound and routing-group integration on a test panel instance | Blocked | needs a disposable panel instance |
 | P-12 | 08 | Coordinated bilateral MTU and MSS change with rollback of the first side when the second fails | Pending | current utility recommends only |
+| P-13 | 10 | Read process CPU in `benchmark.py` from the per-process CPU clock, or keep both sources and fail the receipt when they disagree | Pending | KNOWN-ISSUES item 11; changes the candidate, so it re-opens its verification |
+| P-14 | 10 | Reproduce the single missed readiness window of the paced loopback benchmark, or close it as a lab clock artefact | Pending | KNOWN-ISSUES item 12; not reproduced in three re-runs and twelve start-ups |
 
 ## Evaluation items that may not be enabled without a benchmark
 

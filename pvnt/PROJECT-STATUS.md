@@ -26,6 +26,7 @@ PVNetwork Tunnel is a Go controller with an embedded dashboard, a central fleet 
 4. Delivered the fixes as four verified overlays with regression tests, reconstructed the candidate with the official script and re-ran every check that the lab host can run.
 5. Ran the unmodified release gate on the new candidate and recorded the real result.
 6. Wrote the status documents the project did not have: task backlog, acceptance matrix, test results, architecture decisions, known issues, release readiness.
+7. Measured the resource baseline of the official binary in the lab: ten minutes idle, then paced loopback at 300, 600 and 1000 Mbps. Idle, the edge used 0.37 percent of one core with 16.7 MiB peak RSS. Under load, edge and gateway together used 14, 28 and 43 percent of one core at those rates and stayed below 16 MiB each. Loopback only: it says nothing about WAN capacity.
 
 ## Review findings and their outcome
 
