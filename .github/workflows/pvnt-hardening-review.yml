@@ -80,6 +80,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -178,6 +182,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -273,6 +281,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -372,6 +384,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -476,6 +492,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -574,6 +594,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -667,6 +691,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -759,6 +787,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -858,6 +890,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -951,6 +987,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1044,6 +1084,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1151,6 +1195,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1252,6 +1300,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1355,6 +1407,10 @@ jobs:
           echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1378,5 +1434,122 @@ jobs:
         with:
           name: pvnt-capacity-dial-advice
           path: ${{ runner.temp }}/capacity-dial/
+          retention-days: 7
+          if-no-files-found: warn
+  native-udp-burst:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        transport: [veth, wireguard]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: |
+          echo 'ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9  pvnt/source-history.bundle' | sha256sum -c -
+          git clone -b main pvnt/source-history.bundle "$RUNNER_TEMP/pvnt-source"
+          test "$(git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD)" = '2100376057bcdba54a5d324fa3fd3f2d370b0565'
+          gzip -dc pvnt/patches/rc10-hardening.patch.gz > "$RUNNER_TEMP/hardening.patch"
+          echo "36ec5c194727afec8f0877a919e70d3d01d13ef71b11a06bce7119b048b4d46a  $RUNNER_TEMP/hardening.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-wireguard-stdin.patch" "$RUNNER_TEMP/hardening.patch"
+          gzip -dc pvnt/patches/rc10-soak-performance.patch.gz > "$RUNNER_TEMP/soak-performance.patch"
+          echo "81d7a19ed0a5a54bdccc378da015cf84076721eca54f94db5ec34c7c742597d3  $RUNNER_TEMP/soak-performance.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/soak-performance.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/soak-performance.patch"
+          gzip -dc pvnt/patches/rc10-evidence-identity.patch.gz > "$RUNNER_TEMP/evidence-identity.patch"
+          echo "a906fd93a9c72d42baf8216a233622e6d3fc5d02ad883a729d894ce48ffb753a  $RUNNER_TEMP/evidence-identity.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/evidence-identity.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-acceptance-compare.patch"
+          cp "$GITHUB_WORKSPACE/pvnt/tests/browser-test.py" "$RUNNER_TEMP/pvnt-source/scripts/browser-test.py"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-runtime-freshness.patch" "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-required.patch"
+          gzip -dc pvnt/patches/rc10-mptcp-engine.patch.gz > "$RUNNER_TEMP/mptcp-engine.patch"
+          echo "5868007b0201e74966837dd8b0b0b6fe4cdee3aa9b24b19a32c929a367885fd1  $RUNNER_TEMP/mptcp-engine.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-engine.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-engine.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-mptcp-mss.patch"
+          gzip -dc pvnt/patches/rc10-mptcp-mtls.patch.gz > "$RUNNER_TEMP/mptcp-mtls.patch"
+          echo "31a4a89d74dddcad079dc6b4dda701bd97c952b3e635642d2153be9725e01f93  $RUNNER_TEMP/mptcp-mtls.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/mptcp-mtls.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/mptcp-mtls.patch"
+          gzip -dc pvnt/patches/rc10-adaptive-growth.patch.gz > "$RUNNER_TEMP/adaptive-growth.patch"
+          echo "67df15973ee5ebf20d3dbd102074019d710b19c2222d33d67093e2fc42b9bdb9  $RUNNER_TEMP/adaptive-growth.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/adaptive-growth.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/adaptive-growth.patch"
+          gzip -dc pvnt/patches/rc10-kernel-queue.patch.gz > "$RUNNER_TEMP/kernel-queue.patch"
+          echo "9f388427f90e32dd4bea4bb8fd146c1ee0f648bc6ea9c982c673af1505cfe57a  $RUNNER_TEMP/kernel-queue.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/kernel-queue.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/kernel-queue.patch"
+          gzip -dc pvnt/patches/rc10-capacity-engine.patch.gz > "$RUNNER_TEMP/capacity-engine.patch"
+          echo "0ce9eb158cc089b2ccf8b573eb84d3c8bbe5e36dd737a16ae28831df285c3f1b  $RUNNER_TEMP/capacity-engine.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-engine.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-engine.patch"
+          gzip -dc pvnt/patches/rc10-capacity-benchmark.patch.gz > "$RUNNER_TEMP/capacity-benchmark.patch"
+          echo "05a0adcb070331da653ce566f7b58c871932d55b7f487ff5d62b70c43f5ee3ce  $RUNNER_TEMP/capacity-benchmark.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-benchmark.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-buffer-preserve.patch.gz > "$RUNNER_TEMP/buffer-preserve.patch"
+          echo "a503fbe00b333ae6af04dab1987ec1bf14dfb12f6b07746f37557a790fe6f4d0  $RUNNER_TEMP/buffer-preserve.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/buffer-preserve.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/buffer-preserve.patch"
+          gzip -dc pvnt/patches/rc10-paced-benchmark.patch.gz > "$RUNNER_TEMP/paced-benchmark.patch"
+          echo "100be5031aa230f2c42ef13435ee34aff29cd1680c1c313f5edf93b78d2e4059  $RUNNER_TEMP/paced-benchmark.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/paced-benchmark.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/paced-benchmark.patch"
+          gzip -dc pvnt/patches/rc10-release-journal.patch.gz > "$RUNNER_TEMP/release-journal.patch"
+          echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          gzip -dc pvnt/patches/rc10-capacity-advice.patch.gz > "$RUNNER_TEMP/capacity-advice.patch"
+          echo "e77407b14f1eb26bee74868b55bb3481406a706e4108bf282f4757b652846e08  $RUNNER_TEMP/capacity-advice.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/capacity-advice.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/capacity-advice.patch"
+          gzip -dc pvnt/patches/rc10-udp-burst.patch.gz > "$RUNNER_TEMP/udp-burst.patch"
+          echo "763c975cb1a32cd8aa41e7441f87e1491a727b1fc1795ea3b5fc2b9e44afe41e  $RUNNER_TEMP/udp-burst.patch" | sha256sum -c -
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/udp-burst.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" add -A
+          git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+          GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
+          git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+          test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
+      - name: Verify pinned Xray release
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-evidence" "$RUNNER_TEMP/xray"
+          curl --proto '=https' --tlsv1.2 --fail --location --max-time 120 'https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip' -o "$RUNNER_TEMP/xray.zip"
+          echo "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82  $RUNNER_TEMP/xray.zip" | sha256sum -c -
+          unzip -j "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
+          chmod 755 "$RUNNER_TEMP/xray/xray"
+      - name: Prepare WireGuard on disposable runner
+        if: matrix.transport == 'wireguard'
+        run: |
+          if ! command -v wg >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends wireguard-tools; fi
+          sudo modprobe wireguard
+      - name: Run marked TCP UDP and bounded burst regression
+        env:
+          TRANSPORT: ${{ matrix.transport }}
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/pvnt-source"
+          python3 scripts/test-udp-burst-lab.py
+          python3 scripts/test-native-echo.py
+          args=()
+          if [[ "$TRANSPORT" == wireguard ]]; then args+=(--wireguard); fi
+          sudo unshare -n python3 scripts/native-mark-lab.py --inside "$RUNNER_TEMP/xray/xray" "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/native-evidence/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-native-udp-burst-${{ matrix.transport }}
+          path: ${{ runner.temp }}/native-evidence/
           retention-days: 7
           if-no-files-found: warn
