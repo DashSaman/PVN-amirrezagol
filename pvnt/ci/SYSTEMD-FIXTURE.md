@@ -1,0 +1,2 @@
+# Real systemd fixture (CI only)
+Runs guarded engine lifecycle against a uniquely named temporary systemd unit on a disposable GitHub-hosted Ubuntu runner. Service is an unprivileged loopback echo with Type=notify readiness. Checks dry run, start, idempotent start without PID change, restart with new PID, stop, and automatic rollback after a deliberately incorrect echo, followed by recovery. Cleans up the unit and reloads systemd. The engine inventory label is a fixture label only; no WaterWall/T6 binary is used. No production changes, no commercial gate closure. CI pending.
