@@ -43,6 +43,7 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 - [Validation and acceptance](VALIDATION.md)
 - [Research and optimization roadmap](ROADMAP.md)
 - [Archive checksums](SHA256SUMS)
+- Current state (2026-12-08, RC.12 review cycle): [project status](PROJECT-STATUS.md), [acceptance matrix](ACCEPTANCE-MATRIX.md), [test results](TEST-RESULTS.md), [task backlog](TASKS.md), [known issues](KNOWN-ISSUES.md), [architecture decisions](ARCHITECTURE-DECISIONS.md), [release readiness](RELEASE-READINESS.md)
 
 All hashes refer to separately retained ZIP files, not downloadable assets in this repository. No server credentials, private keys, live addresses or private deployment configurations are published here.
 

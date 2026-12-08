@@ -1,0 +1,42 @@
+# Release readiness
+
+Recorded 2026-12-08 after the RC.12 review cycle.
+
+## Verdict
+
+**Not production ready. Do not merge to `main`, do not publish a stable release, do not install on a customer server.**
+
+| Question | Answer |
+|---|---|
+| Commercial acceptance of the new candidate (`69a0fd7…`) | 6 of 22 with lab evidence; the seventh (`supported_go_build`) waits for an independent CI build |
+| Best verified state of the project | 7 of 22, bound to the previous CI-built candidate (`c3070692…`) |
+| Known critical defects in the new candidate | none known after this cycle |
+| CI of the new revision | not run: the revision is not pushed |
+| Independent security review | not done |
+| Official release signature | not done |
+| Real staging evidence (WAN, engines, queues, MTU, upgrade, soak) | none |
+
+## What is ready
+
+- Four verified overlay patches with regression tests, registered in the official reconstruction script and reconstructible to one deterministic source revision.
+- A candidate whose local checks are all green on the lab host: race, vet, vulnerability scan, both builds, Python suites, loopback integration, seven privileged namespace regressions, fuzzing without crasher, the real systemd lifecycle.
+- Documentation of state: [ACCEPTANCE-MATRIX.md](ACCEPTANCE-MATRIX.md), [TEST-RESULTS.md](TEST-RESULTS.md), [TASKS.md](TASKS.md), [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ARCHITECTURE-DECISIONS.md](ARCHITECTURE-DECISIONS.md).
+
+## What must happen before the verdict can change, in order
+
+1. **Push and green CI** (owner action). Push the branch or authenticate the machine. The workflow must show 19 of 19 jobs, including the repaired `systemd-lifecycle-fixture`. Bind the CI artifact digests to the evidence.
+2. **Independent security review** of the final source and binaries by a reviewer who is not the author.
+3. **Real staging evidence** for the thirteen `real_staging` gates on dedicated hosts: browser, WireGuard and Xray UDP, WAN failover, session continuity, paired MTU and MSS, queue A/B, engine lifecycle, upgrade and rollback, 300, 600 and 1000 Mbps, then the 168-hour soak. Each needs owner authorization and a traffic budget.
+4. **Signing** with the owner's Ed25519 key kept outside the repository, verified against a public key whose fingerprint comes from a separate channel. A CI test signature is never a release signature.
+5. **Owner sign-off** on the final acceptance report. The gate returns `ready_for_independent_signoff` at most; it never publishes, installs or approves on its own.
+
+## Upgrade notes for the candidate
+
+- A policy state file that was not written by the controller must be made owner-only (mode 0600, service account) before upgrading, or the controller refuses to load it (ADR-04).
+- A TLS private key readable by group or others now produces a startup warning (ADR-05); the service still starts.
+- `paired-mtu.py` returns exit code 1 for "investigate loss" and for a legacy-only review; automation that relied on exit code 0 must be updated.
+- No configuration format changed. No new dependency, service or kernel setting was added.
+
+## Rollback
+
+Reverting to the previous candidate means removing the four RC.12 overlays from the reconstruction script; the base bundle is unchanged (`ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`), so the previous integrated revision `db38f228…` and its binaries can be rebuilt at any time.
