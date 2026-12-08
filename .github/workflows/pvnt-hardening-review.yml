@@ -467,13 +467,15 @@ jobs:
   systemd-lifecycle-fixture:
     if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
       - name: Verify original source and all overlays
         run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - name: Unit test the fixture boot precondition without privileges
+        run: python3 pvnt/tests/test-systemd-lifecycle-fixture.py
       - name: Real isolated runner systemd lifecycle and failed-health rollback
         run: |
           set -o pipefail

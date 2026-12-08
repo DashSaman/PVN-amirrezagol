@@ -10,6 +10,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 SERVER = r'''
 import os, socket, sys
@@ -49,6 +50,40 @@ def require(condition, message):
     if not condition:
         raise RuntimeError(message)
 
+
+OPERATIONAL_STATES=('running','degraded')
+BOOT_PENDING_STATES=('initializing','starting')
+BOOT_WAIT_SECONDS=120
+PROBE_INTERVAL_SECONDS=1
+
+
+def system_state(ctl):
+    probe=ctl('is-system-running',check=False)
+    return probe.stdout.strip(),probe.stderr.strip()
+
+
+def await_operational_systemd(ctl,budget=BOOT_WAIT_SECONDS,clock=time.monotonic,pause=time.sleep):
+    """Return the operational system state, waiting (bounded) only while boot is still finishing.
+
+    A job can start seconds after the disposable runner boots. Until the startup
+    transaction drains, is-system-running answers "starting" although PID 1 is systemd.
+    Every other non-operational state, or an unfinished boot after the budget, fails.
+    """
+    started=clock()
+    while True:
+        state,error=system_state(ctl)
+        if state in OPERATIONAL_STATES:
+            return state,round(clock()-started,3)
+        if state not in BOOT_PENDING_STATES or clock()-started>=budget:
+            break
+        pause(min(PROBE_INTERVAL_SECONDS,budget-(clock()-started)))
+    details=json.dumps({'state':state or None,'stderr':error or None,
+                        'failed_units':ctl('--failed','--no-legend','--plain',check=False).stdout.strip().splitlines(),
+                        'queued_jobs':ctl('list-jobs','--no-legend','--plain',check=False).stdout.strip().splitlines()},indent=2)
+    print(details,flush=True)
+    raise RuntimeError(f'systemd not operational: state {state!r} after {clock()-started:.1f}s of a {budget:g}s boot budget\n{details}')
+
+
 def main():
     require(os.environ.get('GITHUB_ACTIONS')=='true' and
             os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted' and
@@ -57,8 +92,7 @@ def main():
     spec=importlib.util.spec_from_file_location('engine_guard',source/'scripts/engine-guard.py')
     guard=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(guard)
-    require(ctl('is-system-running',check=False).stdout.strip() in ('running','degraded'),
-            'systemd not operational')
+    state,boot_wait=await_operational_systemd(ctl)
     with tempfile.TemporaryDirectory(prefix='pvnt-ci-fixture-',dir='/run') as td:
         root=Path(td)
         root.chmod(0o755)
@@ -127,6 +161,7 @@ TimeoutStopSec=5
             unitfile.unlink(missing_ok=True)
             ctl('daemon-reload')
         print(json.dumps({'scope':'github_hosted_synthetic_systemd_fixture_not_external_engine_or_wan',
+                          'system_state':state,'boot_wait_seconds':boot_wait,
                           'transitions':records,'qualified_for_production':False},indent=2))
 
 if __name__=='__main__':
