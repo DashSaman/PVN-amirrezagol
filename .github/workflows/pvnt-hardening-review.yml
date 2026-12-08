@@ -31,6 +31,8 @@ jobs:
       - name: Verify reproducible source and bind reviewed binaries
         run: |
           bash pvnt/ci/verify-reviewed-output.sh
+      - name: Run formerly skipped privileged regressions in disposable namespaces
+        run: bash pvnt/ci/test-privileged-regressions.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
