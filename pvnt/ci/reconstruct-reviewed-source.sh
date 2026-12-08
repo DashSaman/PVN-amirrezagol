@@ -88,6 +88,10 @@ gzip -dc pvnt/patches/rc10-report-strict.patch.gz > "$RUNNER_TEMP/report-strict.
 echo "30c040e5a653c546341c13bb8e5cb3e280b1125ab443511099235feb4309077b  $RUNNER_TEMP/report-strict.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/report-strict.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/report-strict.patch"
+gzip -dc pvnt/patches/rc11-signature-gate.patch.gz > "$RUNNER_TEMP/signature-gate.patch"
+echo "a41f4eb49032e3fa9506c0ed529e9d69b07b39ceea3e38f8187b83dc5029c31a  $RUNNER_TEMP/signature-gate.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/signature-gate.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/signature-gate.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
