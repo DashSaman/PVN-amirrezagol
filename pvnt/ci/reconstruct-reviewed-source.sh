@@ -112,6 +112,22 @@ gzip -dc pvnt/patches/rc11-queue-udp-evidence.patch.gz > "$RUNNER_TEMP/queue-udp
 echo "07090eeeb7331eeadfc3d7b9ac2f0b649ea559113425c2c8d00225e76f554cf3  $RUNNER_TEMP/queue-udp-evidence.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/queue-udp-evidence.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/queue-udp-evidence.patch"
+gzip -dc pvnt/patches/rc12-engine-lifecycle.patch.gz > "$RUNNER_TEMP/engine-lifecycle.patch"
+echo "cbf9da3c2356320b3ee7f9c66a5282a63860201a60233ae9cfd1b20981f231e1  $RUNNER_TEMP/engine-lifecycle.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/engine-lifecycle.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/engine-lifecycle.patch"
+gzip -dc pvnt/patches/rc12-data-plane-resilience.patch.gz > "$RUNNER_TEMP/data-plane-resilience.patch"
+echo "6f706ff87bbd23f8dd9f7141604002391a26ebb71c7e7bc8f1b55aca2c94a915  $RUNNER_TEMP/data-plane-resilience.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/data-plane-resilience.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/data-plane-resilience.patch"
+gzip -dc pvnt/patches/rc12-policy-state-hardening.patch.gz > "$RUNNER_TEMP/policy-state-hardening.patch"
+echo "7642eb29b1a52fc0651f986e42a0ecc549a6f47a32990a7b24ee40ffdc7fb29f  $RUNNER_TEMP/policy-state-hardening.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/policy-state-hardening.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/policy-state-hardening.patch"
+gzip -dc pvnt/patches/rc12-gate-tooling.patch.gz > "$RUNNER_TEMP/gate-tooling.patch"
+echo "bb3ebda8356289eaebc5f369ffa750d24d71db26873d5509278274c7881784ea  $RUNNER_TEMP/gate-tooling.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/gate-tooling.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/gate-tooling.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
