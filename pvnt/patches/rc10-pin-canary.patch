@@ -1,0 +1,133 @@
+--- a/kernel_probe.go
++++ b/kernel_probe.go
+@@ -1,6 +1,7 @@
+ package main
+ 
+ import (
++	"context"
+ 	"crypto/hmac"
+ 	"crypto/rand"
+ 	"crypto/sha256"
+@@ -70,7 +71,30 @@
+ 		}
+ 		p.ifindex = uint32(ifc.Index)
+ 	}
+-	c, e := net.DialUDP("udp4", net.UDPAddrFromAddrPort(p.source), net.UDPAddrFromAddrPort(p.peer))
++	var c *net.UDPConn
++	var e error
++	if p.device == "" {
++		c, e = net.DialUDP("udp4", net.UDPAddrFromAddrPort(p.source), net.UDPAddrFromAddrPort(p.peer))
++	} else {
++		// Pin before connect, so a route change between lookup and Write
++		// cannot send a verified probe on an unrelated interface. Failure
++		// to bind fails closed; never silently retry unbound.
++		d := net.Dialer{LocalAddr: net.UDPAddrFromAddrPort(p.source), Timeout: p.timeout}
++		d.Control = func(_, _ string, raw syscall.RawConn) error {
++			var se error
++			if err := raw.Control(func(fd uintptr) {
++				se = syscall.SetsockoptString(int(fd), syscall.SOL_SOCKET, syscall.SO_BINDTODEVICE, p.device)
++			}); err != nil {
++				return err
++			}
++			return se
++		}
++		var conn net.Conn
++		conn, e = d.DialContext(context.Background(), "udp4", p.peer.String())
++		if e == nil {
++			c = conn.(*net.UDPConn)
++		}
++	}
+ 	if e != nil {
+ 		return e
+ 	}
+@@ -110,7 +134,7 @@
+ 	}()
+ 	if p.device != "" {
+ 		// Reject a route whose effective output interface is not the configured
+-		// path. This is a read-only observation, not an atomic socket route pin.
++		// path. The socket is additionally pinned to that device at open.
+ 		route, e := lookupIPv4(p.peer.Addr().String(), p.source.Addr().String())
+ 		if e != nil {
+ 			return 0, e
+--- a/kernel_probe_test.go
++++ b/kernel_probe_test.go
+@@ -5,6 +5,7 @@
+ 	"context"
+ 	"net"
+ 	"sync/atomic"
++	"syscall"
+ 	"testing"
+ 	"time"
+ )
+@@ -165,3 +166,39 @@
+ 		}
+ 	})
+ }
++
++func TestVerifiedProbeSocketBoundToInterface(t *testing.T) {
++	l, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer l.Close()
++	k := KConfig{ProbePort: l.LocalAddr().(*net.UDPAddr).Port, Timeout: 100}
++	p, err := newProbeSession(k, KPath{Source: "127.0.0.1", Peer: "127.0.0.1", Device: "lo", VerifyProbeDevice: true}, make([]byte, 32), false)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer p.close()
++	if err = p.open(); err != nil {
++		t.Fatal(err)
++	}
++	raw, err := p.conn.SyscallConn()
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Linux SO_BINDTOIFINDEX (62) is a read-only check of the actual socket binding.
++	var idx int
++	var se error
++	if err = raw.Control(func(fd uintptr) { idx, se = syscall.GetsockoptInt(int(fd), syscall.SOL_SOCKET, 62) }); err != nil || se != nil {
++		t.Fatal(err, se)
++	}
++	lo, err := net.InterfaceByName("lo")
++	if err != nil || idx != lo.Index {
++		t.Fatal("wrong socket device", idx, err)
++	}
++	p.close()
++	p.device = "pvwmissing99"
++	if err = p.open(); err == nil || p.conn != nil {
++		t.Fatal("missing interface must fail closed", err)
++	}
++}
+--- a/scripts/canary-gate.py
++++ b/scripts/canary-gate.py
+@@ -19,7 +19,7 @@
+   if r['attempts']<100 or r['failures']>r['attempts'] or r['offered_mbps']<=0:raise ValueError('insufficient service evidence')
+   if r.get('integrity_verified') is not True:raise ValueError('integrity evidence missing')
+  validate(baseline)
+- if baseline['failures'] or baseline['integrity_failures'] or baseline['unexpected_restarts'] or baseline['goodput_mbps']<.95*baseline['offered_mbps']:raise ValueError('unhealthy baseline')
++ if baseline['failures'] or baseline['integrity_failures'] or baseline['unexpected_restarts'] or baseline['loss_percent']>0.1 or baseline['goodput_mbps']<.95*baseline['offered_mbps']:raise ValueError('unhealthy baseline')
+  if baseline['host_cpu_percent']>60 or baseline['host_steal_percent']>3 or baseline['available_memory_mib']<512:raise ValueError('baseline resource pressure')
+  last=baseline['at'];results=[]
+  for r in windows:
+@@ -31,7 +31,7 @@
+    'goodput':r['goodput_mbps']>=max(.95*baseline['goodput_mbps'],.95*r['offered_mbps']),
+    'latency':r['rtt_p95_ms']<=baseline['rtt_p95_ms']+10,
+    'jitter':r['jitter_ms']<=baseline['jitter_ms']+1,
+-   'loss':r['loss_percent']-baseline['loss_percent']<.1,
++   'loss':r['loss_percent']<=.1 and r['loss_percent']-baseline['loss_percent']<.1,
+    'host_cpu':r['host_cpu_percent']<=min(65,baseline['host_cpu_percent']+5),
+    'steal':r['host_steal_percent']<=min(3,baseline['host_steal_percent']+1),
+    'memory':r['available_memory_mib']>=max(512,baseline['available_memory_mib']*.9),
+--- a/scripts/test-canary-gate.py
++++ b/scripts/test-canary-gate.py
+@@ -8,6 +8,9 @@
+  def test_regression(self):
+   for k,v in [('failures',1),('unexpected_restarts',1),('integrity_failures',1),('rtt_p95_ms',61),('jitter_ms',3),('loss_percent',.2),('host_cpu_percent',50),('host_steal_percent',2),('available_memory_mib',1000),('controller_rss_mib',12),('disk_write_mib_per_hour',1),('offered_mbps',10),('goodput_mbps',4)]:
+    d=fixture();d['windows'][2][k]=v;self.assertEqual(m.assess(d)['status'],'stop_and_review',k)
++ def test_absolute_loss(self):
++  d=fixture();d['baseline']['loss_percent']=1;self.assertRaises(ValueError,m.assess,d)
++  d=fixture();d['baseline']['loss_percent']=.09;d['windows'][2]['loss_percent']=.15;self.assertEqual(m.assess(d)['status'],'stop_and_review')
+  def test_missing_window(self):d=fixture();d['windows'][2]['at']+=1;self.assertRaises(ValueError,m.assess,d)
+  def test_production(self):d=fixture();d['production_traffic_attached']=True;self.assertRaises(ValueError,m.assess,d)
+  def test_baseline_zero(self):d=fixture();d['baseline']['goodput_mbps']=0;self.assertRaises(ValueError,m.assess,d)

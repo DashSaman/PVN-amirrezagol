@@ -74,6 +74,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -166,6 +168,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -255,6 +259,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -348,6 +354,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -446,6 +454,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -538,6 +548,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -625,6 +637,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -711,6 +725,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -804,6 +820,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -891,6 +909,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -978,6 +998,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1079,6 +1101,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
@@ -1174,6 +1198,8 @@ jobs:
           echo "95273e1cf66d06a567ec2ef6a10d9437bbfeec923489ed98a71c686e042c3034  $RUNNER_TEMP/release-journal.patch" | sha256sum -c -
           git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/release-journal.patch"
           git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/release-journal.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply --check "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
+          git -C "$RUNNER_TEMP/pvnt-source" apply "$GITHUB_WORKSPACE/pvnt/patches/rc10-pin-canary.patch"
           git -C "$RUNNER_TEMP/pvnt-source" add -A
           git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
           GIT_AUTHOR_DATE=2026-12-08T00:00:00Z GIT_COMMITTER_DATE=2026-12-08T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 review overlays'
