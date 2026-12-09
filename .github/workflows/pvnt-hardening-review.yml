@@ -489,3 +489,122 @@ jobs:
           path: ${{ runner.temp }}/systemd-evidence/
           retention-days: 7
           if-no-files-found: warn
+  shellcheck:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - name: ShellCheck the product and delivery scripts
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/shellcheck-evidence"
+          {
+            shellcheck --version
+            cd "$RUNNER_TEMP/pvnt-source"
+            find scripts deploy -name '*.sh' -print0 | sort -z | xargs -0 shellcheck --severity=warning
+            for script in scripts/*.sh; do bash -n "$script"; done
+            cd "$GITHUB_WORKSPACE"
+            find pvnt/ci -name '*.sh' -print0 | sort -z | xargs -0 shellcheck --severity=warning
+            echo 'shellcheck: no warning in the product or delivery scripts'
+          } 2>&1 | tee "$RUNNER_TEMP/shellcheck-evidence/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-shellcheck
+          path: ${{ runner.temp }}/shellcheck-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+  native-arm64:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Build, test and execute natively on ARM64
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/arm64-evidence"
+          {
+            uname -m
+            go version
+            cd "$RUNNER_TEMP/pvnt-source"
+            go vet ./...
+            CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/pvnt-arm64" .
+            "$RUNNER_TEMP/pvnt-arm64" version
+            sha256sum "$RUNNER_TEMP/pvnt-arm64"
+            go test -race -count=1 ./...
+          } 2>&1 | tee "$RUNNER_TEMP/arm64-evidence/result.txt"
+      - name: Run every namespace regression in a disposable namespace on ARM64
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/pvnt-source"
+          go test -race -c -o "$RUNNER_TEMP/regression.test" .
+          names="$(go test -list 'Namespace$' . | grep '^Test')"
+          test -n "$names"
+          for name in $names; do
+            parent_ns="$(readlink /proc/self/ns/net)"
+            sudo unshare -n -- bash -c '
+              set -euo pipefail
+              test "$(readlink /proc/self/ns/net)" != "$1"
+              export PVNT_ISOLATED_NETNS_TEST=yes
+              exec "$2" -test.v -test.count=1 -test.run="^$3$" -test.timeout=30s
+            ' bash "$parent_ns" "$RUNNER_TEMP/regression.test" "$name" 2>&1 | tee "$RUNNER_TEMP/arm64-evidence/privileged-$name.txt"
+            grep -Fq -- "--- PASS: $name (" "$RUNNER_TEMP/arm64-evidence/privileged-$name.txt"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-native-arm64
+          path: ${{ runner.temp }}/arm64-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+  sbom:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Regenerate the software bill of materials of both targets
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/sbom-evidence"
+          go install github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod@v1.12.0
+          cd "$RUNNER_TEMP/pvnt-source"
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 GOFLAGS=-trimpath "$(go env GOPATH)/bin/cyclonedx-gomod" app -json -std -output "$RUNNER_TEMP/sbom-evidence/sbom-linux-$arch.cdx.json" .
+            sha256sum "$RUNNER_TEMP/sbom-evidence/sbom-linux-$arch.cdx.json"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-sbom
+          path: ${{ runner.temp }}/sbom-evidence/
+          retention-days: 7
+          if-no-files-found: warn

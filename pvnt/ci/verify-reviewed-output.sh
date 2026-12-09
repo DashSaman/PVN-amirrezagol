@@ -9,7 +9,7 @@ out="$RUNNER_TEMP/review"
 test -d "$src"
 test -d "$out"
 revision="$(git -C "$src" rev-parse HEAD)"
-tree="$(git -C "$src" rev-parse HEAD^{tree})"
+tree="$(git -C "$src" rev-parse 'HEAD^{tree}')"
 test -z "$(git -C "$src" status --porcelain --untracked-files=no)"
 second="$(mktemp -d "$RUNNER_TEMP/pvnt-reconstruct.XXXXXXXX")"
 (
@@ -17,7 +17,7 @@ second="$(mktemp -d "$RUNNER_TEMP/pvnt-reconstruct.XXXXXXXX")"
   bash "$GITHUB_WORKSPACE/pvnt/ci/reconstruct-reviewed-source.sh"
 )
 test "$revision" = "$(git -C "$second/pvnt-source" rev-parse HEAD)"
-test "$tree" = "$(git -C "$second/pvnt-source" rev-parse HEAD^{tree})"
+test "$tree" = "$(git -C "$second/pvnt-source" rev-parse 'HEAD^{tree}')"
 declare -A binaries=()
 while IFS= read -r -d '' file; do
   info="$(go version -m "$file" 2>/dev/null)" || continue
