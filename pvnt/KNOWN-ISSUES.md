@@ -1,6 +1,6 @@
 # Known issues
 
-Date of record: 2026-12-08, RC.12 review cycle. Items are ordered by priority. Nothing below is reported as fixed unless a regression test and a result are recorded in [TEST-RESULTS.md](TEST-RESULTS.md).
+Date of record: 2026-12-09; the RC.12 items are updated with CI run 48307954428. Items are ordered by priority. Nothing below is reported as fixed unless a regression test and a result are recorded in [TEST-RESULTS.md](TEST-RESULTS.md).
 
 ## Open, software
 
@@ -18,13 +18,13 @@ Date of record: 2026-12-08, RC.12 review cycle. Items are ordered by priority. N
 
 ## Open, evidence and environment
 
-7. **MPTCP jobs could not be replicated on the lab host.** The WSL kernel used for this cycle has no MPTCP support, so `mptcp-negotiation`, `mptcp-two-link` and `pvnt-mptcp-mtls` end in TCP fallback or failure there. The GitHub workflow covers them. Status: Blocked on CI for this revision.
+7. **MPTCP jobs could not be replicated on the lab host.** The WSL kernel used for this cycle has no MPTCP support, so `mptcp-negotiation`, `mptcp-two-link` and `pvnt-mptcp-mtls` end in TCP fallback or failure there. The GitHub workflow covers them. Status: Closed for RC.12 by CI: the three jobs passed in run 48307954428. They remain unverified on the lab host.
 
-8. **The browser job was not replicated locally.** The lab host has no Chromium or Playwright. Status: Blocked on CI for this revision.
+8. **The browser job was not replicated locally.** The lab host has no Chromium or Playwright. Status: Closed for RC.12 by CI: the browser job passed in run 48307954428 on a disposable runner.
 
 9. **ARM64 is cross-compiled only.** The ARM64 binary has never been executed on ARM64 hardware.
 
-10. **The WireGuard path of the native-mark lab depends on the `wireguard` kernel module** of the runner.
+10. **The WireGuard path of the native-mark lab depends on the `wireguard` kernel module** of the runner. Status: Closed for RC.12 by CI: the WireGuard variant of the lab passed in run 48307954428.
 
 11. **`benchmark.py` reads process CPU from a field that was unreliable on the lab host.** The `utime` and `stime` fields of `/proc/<pid>/stat` are derived by the scheduler. In two preliminary idle runs on the lab host they grew in whole-second steps for processes that were doing nothing: 35 to 39 percent of one core for the edge, against 0.3 percent from the per-process CPU clock (`clock_getcpuclockid`, the counter `getrusage` reports), the controller's own figure and the host total. In the recorded run both sources agreed within 1.5 percent. The receipt field `process_cpu_seconds` therefore has no second source on a host with this behaviour. Status: Open, low, lab host only; not reproduced on a production kernel because none was available. Proposed: read the per-process CPU clock in `benchmark.py`, or keep both sources and fail the receipt when they disagree. Not implemented: it would change the candidate and re-open its verification.
 

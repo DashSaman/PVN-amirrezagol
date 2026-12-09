@@ -1,6 +1,6 @@
 # Commercial acceptance matrix
 
-The source of truth is `scripts/release-gate.py` of the reconstructed source. Its thresholds were not changed in this cycle. Recorded 2026-12-08.
+The source of truth is `scripts/release-gate.py` of the reconstructed source. Its thresholds were not changed in this cycle. Recorded 2026-12-08; bound to CI on 2026-12-09.
 
 ## Candidate identity
 
@@ -15,10 +15,10 @@ The source of truth is `scripts/release-gate.py` of the reconstructed source. It
 | Compiler | Go 1.27.4, `CGO_ENABLED=0`, `-trimpath`, `vcs.modified=false` |
 | Module version printed by `go version -m` | `v1.0.0-rc.9-candidate.0.20261208000000-69a0fd7e21b3` (a pseudo-version; the revision it ends with is the candidate) |
 | Software bill of materials | [rc12-sbom.md](evidence/rc12-sbom.md): CycloneDX 1.6 for AMD64 and ARM64; lab made, not signed |
-| CI run for this revision | none yet (revision not pushed); last run on the previous revision `b31c911`: [48041465576](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48041465576), 18 of 19 jobs, the failing job is fixed in this cycle |
-| Gate result | [rc12-local-gate.json](evidence/rc12-local-gate.json): blocked, 6 of 22 |
+| CI run for this revision | [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) at `e16ea4cfd3b76fe559f0fbf74cefe2aa1dd34b18`: 19 of 19 jobs green, every test step run; the reviewed build is byte-identical to the lab build. The failure of run 48041465576 is fixed |
+| Gate result | [rc12-reviewed-gate.json](evidence/rc12-reviewed-gate.json): blocked, 7 of 22 on CI evidence ([lab-only run](evidence/rc12-local-gate.json): 6 of 22) |
 
-The best verified state remains **7 of 22**, bound to the previous CI-built candidate (source revision `c3070692…`, [rc11-reviewed-gate.json](evidence/rc11-reviewed-gate.json)). It cannot be transferred to the new binaries: evidence is bound to artifact digests by the gate itself.
+The verified state is **7 of 22**, bound to this candidate. It supersedes the 7 of 22 of the previous candidate ([rc11-reviewed-gate.json](evidence/rc11-reviewed-gate.json)); evidence cannot be transferred between binaries, because the gate binds it to artifact digests, so it was established again for the RC.12 artifacts.
 
 ## Status by gate
 
@@ -26,13 +26,13 @@ Scope is what the gate requires: `local`, `independent_review` or `real_staging`
 
 | # | Gate | Required scope | Status | Implementation | Missing evidence | Remaining blocker |
 |---|---|---|---|---|---|---|
-| 1 | `unit_race` | local | **Present** for RC.12 (lab) | `scripts/build-reviewed.sh` | CI run of this revision | push (B-01) |
-| 2 | `vet` | local | **Present** for RC.12 (lab) | `scripts/build-reviewed.sh` | CI run of this revision | push (B-01) |
-| 3 | `amd64_build` | local | **Present** for RC.12 (lab) | `scripts/build-reviewed.sh` | CI run of this revision | push (B-01) |
-| 4 | `arm64_build` | local | **Present** for RC.12 (lab) | `scripts/build-reviewed.sh` | CI run; execution on ARM64 hardware | push (B-01) |
-| 5 | `local_integrity` | local | **Present** for RC.12 (lab) | `scripts/integration.py` | CI run of this revision | push (B-01) |
-| 6 | `local_chaos` | local | **Present** for RC.12 (lab) | `scripts/integration.py` | CI run of this revision | push (B-01) |
-| 7 | `supported_go_build` | independent review | Refused for RC.12 (lab scope); present for the previous candidate | gate inspects the hashed bytes of both artifacts | an independent CI build of this revision | push (B-01) |
+| 1 | `unit_race` | local | **Present** for RC.12 (CI) | `scripts/build-reviewed.sh` | none | none |
+| 2 | `vet` | local | **Present** for RC.12 (CI) | `scripts/build-reviewed.sh` | none | none |
+| 3 | `amd64_build` | local | **Present** for RC.12 (CI) | `scripts/build-reviewed.sh` | none | none |
+| 4 | `arm64_build` | local | **Present** for RC.12 (CI) | `scripts/build-reviewed.sh` | none | the binary has never been executed on ARM64 hardware |
+| 5 | `local_integrity` | local | **Present** for RC.12 (CI) | `scripts/integration.py` | none | none |
+| 6 | `local_chaos` | local | **Present** for RC.12 (CI) | `scripts/integration.py` | none | none |
+| 7 | `supported_go_build` | independent review | **Present** for RC.12 (independent build) | gate inspects the hashed bytes of both artifacts | none | none for this criterion; it is compiler evidence, not the security review of gate 17 |
 | 8 | `signed_artifacts` | independent review | Missing | `scripts/sign-release.py`, gate verification with an external public key and fingerprint | a detached Ed25519 signature made with the owner's key, which must stay outside the repository | owner key and independent verification |
 | 9 | `browser_live` | real staging | Missing | `scripts/browser-test.py`; CI job `browser` on a disposable runner | a run against a real staging node | real staging host |
 | 10 | `wireguard_tcp_udp` | real staging | Missing | `scripts/native-mark-lab.py --wireguard`; CI matrix job | a run on real WireGuard paths between real peers | real staging hosts; not replicable on the lab host (no `wg`) |

@@ -1,6 +1,6 @@
 # Project status
 
-Recorded 2026-12-08 after the RC.12 review cycle.
+Recorded 2026-12-09, after the RC.12 review cycle and its CI run.
 
 ## Where the project is
 
@@ -14,8 +14,9 @@ PVNetwork Tunnel is a Go controller with an embedded dashboard, a central fleet 
 | Integrated source after this cycle | `69a0fd7e21b3de3395596f4aa6f866b4ba0b375b` |
 | Overlays added | 4: engine lifecycle, data plane resilience, policy state hardening, gate tooling |
 | Base bundle | unchanged, SHA-256 `ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9` |
-| Commercial acceptance | 6 of 22 for the new candidate with lab evidence; 7 of 22 remains the best verified state, on the previous CI candidate |
-| CI of the new revision | not run (not pushed) |
+| Commercial acceptance | 7 of 22 for the new candidate, bound to CI run [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) |
+| CI of the new revision | [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428): 19 of 19 jobs green; the reviewed build is byte-identical to the lab build |
+| Local and remote HEAD | `e16ea4cfd3b76fe559f0fbf74cefe2aa1dd34b18`, pushed on 2026-12-09 |
 | Production ready | no |
 
 ## What this cycle did
@@ -57,7 +58,6 @@ One Iranian gateway, several foreign exits (Germany, Turkey, Finland, USA, exten
 
 ## Next executable steps
 
-1. Owner: push the branch or authenticate the machine, then read the CI result.
-2. Bind the CI artifacts to the evidence and move the tasks in [TASKS.md](TASKS.md) from Tested to Verified.
-3. Owner: appoint an independent security reviewer and provide the staging hosts.
-4. Run the real-staging gates in the order given in [RELEASE-READINESS.md](RELEASE-READINESS.md).
+1. Owner: appoint an independent security reviewer and provide the staging hosts.
+2. Run the real-staging gates in the order given in [RELEASE-READINESS.md](RELEASE-READINESS.md).
+3. RC.13 cycle: close the open software issues in [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and build the installer and manager.

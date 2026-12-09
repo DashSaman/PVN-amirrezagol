@@ -1,6 +1,6 @@
 # Release readiness
 
-Recorded 2026-12-08 after the RC.12 review cycle.
+Recorded 2026-12-09, after the RC.12 review cycle and its CI run.
 
 ## Verdict
 
@@ -8,10 +8,10 @@ Recorded 2026-12-08 after the RC.12 review cycle.
 
 | Question | Answer |
 |---|---|
-| Commercial acceptance of the new candidate (`69a0fd7…`) | 6 of 22 with lab evidence; the seventh (`supported_go_build`) waits for an independent CI build |
-| Best verified state of the project | 7 of 22, bound to the previous CI-built candidate (`c3070692…`) |
+| Commercial acceptance of the new candidate (`69a0fd7…`) | 7 of 22, bound to CI run [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) |
+| Best verified state of the project | 7 of 22, bound to this candidate |
 | Known critical defects in the new candidate | none known after this cycle |
-| CI of the new revision | not run: the revision is not pushed |
+| CI of the new revision | 19 of 19 jobs green; the reviewed build is byte-identical to the lab build |
 | Independent security review | not done |
 | Official release signature | not done |
 | Real staging evidence (WAN, engines, queues, MTU, upgrade, soak) | none |
@@ -26,7 +26,7 @@ Recorded 2026-12-08 after the RC.12 review cycle.
 
 ## What must happen before the verdict can change, in order
 
-1. **Push and green CI** (owner action). Push the branch or authenticate the machine. The workflow must show 19 of 19 jobs, including the repaired `systemd-lifecycle-fixture`. Bind the CI artifact digests to the evidence.
+1. **Push and green CI: done on 2026-12-09.** Run [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) shows 19 of 19 jobs, including the repaired `systemd-lifecycle-fixture`. The gate on its evidence returns 7 of 22.
 2. **Independent security review** of the final source and binaries by a reviewer who is not the author.
 3. **Real staging evidence** for the thirteen `real_staging` gates on dedicated hosts: browser, WireGuard and Xray UDP, WAN failover, session continuity, paired MTU and MSS, queue A/B, engine lifecycle, upgrade and rollback, 300, 600 and 1000 Mbps, then the 168-hour soak. Each needs owner authorization and a traffic budget.
 4. **Signing** with the owner's Ed25519 key kept outside the repository, verified against a public key whose fingerprint comes from a separate channel. A CI test signature is never a release signature.
