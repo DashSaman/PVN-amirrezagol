@@ -555,8 +555,10 @@ jobs:
           set -o pipefail
           cd "$RUNNER_TEMP/pvnt-source"
           go test -race -c -o "$RUNNER_TEMP/regression.test" .
-          names="$(go test -list 'Namespace$' . | grep '^Test')"
-          test -n "$names"
+          # The explicit names are the regressions the amd64 job runs; the dynamic list adds any test
+          # whose name contains "Namespace", so a new privileged regression cannot be missed silently.
+          names="$( { printf '%s\n' TestKernelRouteNamespace TestNetlinkNamespaceEvent TestNativeLookupWrongTableNamespace TestNativeMutationNamespace TestNativeOwnershipNamespace TestStartupOccupiedEchoPreservesRouteNamespace; go test -list 'Namespace' . | grep '^Test'; } | sort -u)"
+          test "$(printf '%s\n' "$names" | wc -l)" -ge 6
           for name in $names; do
             parent_ns="$(readlink /proc/self/ns/net)"
             sudo unshare -n -- bash -c '
