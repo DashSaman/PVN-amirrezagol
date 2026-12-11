@@ -19,6 +19,8 @@ names=(
   TestNativeMutationNamespace
   TestNativeOwnershipNamespace
   TestStartupOccupiedEchoPreservesRouteNamespace
+  TestKernelForeignRouteConflictNamespace
+  TestKernelForeignRuleConflictNamespace
 )
 for name in "${names[@]}"; do
   # Each invocation gets a fresh network namespace, including the routing table.
@@ -42,4 +44,4 @@ sudo unshare -n -- bash -c '
   exec "$2" -test.v -test.count=1 -test.run="^$3$" -test.timeout=30s
 ' bash "$parent_ns" "$work/regression.test" "$name" 2>&1 | tee "$out/privileged-$name.txt"
 grep -Fq -- "--- PASS: $name (" "$out/privileged-$name.txt"
-printf '%s\n' 'All seven formerly skipped privileged regressions passed in separate network namespaces; observer tested against exact reviewed amd64 binary.' | tee "$out/privileged-summary.txt"
+printf '%s\n' 'All nine formerly skipped privileged regressions passed in separate network namespaces; observer tested against exact reviewed amd64 binary.' | tee "$out/privileged-summary.txt"
