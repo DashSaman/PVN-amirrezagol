@@ -32,7 +32,7 @@
 
 ## Tests (2026-12-11)
 
-Manager unit tests: 131 passed on Python 3.10.12 (as root, under `umask 077`) and on 3.12.3;
+Manager unit tests: 132 passed on Python 3.10.12 (as root, under `umask 077`, and without root on a host with a root-only `sshd_config.d` file) and 127 on 3.12.3;
 `test-installer.py`: 3 passed on a host with real systemd, 2 of them skipped without it; the real
 systemd life cycle includes a rollback right after four restarts, which fill the start limit (five
 starts are allowed in ten seconds; the sixth is refused). A test reads the package and refuses a
@@ -44,9 +44,9 @@ root).
 
 Real installation lab (`scripts/install_lab.py`, overlay C) on the RC.13 source: all 57 assertions
 on Ubuntu 22.04.5, 24.04.5, 26.04.1, Debian 13 and Debian 12, and the restart scenario (4 + 19
-assertions) on Ubuntu 22.04, 24.04, Debian 12 and 13. On the final source: Debian 12 (both
-scenarios) and Debian 13 (restart) on 2026-12-11; the other systems through the CI job
-`installer-lifecycle`.
+assertions) on Ubuntu 22.04, 24.04, Debian 12 and 13. On 2026-12-11: Debian 12 (both scenarios) on
+the final source, and the restart scenario on Debian 13 on the tree of 2026-12-09; the other
+systems through the CI job `installer-lifecycle`.
 
 ## Resource bounds
 
