@@ -47,3 +47,61 @@ Decisions taken in the RC.12 review cycle (2026-12-08). Each entry states the de
 - Decision: this cycle adds no adaptive buffer, qdisc, MSS, UDP batching, QUIC or multipath behaviour and no new dependency.
 - Reason: each of those requires an A/B benchmark on real hardware at 300, 600 and 1000 Mbps before it may be enabled, and the project rule is that an unproven capability is not enabled by default. The measured work of this cycle went into defects that were reachable today.
 - Consequence: these topics remain in [TASKS.md](TASKS.md) as evaluation items with their required evidence.
+
+# Decisions of the RC.13 release cycle (2026-12-09)
+
+The owner's brief of 2026-12-09 ("Final commercial release execution") asked for an installer, a
+life cycle, a release pipeline and the completion of the management plane. The decisions below were
+taken by the agent under the brief's rule that reversible, low-risk engineering choices are its own
+to make and to record. No threshold of the commercial release gate was changed by any of them.
+
+## ADR-10 The candidate is named 1.0.0-rc.13 (supersedes ADR-07)
+- Decision: the `version` constant of the binary is `1.0.0-rc.13`.
+- Reason: a signed release needs a name that the binary, the payload manifest and the release manifest share, and the brief requires an installation by an explicit `--version`. ADR-07 refused a label changed for display; this one is changed because a release cannot exist without it. It is the label of a pre-release; a stable version is published only after 22 of 22 gates and the owner's approval.
+- Consequence: evidence of earlier candidates does not transfer. Everything in this cycle was established again for the RC.13 source.
+
+## ADR-11 Nothing from a release runs before its signature and digest are checked
+- Decision: the bootstrap scripts fetch the release manifest and its detached Ed25519 signature first, compare the public key file with the fingerprint given on the command line, verify the signature over the exact manifest bytes, and only then download the payload named by the manifest and check its size and SHA-256. The manager from the payload then verifies the payload's own signed manifest and the binary digest before anything is installed. The trust anchor is the SHA-256 of the public key file, obtained independently of the download.
+- Rejected: `curl | sh` (the brief forbids documenting an unchecked downloaded script); downloading the payload before the manifest is verified (the first design did, and was reordered before any test was written); a "latest" pointer (whoever controls the pointer chooses the version); switching a channel silently.
+- Consequence: `--version` is mandatory, a release candidate needs `--channel rc`, downloads are HTTPS only, and the bootstrap needs `sh`, `curl`, `openssl`, `sha256sum` and Python 3.10 or later. A key made for tests or CI authorises no release.
+
+## ADR-12 The manager is a separate program of the standard library, and the controller hands its verbs over
+- Decision: `pvnt-manager`, Python standard library only, is installed beside the binary and owns install, update, rollback, backup, restore, doctor, repair, status, logs, configuration sections, the dashboard token, resources, the menu and uninstall. `pvnt <verb>` replaces itself with the manager, so one command name is enough.
+- Rejected: putting the life cycle into the controller (it runs as the service user without capabilities, while installing needs root and systemd); an installer framework (a dependency without a need).
+- Consequence: a release payload carries `manager/`, and the manager must work from that directory alone — a unit test runs it from a copy that has no `scripts/`, `deploy/` or Go source next to it.
+
+## ADR-13 An uninstall removes only what the journal says PVNT created
+- Decision: files, directories, units and the service account are removed when the append-only journal records that PVNT created them; everything else is reported as foreign and kept.
+- Evidence: the real installation lab found the opposite twice — `/usr/local/bin`, present before the installation, was removed, and after "keep configuration, reinstall, purge" the service account stayed behind unreported. Both are fixed and the lab asserts them on a host where the directory exists before the installation.
+- Consequence: the journal is removed with a full purge. Routes, rules, firewall entries, units and files of other software are never touched, and the network is compared before and after.
+
+## ADR-14 The release store is outside the service state
+- Decision: `/var/lib/pvnt-manager` (root, 0700) holds the journal, the backups and the staged releases; `/var/lib/pvnt` is the service user's state directory.
+- Reason: systemd hands a `StateDirectory` to the service user on every start, and a service must not own the binaries it is asked to execute next. The lab found the binary and the store owned by `pvnt`.
+- Consequence: the layout has one directory more than the list in the brief; it is documented in `manager/README.md`.
+
+## ADR-15 Configuration is changed under the controller's validation, not by a copy of its schema
+- Decision: `config edit` opens one section of the installed configuration (endpoints, routes, failover policy) in an editor, merges it into a copy, checks the copy with the controller's own `pvnt check`, installs it atomically after a backup, restarts, and keeps it only when the tunnel is healthy — otherwise the previous configuration is restored.
+- Rejected: a form or generator in the manager that describes the configuration format a second time (the controller refuses unknown fields, so a copy can produce what the controller then rejects); editing the file by hand without a check and a revert.
+- Consequence: the manager never claims to know the configuration format; an edit that leaves the tunnel unhealthy is undone.
+
+## ADR-16 The built-in egress is off by default and listens on private addresses only
+- Decision: the gateway can run a SOCKS5 server in the same binary (`egress_listen`); without the key the behaviour is unchanged. `pvnt check` and startup refuse an unspecified or public listen address, and an edge configuration that sets the key is rejected.
+- Rejected: on by default (a new listening socket on every gateway); a public listen (an open proxy).
+- Consequence: a new gateway needs no external proxy; the limits (no authentication, TCP CONNECT only, a connection cap) are in `manager/README.md` and the README.
+
+## ADR-17 A pairing token is one-time, expiring and revocable; a private key never travels
+- Decision: the edge issues a token for one country slot; the gateway generates its key locally and sends only the public key. The token comes from a file or stdin, is stored as a hash and is redacted from logs.
+- Rejected: a `-token` command-line flag (shell history and process lists); copying gateway keys from the edge.
+- Consequence: the pairing CA key on the edge can issue gateway certificates and must be protected like a root key. The manager's `gateway add/remove` is tested against a fake panel API and a real handshake; an end-to-end pairing on a real edge is not part of the installation lab.
+
+## ADR-18 The TCP engine options stay opt-in or absent
+- Decision: no default changed. Multipath TCP remains an explicit per-configuration option; the TCP buffer size is an explicit option; path selection uses the measured capacity only when an endpoint enables it. PVNT still changes no queue discipline and has no UDP batching and no QUIC data path.
+- Reason (same as ADR-09): none of them has an A/B measurement on a real uplink at 300, 600 and 1000 Mbps. The tools that measure — `queue-ab-lab.py`, `udp-burst-lab.py`, and the CI jobs `buffer-ab`, `paced-load` and `queue-cake-comparison` — exist and run in CI; the brief's rule is that without a real benefit the kernel default stays.
+- Consequence: these remain evaluation items in [TASKS.md](TASKS.md).
+
+## ADR-19 RC.13 is delivered as four verified overlays by area (continues ADR-08)
+- Decision: the source of this cycle is four overlays by area on top of the RC.12 set, applied after the RC.12 overlays by `reconstruct-reviewed-source.sh`, each checked by the SHA-256 of its uncompressed content: `rc13-a-controller.patch.gz` (controller and embedded panel), `rc13-b-manager-installer.patch.gz` (manager and bootstrap scripts), `rc13-c-tools-labs.patch.gz` (release tooling, laboratories, hardened tools), `rc13-d-documents.patch.gz` (documents). The base bundle is unchanged. The deterministic review commit is dated 2026-12-11 and named "Verified RC.10 to RC.13 review overlays".
+- Reason for the split by area: the areas can be reviewed and withdrawn one at a time (documents, tools, manager, controller), and each overlay note states what its area changes, tests, bounds and how it is withdrawn.
+- Provenance: the detailed commit history of RC.13 lived on the development disk that Windows flagged as corrupt on 2026-12-11. The tree that passed the laboratory on 2026-12-09 was recovered from the staged tree the installation laboratory had run on, and the commits of 2026-12-11 were made in a new development repository. The delivered content is that tree plus those commits; the equality of the development tree and the reconstructed tree is proved by tree identity, and the intermediate commit titles of the cycle are lost with that disk.
+- Consequence: the integrated revision changes; all CI evidence of this cycle is bound to it.
