@@ -698,6 +698,10 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/install-evidence/suites-${{ matrix.label }}.txt"
           ! grep -qiE 'skipped=?[1-9]|no pvnt test binary available' "$RUNNER_TEMP/install-evidence/suites-${{ matrix.label }}.txt"
       - name: Real systemd installer tests as root on the isolated runner (nothing skipped)
+        # amd64 runners only: this test stages its release with an amd64 binary name and passes no
+        # platform override, so on ARM64 every install is refused (run 48815418055). The ARM64 runner
+        # runs the real installation laboratory above, which is ARM64-aware.
+        if: matrix.label != 'arm64-2404'
         run: |
           set -o pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
