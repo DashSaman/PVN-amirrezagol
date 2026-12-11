@@ -1,6 +1,6 @@
 # RC.13 overlay D — documents
 
-`rc13-d-documents.patch.gz`: 7 paths (6 added), +932/−104 lines. It applies last.
+`rc13-d-documents.patch.gz`: 7 paths (6 added), +954/−104 lines. It applies last.
 
 ## What it adds
 

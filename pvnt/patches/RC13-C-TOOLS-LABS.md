@@ -1,6 +1,6 @@
 # RC.13 overlay C — release tooling, laboratories and hardened tools
 
-`rc13-c-tools-labs.patch.gz`: 57 paths (18 added), +4417/−216 lines. It applies after overlay B.
+`rc13-c-tools-labs.patch.gz`: 57 paths (18 added), +4431/−216 lines. It applies after overlay B.
 
 ## What it adds
 

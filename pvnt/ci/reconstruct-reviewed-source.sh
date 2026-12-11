@@ -137,11 +137,11 @@ echo "e8e744f0d943b61e91686c3a201f9defa61b2af6988b68c4365ae5bc69626833  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/b-manager-installer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/b-manager-installer.patch"
 gzip -dc pvnt/patches/rc13-c-tools-labs.patch.gz > "$RUNNER_TEMP/c-tools-labs.patch"
-echo "a8359a5d43a31eeeededae56a0b2ea0fc33f83ebb60b57a4c4a30ceec818bc4b  $RUNNER_TEMP/c-tools-labs.patch" | sha256sum -c -
+echo "8affde990caf5729275c6db7770ca8699c745568020dd86f75091596f5e648a1  $RUNNER_TEMP/c-tools-labs.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/c-tools-labs.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/c-tools-labs.patch"
 gzip -dc pvnt/patches/rc13-d-documents.patch.gz > "$RUNNER_TEMP/d-documents.patch"
-echo "0fc3fb41de1e494ab21969505fb23d67ece0ce037930b39043d520f2af9648c9  $RUNNER_TEMP/d-documents.patch" | sha256sum -c -
+echo "8860999202923615347272b4c5b6aeaf865a5af065a9aa50b34060ecd110f23c  $RUNNER_TEMP/d-documents.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
