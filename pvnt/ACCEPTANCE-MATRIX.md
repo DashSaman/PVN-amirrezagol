@@ -1,5 +1,7 @@
 # Commercial acceptance matrix
 
+**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
+
 The source of truth is `scripts/release-gate.py` of the reconstructed source. Its thresholds were not changed in this cycle. Recorded 2026-12-08; bound to CI on 2026-12-09.
 
 ## Candidate identity

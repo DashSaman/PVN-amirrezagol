@@ -1,5 +1,7 @@
 # Validation and acceptance criteria
 
+**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
+
 ## Archived local evidence
 
 v0.8.0: 31 passing Go tests; privileged namespace test skipped. Go race and vet checks, local TCP/mTLS integration, four paired-MTU tests and three service-inventory tests were recorded. Local integration covered payload integrity, half-close, country isolation, failover/recovery, authenticated runtime policy and certificate/service rejection. Both Linux architectures were built in the archived package. These are historical local reports, not a fresh CI run on this repository.

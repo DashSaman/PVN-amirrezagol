@@ -1,5 +1,7 @@
 # Project status
 
+**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
+
 Recorded 2026-12-09, after the RC.12 review cycle and its CI run.
 
 ## Where the project is

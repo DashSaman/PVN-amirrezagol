@@ -1,5 +1,7 @@
 # Test results, RC.12 review cycle (2026-12-08)
 
+**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
+
 All results below were produced on one isolated lab host: WSL2 Ubuntu 24.04.5, kernel 6.18.33.2-microsoft-standard-WSL2, 12 logical CPUs, 19 GiB RAM, systemd 255.4-1ubuntu8.18. They are lab results. They are not CI results, not WAN results and not commercial acceptance. Every number comes from a command that was run; nothing is estimated.
 
 Candidate: integrated source revision `69a0fd7e21b3de3395596f4aa6f866b4ba0b375b`, rebuilt with the unchanged procedure of `reconstruct-reviewed-source.sh` after the four RC.12 overlays were registered. Baseline for comparison: the previous integrated revision `db38f2284c0a364f67fd56415b6e3733a0a279f5` (branch `pvnt-review-rc11-hardening` at `b31c911`), verified the same way before any change.
