@@ -680,6 +680,10 @@ jobs:
             python3 scripts/install_lab.py | tee "$RUNNER_TEMP/install-evidence/lab-${{ matrix.label }}.json"
           grep -q '^PASS: bootstrap install' "$RUNNER_TEMP/install-evidence/lab-${{ matrix.label }}.json"
       - name: Manager, release and bootstrap suites (the Python of the runner; nothing skipped)
+        # amd64 runners only: these suites were never established on ARM64 (their ELF fixture is
+        # amd64-specific and the manager refuses the untested platform by design). The ARM64 runner
+        # runs the real installation laboratory above and the real systemd life cycle below.
+        if: matrix.label != 'arm64-2404'
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/install-evidence"
