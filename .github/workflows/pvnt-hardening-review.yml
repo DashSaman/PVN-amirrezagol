@@ -381,7 +381,8 @@ jobs:
           CGO_ENABLED=0 go build -o "$RUNNER_TEMP/pvnt-new" .
           python3 scripts/test-release-switch.py
           cp "$GITHUB_WORKSPACE/pvnt/tests/signed-switch-lab.py" scripts/signed-switch-lab.py
-          python3 scripts/signed-switch-lab.py "$RUNNER_TEMP/pvnt-old" "$RUNNER_TEMP/pvnt-new" | tee "$RUNNER_TEMP/signed-switch-evidence/result.txt"
+          python3 scripts/signed-switch-lab.py "$RUNNER_TEMP/pvnt-old" "$RUNNER_TEMP/pvnt-new" \
+            "$RUNNER_TEMP/pvnt-baseline" | tee "$RUNNER_TEMP/signed-switch-evidence/result.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -673,6 +674,7 @@ jobs:
         run: |
           set -o pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
+          mkdir -p "$RUNNER_TEMP/install-evidence"
           cd "$RUNNER_TEMP/pvnt-source"
           sudo env PATH="$PATH" GOTOOLCHAIN=local HOME=/root PVNT_ISOLATED_LAB=yes \
             python3 scripts/install_lab.py | tee "$RUNNER_TEMP/install-evidence/lab-${{ matrix.label }}.json"
