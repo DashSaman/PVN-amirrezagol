@@ -1,0 +1,741 @@
+=== RUN   TestAdaptiveRecheckValidation
+--- PASS: TestAdaptiveRecheckValidation (0.00s)
+=== RUN   TestAdaptiveGrowthBudgetCadenceAndNoShrink
+--- PASS: TestAdaptiveGrowthBudgetCadenceAndNoShrink (0.00s)
+=== RUN   TestAdaptiveGrowthRealTCP
+--- PASS: TestAdaptiveGrowthRealTCP (0.00s)
+=== RUN   TestAdaptiveGrowthStopsSamplingAtEffectiveCeiling
+--- PASS: TestAdaptiveGrowthStopsSamplingAtEffectiveCeiling (0.00s)
+=== RUN   TestEdgeWithoutRoutesOnlyWithPairing
+--- PASS: TestEdgeWithoutRoutesOnlyWithPairing (0.00s)
+=== RUN   TestBareEdgeServesStatusAndPairing
+--- PASS: TestBareEdgeServesStatusAndPairing (0.03s)
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/loss
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/wrong_endpoint
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/unverified
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/small_improvement
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/wrong_demand
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/missing_metrics
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/future
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/resource
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/low_capacity
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/duplicate
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/wrong_service
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/wrong_active
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/stale
+=== RUN   TestCapacityRecommendationRejectsInvalidEvidence/different_time
+--- PASS: TestCapacityRecommendationRejectsInvalidEvidence (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/loss (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/wrong_endpoint (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/unverified (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/small_improvement (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/wrong_demand (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/missing_metrics (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/future (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/resource (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/low_capacity (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/duplicate (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/wrong_service (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/wrong_active (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/stale (0.00s)
+    --- PASS: TestCapacityRecommendationRejectsInvalidEvidence/different_time (0.00s)
+=== RUN   TestCapacityAdviceOnlyFreshNewDials
+--- PASS: TestCapacityAdviceOnlyFreshNewDials (0.00s)
+=== RUN   TestCapacityReportPrivateBounded
+--- PASS: TestCapacityReportPrivateBounded (0.00s)
+=== RUN   TestCapacityRouteOptInValidation
+--- PASS: TestCapacityRouteOptInValidation (0.00s)
+=== RUN   TestCapacityReportRejectsAmbiguousJSON
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/duplicate_top-level
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/case_alias
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/duplicate_nested
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/escaped_alias
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/unicode_alias
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/trailing_object
+=== RUN   TestCapacityReportRejectsAmbiguousJSON/deep_metadata
+--- PASS: TestCapacityReportRejectsAmbiguousJSON (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/duplicate_top-level (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/case_alias (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/duplicate_nested (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/escaped_alias (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/unicode_alias (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/trailing_object (0.00s)
+    --- PASS: TestCapacityReportRejectsAmbiguousJSON/deep_metadata (0.00s)
+=== RUN   TestCentralAccessScoped
+--- PASS: TestCentralAccessScoped (0.05s)
+=== RUN   TestCentralAccessFileAndLock
+--- PASS: TestCentralAccessFileAndLock (0.00s)
+=== RUN   TestAuditRotationRestartAndFailClosed
+--- PASS: TestAuditRotationRestartAndFailClosed (0.22s)
+=== RUN   TestCentralAccessRejectsInvalidConfig
+--- PASS: TestCentralAccessRejectsInvalidConfig (0.00s)
+=== RUN   TestCentral
+--- PASS: TestCentral (0.00s)
+=== RUN   TestPolicyPersistence
+--- PASS: TestPolicyPersistence (0.00s)
+=== RUN   TestCentralLatest
+--- PASS: TestCentralLatest (0.00s)
+=== RUN   TestFleetFreshStaleAndUnavailable
+--- PASS: TestFleetFreshStaleAndUnavailable (0.00s)
+=== RUN   TestDoctorReadOnlyEvidence
+--- PASS: TestDoctorReadOnlyEvidence (0.00s)
+=== RUN   TestDoctorUnknownAndCounterReset
+--- PASS: TestDoctorUnknownAndCounterReset (0.00s)
+=== RUN   TestBackoffBoundAndReset
+2026/12/11 15:41:44 route= fault=test fault; fail-closed not verified: test fault
+2026/12/11 15:41:44 route= fault cleared
+--- PASS: TestBackoffBoundAndReset (0.00s)
+=== RUN   TestBoundedEvents
+--- PASS: TestBoundedEvents (0.00s)
+=== RUN   TestCPUAggregateParsing
+--- PASS: TestCPUAggregateParsing (0.00s)
+=== RUN   TestEdgeProbePlanDedupAndBound
+--- PASS: TestEdgeProbePlanDedupAndBound (0.00s)
+=== RUN   TestProbeCompletionTimestampAndStaleSelection
+2026/12/11 15:41:44 route=test active=B previous=none reason=initial/recovered
+2026/12/11 15:41:44 route=test active=none previous=B reason=active-down
+--- PASS: TestProbeCompletionTimestampAndStaleSelection (0.05s)
+=== RUN   TestEgressConnectLoopback
+=== RUN   TestEgressConnectLoopback/ipv4
+=== RUN   TestEgressConnectLoopback/domain
+--- PASS: TestEgressConnectLoopback (0.00s)
+    --- PASS: TestEgressConnectLoopback/ipv4 (0.00s)
+    --- PASS: TestEgressConnectLoopback/domain (0.00s)
+=== RUN   TestEgressConnectRefused
+--- PASS: TestEgressConnectRefused (0.00s)
+=== RUN   TestEgressUnsupportedCommand
+--- PASS: TestEgressUnsupportedCommand (0.00s)
+=== RUN   TestEgressNoAcceptableMethod
+--- PASS: TestEgressNoAcceptableMethod (0.00s)
+=== RUN   TestEgressGarbageCloses
+=== RUN   TestEgressGarbageCloses/bad_version
+=== RUN   TestEgressGarbageCloses/zero_methods
+=== RUN   TestEgressGarbageCloses/invalid_atyp
+--- PASS: TestEgressGarbageCloses (0.00s)
+    --- PASS: TestEgressGarbageCloses/bad_version (0.00s)
+    --- PASS: TestEgressGarbageCloses/zero_methods (0.00s)
+    --- PASS: TestEgressGarbageCloses/invalid_atyp (0.00s)
+=== RUN   TestEgressIdleHandshakeClosed
+--- PASS: TestEgressIdleHandshakeClosed (1.00s)
+=== RUN   TestEgressMaxConnections
+--- PASS: TestEgressMaxConnections (0.02s)
+=== RUN   TestEgressConfigValidation
+=== RUN   TestEgressConfigValidation/off
+=== RUN   TestEgressConfigValidation/loopback_v4
+=== RUN   TestEgressConfigValidation/loopback_slash8
+=== RUN   TestEgressConfigValidation/loopback_v6
+=== RUN   TestEgressConfigValidation/private_10_slash8
+=== RUN   TestEgressConfigValidation/private_172.16_slash12
+=== RUN   TestEgressConfigValidation/private_192.168_slash16
+=== RUN   TestEgressConfigValidation/ula_fc00
+=== RUN   TestEgressConfigValidation/ula_fd00
+=== RUN   TestEgressConfigValidation/limit_max
+=== RUN   TestEgressConfigValidation/unspecified_v4
+=== RUN   TestEgressConfigValidation/unspecified_v6
+=== RUN   TestEgressConfigValidation/public_v4
+=== RUN   TestEgressConfigValidation/public_v6
+=== RUN   TestEgressConfigValidation/mapped_public_v4
+=== RUN   TestEgressConfigValidation/dns_name
+=== RUN   TestEgressConfigValidation/hostname
+=== RUN   TestEgressConfigValidation/port_zero
+=== RUN   TestEgressConfigValidation/port_too_high
+=== RUN   TestEgressConfigValidation/port_not_numeric
+=== RUN   TestEgressConfigValidation/no_port
+=== RUN   TestEgressConfigValidation/limit_negative
+=== RUN   TestEgressConfigValidation/limit_too_high
+=== RUN   TestEgressConfigValidation/edge_role
+--- PASS: TestEgressConfigValidation (0.00s)
+    --- PASS: TestEgressConfigValidation/off (0.00s)
+    --- PASS: TestEgressConfigValidation/loopback_v4 (0.00s)
+    --- PASS: TestEgressConfigValidation/loopback_slash8 (0.00s)
+    --- PASS: TestEgressConfigValidation/loopback_v6 (0.00s)
+    --- PASS: TestEgressConfigValidation/private_10_slash8 (0.00s)
+    --- PASS: TestEgressConfigValidation/private_172.16_slash12 (0.00s)
+    --- PASS: TestEgressConfigValidation/private_192.168_slash16 (0.00s)
+    --- PASS: TestEgressConfigValidation/ula_fc00 (0.00s)
+    --- PASS: TestEgressConfigValidation/ula_fd00 (0.00s)
+    --- PASS: TestEgressConfigValidation/limit_max (0.00s)
+    --- PASS: TestEgressConfigValidation/unspecified_v4 (0.00s)
+    --- PASS: TestEgressConfigValidation/unspecified_v6 (0.00s)
+    --- PASS: TestEgressConfigValidation/public_v4 (0.00s)
+    --- PASS: TestEgressConfigValidation/public_v6 (0.00s)
+    --- PASS: TestEgressConfigValidation/mapped_public_v4 (0.00s)
+    --- PASS: TestEgressConfigValidation/dns_name (0.00s)
+    --- PASS: TestEgressConfigValidation/hostname (0.00s)
+    --- PASS: TestEgressConfigValidation/port_zero (0.00s)
+    --- PASS: TestEgressConfigValidation/port_too_high (0.00s)
+    --- PASS: TestEgressConfigValidation/port_not_numeric (0.00s)
+    --- PASS: TestEgressConfigValidation/no_port (0.00s)
+    --- PASS: TestEgressConfigValidation/limit_negative (0.00s)
+    --- PASS: TestEgressConfigValidation/limit_too_high (0.00s)
+    --- PASS: TestEgressConfigValidation/edge_role (0.00s)
+=== RUN   TestEgressGracefulShutdown
+--- PASS: TestEgressGracefulShutdown (0.00s)
+=== RUN   TestEgressGoroutinesReturn
+--- PASS: TestEgressGoroutinesReturn (0.02s)
+=== RUN   TestEgressEndToEndEdgeGateway
+2026/12/11 15:41:45 egress listening on 127.0.0.1:34723
+2026/12/11 15:41:45 gateway listening on 127.0.0.1:41393
+2026/12/11 15:41:45 edge listening on 127.0.0.1:40095
+2026/12/11 15:41:45 route=r1 active=gw1 previous=none reason=initial/recovered
+--- PASS: TestEgressEndToEndEdgeGateway (0.03s)
+=== RUN   TestEndpointSharedAdmission
+--- PASS: TestEndpointSharedAdmission (0.00s)
+=== RUN   TestEndpointConcurrentAdmission
+--- PASS: TestEndpointConcurrentAdmission (0.00s)
+=== RUN   TestOverflowFreshness
+--- PASS: TestOverflowFreshness (0.00s)
+=== RUN   TestAdaptiveSendCalculation
+--- PASS: TestAdaptiveSendCalculation (0.00s)
+=== RUN   TestAdaptiveSendRealSocket
+    endpoint_capacity_test.go:145: RTT=28 us, kernel send buffer=65536 bytes, receive buffer unchanged=131072 bytes
+--- PASS: TestAdaptiveSendRealSocket (0.00s)
+=== RUN   TestAdaptiveSendBudgetConcurrent
+--- PASS: TestAdaptiveSendBudgetConcurrent (0.00s)
+=== RUN   TestAdaptiveSendPreservesLargerSocket
+--- PASS: TestAdaptiveSendPreservesLargerSocket (0.00s)
+=== RUN   TestSendIncreaseGuard
+--- PASS: TestSendIncreaseGuard (0.00s)
+=== RUN   TestLeakSendBudgetReserveRelease
+    fd_leak_test.go:60: after budget reserve/release cycles: goroutines 2 -> 2, fds 9 -> 9, heap 804328 -> 804384 B, objects 9207 -> 9205, BySize live 777064 -> 777120 B
+--- PASS: TestLeakSendBudgetReserveRelease (0.32s)
+=== RUN   TestLeakAdaptiveSendBudgetReleasedViaEdgeConn
+    fd_leak_test.go:107: after adaptive send rounds: goroutines 4 -> 4, fds 11 -> 11, heap 808304 -> 805368 B, objects 9225 -> 9224, BySize live 781040 -> 778104 B
+--- PASS: TestLeakAdaptiveSendBudgetReleasedViaEdgeConn (0.31s)
+=== RUN   TestLeakProbeRoundsFailedDials
+    fd_leak_test.go:157: after probe rounds with failed dials: goroutines 2 -> 2, fds 9 -> 9, heap 809816 -> 805200 B, objects 9226 -> 9215, BySize live 782552 -> 777936 B
+--- PASS: TestLeakProbeRoundsFailedDials (0.31s)
+=== RUN   TestLeakProbeAllCancelStable
+    fd_leak_test.go:188: after probeAll cancellation: goroutines 2 -> 2, fds 9 -> 9, heap 808144 -> 804736 B, objects 9218 -> 9210, BySize live 780880 -> 777472 B
+--- PASS: TestLeakProbeAllCancelStable (0.33s)
+=== RUN   TestLeakPanelHistoryBounded
+    fd_leak_test.go:231: after history ring churn: goroutines 2 -> 2, fds 9 -> 9, heap 837504 -> 811120 B, objects 9211 -> 9267, BySize live 777472 -> 783856 B
+--- PASS: TestLeakPanelHistoryBounded (0.61s)
+=== RUN   TestLeakAuditJournalRotation
+    fd_leak_test.go:286: after audit journal rotation: goroutines 2 -> 2, fds 10 -> 9, heap 811984 -> 811984 B, objects 9277 -> 9277, BySize live 784720 -> 784720 B
+--- PASS: TestLeakAuditJournalRotation (0.38s)
+=== RUN   TestLeakPolicyStateFileHandles
+2026/12/11 15:41:47 invalid persisted policy; restored validated previous snapshot
+    fd_leak_test.go:334: after policy state churn: goroutines 2 -> 2, fds 9 -> 9, heap 815816 -> 813320 B, objects 9275 -> 9288, BySize live 788552 -> 786056 B
+--- PASS: TestLeakPolicyStateFileHandles (0.33s)
+=== RUN   TestLeakKernelGroupLockHandles
+    fd_leak_test.go:356: after kernel lock cycles: goroutines 2 -> 2, fds 9 -> 9, heap 813384 -> 813320 B, objects 9289 -> 9288, BySize live 786120 -> 786056 B
+--- PASS: TestLeakKernelGroupLockHandles (0.31s)
+=== RUN   TestLeakKernelProbeSessionHandles
+    fd_leak_test.go:413: after kernel probe sessions: goroutines 2 -> 2, fds 9 -> 9, heap 813312 -> 813264 B, objects 9291 -> 9289, BySize live 786048 -> 786000 B
+--- PASS: TestLeakKernelProbeSessionHandles (0.31s)
+=== RUN   TestLeakConnectContextFailures
+    fd_leak_test.go:455: after refused dials: goroutines 2 -> 2, fds 10 -> 10, heap 814176 -> 814048 B, objects 9298 -> 9296, BySize live 786912 -> 786784 B
+    fd_leak_test.go:475: after aborted TLS handshakes: goroutines 2 -> 2, fds 10 -> 9, heap 814176 -> 813520 B, objects 9298 -> 9291, BySize live 786912 -> 786256 B
+--- PASS: TestLeakConnectContextFailures (0.49s)
+=== RUN   TestLeakServeListenerErrorPath
+    fd_leak_test.go:499: after listener error path: goroutines 2 -> 2, fds 9 -> 9, heap 814280 -> 814264 B, objects 9300 -> 9300, BySize live 787016 -> 787000 B
+--- PASS: TestLeakServeListenerErrorPath (0.30s)
+=== RUN   TestDNSObservation
+--- PASS: TestDNSObservation (0.00s)
+=== RUN   TestHealthInterfaceValidation
+--- PASS: TestHealthInterfaceValidation (0.00s)
+=== RUN   TestReusedPacketBuffer
+--- PASS: TestReusedPacketBuffer (0.00s)
+=== RUN   TestPrivateKeyPermissionWarning
+--- PASS: TestPrivateKeyPermissionWarning (0.00s)
+=== RUN   TestPolicyBackupRollback
+2026/12/11 15:41:49 panel: runtime policy changed route=test
+--- PASS: TestPolicyBackupRollback (0.00s)
+=== RUN   TestPolicyStateRejectsWidePermsAndSymlink
+--- PASS: TestPolicyStateRejectsWidePermsAndSymlink (0.00s)
+=== RUN   TestPolicyStateSymlinkRepairedFromPrevious
+2026/12/11 15:41:49 invalid persisted policy; restored validated previous snapshot
+--- PASS: TestPolicyStateSymlinkRepairedFromPrevious (0.00s)
+=== RUN   TestPolicySaveFailureNoRuntimeChange
+--- PASS: TestPolicySaveFailureNoRuntimeChange (0.00s)
+=== RUN   TestAgentReadOnly
+--- PASS: TestAgentReadOnly (0.00s)
+=== RUN   TestNetlinkScopedEvents
+--- PASS: TestNetlinkScopedEvents (0.00s)
+=== RUN   TestEventAuditBound
+--- PASS: TestEventAuditBound (0.00s)
+=== RUN   TestNetlinkObserverOpenClose
+--- PASS: TestNetlinkObserverOpenClose (0.00s)
+=== RUN   TestAlertGate
+--- PASS: TestAlertGate (0.00s)
+=== RUN   TestTelegramMock
+--- PASS: TestTelegramMock (0.00s)
+=== RUN   TestPanelConflictDoesNotStopEdge
+2026/12/11 15:41:49 panel unavailable; data plane continues: listen tcp 127.0.0.1:39597: bind: address already in use
+2026/12/11 15:41:49 edge listening on 127.0.0.1:46145
+--- PASS: TestPanelConflictDoesNotStopEdge (0.01s)
+=== RUN   TestServeSurvivesAcceptFailure
+2026/12/11 15:41:49 edge listening on 127.0.0.1:39489
+2026/12/11 15:41:49 accept failed on 127.0.0.1:39489; retrying: accept tcp: too many open files
+--- PASS: TestServeSurvivesAcceptFailure (0.10s)
+=== RUN   TestMPTCPOptionalFallback
+    improvements_test.go:382: MPTCP socket result=negotiated; does not establish aggregation
+--- PASS: TestMPTCPOptionalFallback (0.00s)
+=== RUN   TestCorruptPolicyAutoRecovery
+2026/12/11 15:41:49 invalid persisted policy; restored validated previous snapshot
+--- PASS: TestCorruptPolicyAutoRecovery (0.00s)
+=== RUN   TestRouteConflictRegistry
+--- PASS: TestRouteConflictRegistry (0.00s)
+=== RUN   TestRouteConflictClassify
+--- PASS: TestRouteConflictClassify (0.00s)
+=== RUN   TestRouteConflictStatusAndDoctor
+--- PASS: TestRouteConflictStatusAndDoctor (0.00s)
+=== RUN   TestConflictAlertEpisode
+--- PASS: TestConflictAlertEpisode (0.00s)
+=== RUN   TestKernelForeignRouteConflictNamespace
+    kernel_conflict_test.go:153: requires disposable network namespace
+--- SKIP: TestKernelForeignRouteConflictNamespace (0.00s)
+=== RUN   TestKernelForeignRuleConflictNamespace
+    kernel_conflict_test.go:238: requires disposable network namespace
+--- SKIP: TestKernelForeignRuleConflictNamespace (0.00s)
+=== RUN   TestKernelOwnershipLocks
+--- PASS: TestKernelOwnershipLocks (0.00s)
+=== RUN   TestKernelLockRejectsSymlink
+--- PASS: TestKernelLockRejectsSymlink (0.00s)
+=== RUN   TestOwnedRuleRejectsUnknownSelectors
+--- PASS: TestOwnedRuleRejectsUnknownSelectors (0.00s)
+=== RUN   TestKernelRouteNamespace
+    kernel_namespace_test.go:14: requires disposable network namespace
+--- SKIP: TestKernelRouteNamespace (0.00s)
+=== RUN   TestNetlinkNamespaceEvent
+    kernel_namespace_test.go:53: requires disposable network namespace
+--- SKIP: TestNetlinkNamespaceEvent (0.00s)
+=== RUN   TestNativeLookupWrongTableNamespace
+    kernel_namespace_test.go:78: requires disposable network namespace
+--- SKIP: TestNativeLookupWrongTableNamespace (0.00s)
+=== RUN   TestPersistentProbeRecovery
+--- PASS: TestPersistentProbeRecovery (0.10s)
+=== RUN   TestProbeRejectInvalidSizes
+--- PASS: TestProbeRejectInvalidSizes (0.00s)
+=== RUN   TestRouteIOOutsideLock
+--- PASS: TestRouteIOOutsideLock (0.00s)
+=== RUN   TestVerifiedProbeSocketBoundToInterface
+--- PASS: TestVerifiedProbeSocketBoundToInterface (0.00s)
+=== RUN   TestAdaptiveKernelProbeBudget
+2026/12/11 15:41:49 route=test active=A previous=none reason=initial/recovered
+    kernel_schedule_test.go:16: 90 rounds, 2 paths: fixed=180 adaptive=120
+--- PASS: TestAdaptiveKernelProbeBudget (0.00s)
+=== RUN   TestAdaptiveKernelImmediateFreshStandby
+2026/12/11 15:41:49 route=test active=A previous=none reason=initial/recovered
+2026/12/11 15:41:49 route=test active=B previous=A reason=active-down
+--- PASS: TestAdaptiveKernelImmediateFreshStandby (0.00s)
+=== RUN   TestAdaptiveKernelNoStaleComparison
+2026/12/11 15:41:49 route=test active=A previous=none reason=initial/recovered
+--- PASS: TestAdaptiveKernelNoStaleComparison (0.00s)
+=== RUN   TestAdaptiveKernelRecoveringStandbyFast
+2026/12/11 15:41:49 route=test active=A previous=none reason=initial/recovered
+--- PASS: TestAdaptiveKernelRecoveringStandbyFast (0.00s)
+=== RUN   TestProbeTimestampNotUpdatedForSkippedStandby
+2026/12/11 15:41:49 route=test active=A previous=none reason=initial/recovered
+--- PASS: TestProbeTimestampNotUpdatedForSkippedStandby (0.00s)
+=== RUN   TestKernelDelayedRoundRejectsOldProbe
+2026/12/11 15:41:49 route=test active=B previous=none reason=initial/recovered
+--- PASS: TestKernelDelayedRoundRejectsOldProbe (0.00s)
+=== RUN   TestKernelStateFreshnessConfigured
+--- PASS: TestKernelStateFreshnessConfigured (0.00s)
+=== RUN   TestKernelPacket
+--- PASS: TestKernelPacket (0.00s)
+=== RUN   TestKernelUDPEcho
+--- PASS: TestKernelUDPEcho (0.15s)
+=== RUN   TestKernelTeardownStopsEchoBeforeGuards
+--- PASS: TestKernelTeardownStopsEchoBeforeGuards (0.00s)
+=== RUN   TestKernelValidation
+--- PASS: TestKernelValidation (0.00s)
+=== RUN   TestKernelHysteresis
+2026/12/11 15:41:49 route=DE active=a previous=none reason=initial/recovered
+2026/12/11 15:41:49 route=DE active=b previous=a reason=active-down
+--- PASS: TestKernelHysteresis (0.00s)
+=== RUN   TestLeakRelayFullChainShortAndLongLived
+2026/12/11 15:41:49 gateway listening on 127.0.0.1:41467
+2026/12/11 15:41:49 edge listening on 127.0.0.1:39501
+2026/12/11 15:41:49 route=r1 active=gw1 previous=none reason=initial/recovered
+    leak_test.go:439: after 24 relayed connections: goroutines 8 -> 8, fds 12 -> 12, heap 1338200 -> 899392 B, objects 12902 -> 10271, BySize live 1114328 -> 872128 B
+    leak_test.go:451: after teardown: goroutines 8 -> 2, fds 12 -> 9, heap 1338200 -> 876352 B, objects 12902 -> 10059, BySize live 1114328 -> 849088 B
+--- PASS: TestLeakRelayFullChainShortAndLongLived (6.51s)
+=== RUN   TestLeakTLSResumeSessionCacheBounded
+2026/12/11 15:41:56 edge listening on 127.0.0.1:33311
+2026/12/11 15:41:56 gateway listening on 127.0.0.1:42425
+2026/12/11 15:41:56 route=r1 active=gw1 previous=none reason=initial/recovered
+    leak_test.go:464: tls resume steady state: goroutines 8 -> 8, fds 12 -> 12, heap 906824 -> 907248 B, objects 10348 -> 10356, BySize live 879560 -> 879984 B
+--- PASS: TestLeakTLSResumeSessionCacheBounded (1.40s)
+=== RUN   TestLeakAdmissionRejectsAndReleases
+2026/12/11 15:41:57 route=r1 active=e1 previous=none reason=initial/recovered
+2026/12/11 15:41:57 edge listening on 127.0.0.1:37367
+    leak_test.go:550: after admission rounds: goroutines 8 -> 8, fds 14 -> 12, heap 927576 -> 933416 B, objects 10248 -> 10310, BySize live 867544 -> 873384 B
+--- PASS: TestLeakAdmissionRejectsAndReleases (0.51s)
+=== RUN   TestLeakEdgeConnDirectSuccessSlots
+    leak_test.go:605: after 30 direct relay rounds: goroutines 4 -> 4, fds 11 -> 11, heap 883128 -> 879896 B, objects 10113 -> 10107, BySize live 855864 -> 852632 B
+--- PASS: TestLeakEdgeConnDirectSuccessSlots (0.31s)
+=== RUN   TestLeakFailedDialsReleaseSlots
+    leak_test.go:685: after failed dials: goroutines 2 -> 2, fds 10 -> 10, heap 882744 -> 879448 B, objects 10104 -> 10095, BySize live 855480 -> 852184 B
+--- PASS: TestLeakFailedDialsReleaseSlots (0.31s)
+=== RUN   TestManagementCommandsAreTheOperatorsVerbs
+--- PASS: TestManagementCommandsAreTheOperatorsVerbs (0.00s)
+=== RUN   TestExecManagerWithoutManager
+--- PASS: TestExecManagerWithoutManager (0.00s)
+=== RUN   TestExecManagerReplacesTheProcess
+--- PASS: TestExecManagerReplacesTheProcess (0.02s)
+=== RUN   TestExecManagerFallsBackToTheInstalledPath
+--- PASS: TestExecManagerFallsBackToTheInstalledPath (0.02s)
+=== RUN   TestNativeMutationBounds
+--- PASS: TestNativeMutationBounds (0.00s)
+=== RUN   TestNativeMutationAck
+--- PASS: TestNativeMutationAck (0.00s)
+=== RUN   TestNativeMutationNamespace
+    mutation_test.go:47: requires disposable network namespace
+--- SKIP: TestNativeMutationNamespace (0.00s)
+=== RUN   TestRouteFlags
+--- PASS: TestRouteFlags (0.00s)
+=== RUN   TestLatestHistory
+--- PASS: TestLatestHistory (0.00s)
+=== RUN   TestObserverCacheResetAndDedup
+--- PASS: TestObserverCacheResetAndDedup (0.00s)
+=== RUN   TestObserverHTTPReadOnlyAndStale
+--- PASS: TestObserverHTTPReadOnlyAndStale (0.00s)
+=== RUN   TestSnapshotUnixLifecycle
+--- PASS: TestSnapshotUnixLifecycle (0.05s)
+=== RUN   TestSnapshotRejectUnsafeDirectory
+--- PASS: TestSnapshotRejectUnsafeDirectory (0.00s)
+=== RUN   TestObserverCrossUID
+    observer_test.go:127: requires explicit local root integration and built binary
+--- SKIP: TestObserverCrossUID (0.00s)
+=== RUN   TestHistoryRingDelta
+--- PASS: TestHistoryRingDelta (0.00s)
+=== RUN   TestMetricsDeltaEpoch
+--- PASS: TestMetricsDeltaEpoch (0.00s)
+=== RUN   TestCapabilityEvidence
+--- PASS: TestCapabilityEvidence (0.00s)
+=== RUN   TestFinitePolicy
+--- PASS: TestFinitePolicy (0.00s)
+=== RUN   TestMetricsPayloadReduction
+    optimization_test.go:95: synthetic 360 samples: 95869 bytes; one incremental sample: 594 bytes; reduction 99.38%
+--- PASS: TestMetricsPayloadReduction (0.01s)
+=== RUN   TestPairingListShowsOnlyOpenTokens
+--- PASS: TestPairingListShowsOnlyOpenTokens (0.00s)
+=== RUN   TestPairInit
+--- PASS: TestPairInit (0.00s)
+=== RUN   TestPairHappyPath
+2026/12/11 15:41:58 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert 4c5a4a8705b67b666c297838b450a063
+--- PASS: TestPairHappyPath (0.02s)
+=== RUN   TestPairTokenReuseAndUnknown
+2026/12/11 15:41:58 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert 57261c67a6441b1bd60cc688cd13ce6f
+--- PASS: TestPairTokenReuseAndUnknown (0.04s)
+=== RUN   TestPairExpiredToken
+--- PASS: TestPairExpiredToken (0.01s)
+=== RUN   TestPairRevokedToken
+--- PASS: TestPairRevokedToken (0.02s)
+=== RUN   TestPairWrongPinSeesNothing
+--- PASS: TestPairWrongPinSeesNothing (0.02s)
+=== RUN   TestPairBadSPKIAndBody
+2026/12/11 15:41:59 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert 5932cfed079fed1159ad6727ddf509eb
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: invalid base64
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: invalid base64
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: invalid base64
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: invalid base64
+--- PASS: TestPairBadSPKIAndBody (0.11s)
+=== RUN   TestPairBadSPKIKeys
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: SPKI must be ECDSA P-256
+2026/12/11 15:41:59 pairing: invalid SPKI from 127.0.0.1: SPKI must be ECDSA P-256
+--- PASS: TestPairBadSPKIKeys (0.03s)
+=== RUN   TestPairRateLimit
+2026/12/11 15:41:59 pairing: rate limited 127.0.0.1
+--- PASS: TestPairRateLimit (0.12s)
+=== RUN   TestPairRateTableEviction
+--- PASS: TestPairRateTableEviction (0.00s)
+=== RUN   TestPairStateRestart
+2026/12/11 15:41:59 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert dfa2642f6bcc0819e43edced0b1c79e3
+--- PASS: TestPairStateRestart (0.03s)
+=== RUN   TestPairConcurrentSingleUse
+2026/12/11 15:41:59 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert 2721b405c9ae0588dae74ef0cc60ca6a
+--- PASS: TestPairConcurrentSingleUse (0.02s)
+=== RUN   TestPairCorruptStateFailClosed
+2026/12/11 15:41:59 edge listening on 127.0.0.1:46103
+--- PASS: TestPairCorruptStateFailClosed (0.01s)
+=== RUN   TestPairConfigValidation
+=== RUN   TestPairConfigValidation/off_by_default
+=== RUN   TestPairConfigValidation/listen_without_ca_key
+=== RUN   TestPairConfigValidation/ca_key_without_listen
+=== RUN   TestPairConfigValidation/advertise_without_pairing
+=== RUN   TestPairConfigValidation/state_without_pairing
+=== RUN   TestPairConfigValidation/enabled_ok
+=== RUN   TestPairConfigValidation/gateway_role
+=== RUN   TestPairConfigValidation/missing_state
+=== RUN   TestPairConfigValidation/missing_pairing_cert
+=== RUN   TestPairConfigValidation/token_seconds_low
+=== RUN   TestPairConfigValidation/token_seconds_high
+=== RUN   TestPairConfigValidation/cert_days_high
+=== RUN   TestPairConfigValidation/bad_listen
+=== RUN   TestPairConfigValidation/bad_advertise
+=== RUN   TestPairConfigValidation/public_listen_without_advertise_allowed
+--- PASS: TestPairConfigValidation (0.00s)
+    --- PASS: TestPairConfigValidation/off_by_default (0.00s)
+    --- PASS: TestPairConfigValidation/listen_without_ca_key (0.00s)
+    --- PASS: TestPairConfigValidation/ca_key_without_listen (0.00s)
+    --- PASS: TestPairConfigValidation/advertise_without_pairing (0.00s)
+    --- PASS: TestPairConfigValidation/state_without_pairing (0.00s)
+    --- PASS: TestPairConfigValidation/enabled_ok (0.00s)
+    --- PASS: TestPairConfigValidation/gateway_role (0.00s)
+    --- PASS: TestPairConfigValidation/missing_state (0.00s)
+    --- PASS: TestPairConfigValidation/missing_pairing_cert (0.00s)
+    --- PASS: TestPairConfigValidation/token_seconds_low (0.00s)
+    --- PASS: TestPairConfigValidation/token_seconds_high (0.00s)
+    --- PASS: TestPairConfigValidation/cert_days_high (0.00s)
+    --- PASS: TestPairConfigValidation/bad_listen (0.00s)
+    --- PASS: TestPairConfigValidation/bad_advertise (0.00s)
+    --- PASS: TestPairConfigValidation/public_listen_without_advertise_allowed (0.00s)
+=== RUN   TestPairNoTokenInLogs
+--- PASS: TestPairNoTokenInLogs (0.05s)
+=== RUN   TestPairingPanelAPI
+2026/12/11 15:41:59 pairing: gateway gw-de-2 slot de-2 paired from 127.0.0.1 cert 861a20a91a8336a98a0c039f288b7681
+--- PASS: TestPairingPanelAPI (0.02s)
+=== RUN   TestPairResponseValidation
+=== RUN   TestPairResponseValidation/good
+=== RUN   TestPairResponseValidation/foreign_key
+=== RUN   TestPairResponseValidation/san_mismatch
+=== RUN   TestPairResponseValidation/missing_ip_san
+=== RUN   TestPairResponseValidation/edge_cert_usage
+--- PASS: TestPairResponseValidation (0.01s)
+    --- PASS: TestPairResponseValidation/good (0.00s)
+    --- PASS: TestPairResponseValidation/foreign_key (0.00s)
+    --- PASS: TestPairResponseValidation/san_mismatch (0.00s)
+    --- PASS: TestPairResponseValidation/missing_ip_san (0.00s)
+    --- PASS: TestPairResponseValidation/edge_cert_usage (0.00s)
+=== RUN   TestPairClientFilesOverwrite
+2026/12/11 15:41:59 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert 7bca07fac2f7c8b83c04ebc3516d0bc2
+--- PASS: TestPairClientFilesOverwrite (0.02s)
+=== RUN   TestPairGatewayListen
+--- PASS: TestPairGatewayListen (0.00s)
+=== RUN   TestPairEndToEnd
+2026/12/11 15:41:59 edge listening on 127.0.0.1:35063
+2026/12/11 15:41:59 pairing: gateway gw-de-1 slot de-1 paired from 127.0.0.1 cert ff5b887ca374a0e70142e9aa6b22a1d5
+2026/12/11 15:41:59 gateway listening on 127.0.0.1:44149
+--- PASS: TestPairEndToEnd (0.05s)
+=== RUN   TestPairReadTokenSource
+--- PASS: TestPairReadTokenSource (0.00s)
+=== RUN   TestPanelPolicy
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+--- PASS: TestPanelPolicy (0.00s)
+=== RUN   TestRoutePolicyOverride
+--- PASS: TestRoutePolicyOverride (0.00s)
+=== RUN   TestDoctorAPI
+--- PASS: TestDoctorAPI (0.00s)
+=== RUN   TestPolicyAuditRecordBeforeApply
+2026/12/11 15:41:59 policy save: rename /tmp/TestPolicyAuditRecordBeforeApply2461832599/001/.policy-1670299789 /tmp/TestPolicyAuditRecordBeforeApply2461832599/001/state: file exists
+--- PASS: TestPolicyAuditRecordBeforeApply (0.00s)
+=== RUN   TestPolicyAuditFailClosedWhenUnwritable
+2026/12/11 15:41:59 policy audit unavailable; policy changes will be refused while this persists: permission denied
+2026/12/11 15:41:59 policy audit: change refused: permission denied
+2026/12/11 15:41:59 policy audit unavailable; policy changes will be refused while this persists: permission denied
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+--- PASS: TestPolicyAuditFailClosedWhenUnwritable (0.00s)
+=== RUN   TestPolicyAuditReadRestartPagination
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+--- PASS: TestPolicyAuditReadRestartPagination (0.01s)
+=== RUN   TestPolicyAuditRotationSizeAndAge
+--- PASS: TestPolicyAuditRotationSizeAndAge (0.01s)
+=== RUN   TestPolicyAuditTrustRulesAndNoSecrets
+2026/12/11 15:41:59 policy audit unavailable; policy changes will be refused while this persists: too many levels of symbolic links
+2026/12/11 15:41:59 policy audit: change refused: too many levels of symbolic links
+2026/12/11 15:41:59 policy audit unavailable; policy changes will be refused while this persists: private regular owner-only file required
+2026/12/11 15:41:59 policy audit: change refused: private regular owner-only file required
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+--- PASS: TestPolicyAuditTrustRulesAndNoSecrets (0.00s)
+=== RUN   TestPolicyAuditRollbackRecord
+2026/12/11 15:41:59 panel: runtime policy changed route=test
+--- PASS: TestPolicyAuditRollbackRecord (0.00s)
+=== RUN   TestPressureParsing
+--- PASS: TestPressureParsing (0.00s)
+=== RUN   TestPressureDiagnosis
+--- PASS: TestPressureDiagnosis (0.00s)
+=== RUN   TestProbeCancellationDuringSOCKS
+--- PASS: TestProbeCancellationDuringSOCKS (0.00s)
+=== RUN   TestConnectContextCancellationDuringGatewayReply
+--- PASS: TestConnectContextCancellationDuringGatewayReply (0.01s)
+=== RUN   TestClassifyProbeError
+=== RUN   TestClassifyProbeError/nil
+=== RUN   TestClassifyProbeError/dns
+=== RUN   TestClassifyProbeError/dns_wrapped_in_dial
+=== RUN   TestClassifyProbeError/refused
+=== RUN   TestClassifyProbeError/deadline
+=== RUN   TestClassifyProbeError/context_deadline
+=== RUN   TestClassifyProbeError/certificate_expired
+=== RUN   TestClassifyProbeError/certificate_not_yet_valid
+=== RUN   TestClassifyProbeError/unknown_authority
+=== RUN   TestClassifyProbeError/hostname_mismatch
+=== RUN   TestClassifyProbeError/client_certificate_rejected
+=== RUN   TestClassifyProbeError/certificate_required
+=== RUN   TestClassifyProbeError/gateway_service_dial_failed
+=== RUN   TestClassifyProbeError/gateway_protocol_refusal
+=== RUN   TestClassifyProbeError/protocol_mismatch
+=== RUN   TestClassifyProbeError/socks_target_refused
+=== RUN   TestClassifyProbeError/socks_wrong_handshake
+=== RUN   TestClassifyProbeError/socks_invalid_reply
+=== RUN   TestClassifyProbeError/route_unreachable
+=== RUN   TestClassifyProbeError/generic_tls_record
+=== RUN   TestClassifyProbeError/unclassified
+--- PASS: TestClassifyProbeError (0.00s)
+    --- PASS: TestClassifyProbeError/nil (0.00s)
+    --- PASS: TestClassifyProbeError/dns (0.00s)
+    --- PASS: TestClassifyProbeError/dns_wrapped_in_dial (0.00s)
+    --- PASS: TestClassifyProbeError/refused (0.00s)
+    --- PASS: TestClassifyProbeError/deadline (0.00s)
+    --- PASS: TestClassifyProbeError/context_deadline (0.00s)
+    --- PASS: TestClassifyProbeError/certificate_expired (0.00s)
+    --- PASS: TestClassifyProbeError/certificate_not_yet_valid (0.00s)
+    --- PASS: TestClassifyProbeError/unknown_authority (0.00s)
+    --- PASS: TestClassifyProbeError/hostname_mismatch (0.00s)
+    --- PASS: TestClassifyProbeError/client_certificate_rejected (0.00s)
+    --- PASS: TestClassifyProbeError/certificate_required (0.00s)
+    --- PASS: TestClassifyProbeError/gateway_service_dial_failed (0.00s)
+    --- PASS: TestClassifyProbeError/gateway_protocol_refusal (0.00s)
+    --- PASS: TestClassifyProbeError/protocol_mismatch (0.00s)
+    --- PASS: TestClassifyProbeError/socks_target_refused (0.00s)
+    --- PASS: TestClassifyProbeError/socks_wrong_handshake (0.00s)
+    --- PASS: TestClassifyProbeError/socks_invalid_reply (0.00s)
+    --- PASS: TestClassifyProbeError/route_unreachable (0.00s)
+    --- PASS: TestClassifyProbeError/generic_tls_record (0.00s)
+    --- PASS: TestClassifyProbeError/unclassified (0.00s)
+=== RUN   TestPathStateFailureFields
+--- PASS: TestPathStateFailureFields (0.00s)
+=== RUN   TestRouteSnapshotFailureFields
+--- PASS: TestRouteSnapshotFailureFields (0.00s)
+=== RUN   TestProbeLineKeepsErrorTextAndAddsCategory
+--- PASS: TestProbeLineKeepsErrorTextAndAddsCategory (0.00s)
+=== RUN   TestCheckLinesStayHonest
+--- PASS: TestCheckLinesStayHonest (0.00s)
+=== RUN   TestClassifyAcceptError
+=== RUN   TestClassifyAcceptError/emfile
+=== RUN   TestClassifyAcceptError/enfile
+=== RUN   TestClassifyAcceptError/enobufs
+=== RUN   TestClassifyAcceptError/enetdown
+=== RUN   TestClassifyAcceptError/econnaborted
+=== RUN   TestClassifyAcceptError/eintr
+=== RUN   TestClassifyAcceptError/temporary
+=== RUN   TestClassifyAcceptError/other
+--- PASS: TestClassifyAcceptError (0.00s)
+    --- PASS: TestClassifyAcceptError/emfile (0.00s)
+    --- PASS: TestClassifyAcceptError/enfile (0.00s)
+    --- PASS: TestClassifyAcceptError/enobufs (0.00s)
+    --- PASS: TestClassifyAcceptError/enetdown (0.00s)
+    --- PASS: TestClassifyAcceptError/econnaborted (0.00s)
+    --- PASS: TestClassifyAcceptError/eintr (0.00s)
+    --- PASS: TestClassifyAcceptError/temporary (0.00s)
+    --- PASS: TestClassifyAcceptError/other (0.00s)
+=== RUN   TestServeAcceptFailureTelemetry
+2026/12/11 15:41:59 edge listening on 127.0.0.1:36259
+2026/12/11 15:41:59 accept failed on 127.0.0.1:36259; retrying: accept tcp: too many open files
+--- PASS: TestServeAcceptFailureTelemetry (0.32s)
+=== RUN   TestQualitySummary
+--- PASS: TestQualitySummary (0.00s)
+=== RUN   TestQualityCancel
+--- PASS: TestQualityCancel (0.00s)
+=== RUN   TestIsolatedRouteFault
+2026/12/11 15:41:59 route=DE fault=conflict; fail-closed not verified: conflict
+2026/12/11 15:41:59 route=DE fault cleared
+--- PASS: TestIsolatedRouteFault (0.00s)
+=== RUN   TestRouteAuditCadence
+--- PASS: TestRouteAuditCadence (0.00s)
+=== RUN   TestProbeLifetimeAndPercentiles
+--- PASS: TestProbeLifetimeAndPercentiles (0.00s)
+=== RUN   TestProbePhaseBound
+--- PASS: TestProbePhaseBound (0.00s)
+=== RUN   TestObserverGroupMismatch
+--- PASS: TestObserverGroupMismatch (0.00s)
+=== RUN   TestRouteLimitValidation
+--- PASS: TestRouteLimitValidation (0.00s)
+=== RUN   TestProbeIndependentKeys
+--- PASS: TestProbeIndependentKeys (0.20s)
+=== RUN   TestProbeKeyFileValidation
+--- PASS: TestProbeKeyFileValidation (0.00s)
+=== RUN   TestNativeOwnershipNamespace
+    rc3_test.go:108: requires disposable namespace
+--- SKIP: TestNativeOwnershipNamespace (0.00s)
+=== RUN   TestProbeDeviceVerification
+--- PASS: TestProbeDeviceVerification (0.00s)
+=== RUN   TestRelayHalfCloseFailureUnblocksOtherDirection
+=== RUN   TestRelayHalfCloseFailureUnblocksOtherDirection/gateway
+=== RUN   TestRelayHalfCloseFailureUnblocksOtherDirection/count
+=== RUN   TestRelayHalfCloseFailureUnblocksOtherDirection/live
+--- PASS: TestRelayHalfCloseFailureUnblocksOtherDirection (0.00s)
+    --- PASS: TestRelayHalfCloseFailureUnblocksOtherDirection/gateway (0.00s)
+    --- PASS: TestRelayHalfCloseFailureUnblocksOtherDirection/count (0.00s)
+    --- PASS: TestRelayHalfCloseFailureUnblocksOtherDirection/live (0.00s)
+=== RUN   TestResourceProfiles
+--- PASS: TestResourceProfiles (0.00s)
+=== RUN   TestQualityEvidence
+--- PASS: TestQualityEvidence (0.00s)
+=== RUN   TestAdmissionCounterAPI
+--- PASS: TestAdmissionCounterAPI (0.00s)
+=== RUN   TestMACReuseIsolation
+--- PASS: TestMACReuseIsolation (0.00s)
+=== RUN   TestSoftnet
+--- PASS: TestSoftnet (0.00s)
+=== RUN   TestHysteresisAndOutage
+2026/12/11 15:42:00 route=test active=A previous=none reason=initial/recovered
+2026/12/11 15:42:00 route=test active=B previous=A reason=sustained-quality-improvement
+2026/12/11 15:42:00 route=test active=A previous=B reason=active-down
+--- PASS: TestHysteresisAndOutage (0.00s)
+=== RUN   TestCountryIsolation
+--- PASS: TestCountryIsolation (0.00s)
+=== RUN   TestAllDownAndPassiveCooldown
+2026/12/11 15:42:00 route=test active=A previous=none reason=initial/recovered
+--- PASS: TestAllDownAndPassiveCooldown (0.00s)
+=== RUN   TestSocksProbe
+--- PASS: TestSocksProbe (0.00s)
+=== RUN   TestPrivatePathValidation
+--- PASS: TestPrivatePathValidation (0.00s)
+=== RUN   TestDialOrderFreshFirstWithoutChangingActive
+--- PASS: TestDialOrderFreshFirstWithoutChangingActive (0.00s)
+=== RUN   TestDialOrderPreservesFreshRank
+--- PASS: TestDialOrderPreservesFreshRank (0.00s)
+=== RUN   TestDelayedProbeCannotClearNewerPassiveCooldown
+--- PASS: TestDelayedProbeCannotClearNewerPassiveCooldown (0.00s)
+=== RUN   TestDialEligibilityRechecksSnapshotAfterRanking
+--- PASS: TestDialEligibilityRechecksSnapshotAfterRanking (0.00s)
+=== RUN   TestTCPBufferValidation
+--- PASS: TestTCPBufferValidation (0.00s)
+=== RUN   TestTCPBufferRealSocket
+    socket_tuning_test.go:59: actual kernel buffers: read=65536 write=65536
+--- PASS: TestTCPBufferRealSocket (0.00s)
+=== RUN   TestStartupOccupiedEchoPreservesRouteNamespace
+    startup_namespace_rc6_test.go:12: requires disposable network namespace
+--- SKIP: TestStartupOccupiedEchoPreservesRouteNamespace (0.00s)
+=== RUN   TestStartupQuarantine
+--- PASS: TestStartupQuarantine (0.00s)
+=== RUN   TestStartupRefusesUnknownOwnership
+--- PASS: TestStartupRefusesUnknownOwnership (0.00s)
+=== RUN   TestStartupRefusesUnverifiedGuard
+--- PASS: TestStartupRefusesUnverifiedGuard (0.00s)
+=== RUN   TestStartupPrepareFailurePreservesRoutes
+--- PASS: TestStartupPrepareFailurePreservesRoutes (0.00s)
+=== RUN   TestStartupPrepareOnlyAfterOwnership
+--- PASS: TestStartupPrepareOnlyAfterOwnership (0.00s)
+=== RUN   TestStartupPreparedOrder
+--- PASS: TestStartupPreparedOrder (0.00s)
+=== RUN   TestQuarantineRecoveryGuardAndBind
+--- PASS: TestQuarantineRecoveryGuardAndBind (0.00s)
+=== RUN   TestQuarantineRecoveryOptIn
+--- PASS: TestQuarantineRecoveryOptIn (0.00s)
+=== RUN   FuzzKernelPacketValidation
+=== RUN   FuzzKernelPacketValidation/seed#0
+=== RUN   FuzzKernelPacketValidation/seed#1
+--- PASS: FuzzKernelPacketValidation (0.00s)
+    --- PASS: FuzzKernelPacketValidation/seed#0 (0.00s)
+    --- PASS: FuzzKernelPacketValidation/seed#1 (0.00s)
+=== RUN   FuzzNativeLookupParser
+=== RUN   FuzzNativeLookupParser/seed#0
+=== RUN   FuzzNativeLookupParser/seed#1
+--- PASS: FuzzNativeLookupParser (0.00s)
+    --- PASS: FuzzNativeLookupParser/seed#0 (0.00s)
+    --- PASS: FuzzNativeLookupParser/seed#1 (0.00s)
+=== RUN   FuzzOwnedAttrs
+=== RUN   FuzzOwnedAttrs/seed#0
+=== RUN   FuzzOwnedAttrs/seed#1
+--- PASS: FuzzOwnedAttrs (0.00s)
+    --- PASS: FuzzOwnedAttrs/seed#0 (0.00s)
+    --- PASS: FuzzOwnedAttrs/seed#1 (0.00s)
+PASS
+ok  	pvnt.local/core	17.141s

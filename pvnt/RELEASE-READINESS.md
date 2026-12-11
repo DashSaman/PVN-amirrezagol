@@ -1,8 +1,6 @@
 # Release readiness
 
-**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
-
-Recorded 2026-12-09, after the RC.12 review cycle and its CI run.
+Recorded 2026-12-11, during the RC.13 review cycle. The CI run, the SBOM and the gate result of this candidate are bound under `evidence/rc13-*`. CI run: GitHub Actions run [48816286163](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48816286163) on review commit `acf0b67`, 27 of 27 jobs succeeded, for source revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a`. SBOM: two CycloneDX 1.6 documents from the `sbom` job of run 48816286163 (`cyclonedx-gomod` v1.12.0, Go 1.27.5); besides the application each lists only the Go standard library `go1.27.5`, no third-party module. The `version` field of the application is the pseudo-version of the nearest tag and does not name the candidate ([evidence/rc13-sbom.md](evidence/rc13-sbom.md)). Gate: the unmodified `scripts/release-gate.py`, run on the evidence of run 48816286163, returned exit 1 / blocked: 7 of 22 gates with evidence present (`unit_race`, `vet`, `amd64_build`, `arm64_build`, `local_integrity`, `local_chaos`, `supported_go_build`) and 15 missing (`signed_artifacts`, `security_review` and the thirteen real-staging gates) ([evidence/rc13-reviewed-gate.json](evidence/rc13-reviewed-gate.json); how it was run: [evidence/rc13-reviewed-gate.md](evidence/rc13-reviewed-gate.md)).
 
 ## Verdict
 
@@ -10,37 +8,43 @@ Recorded 2026-12-09, after the RC.12 review cycle and its CI run.
 
 | Question | Answer |
 |---|---|
-| Commercial acceptance of the new candidate (`69a0fd7…`) | 7 of 22, bound to CI run [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) |
+| Commercial acceptance of the new candidate (`e5d17a2a…`) | 7 of 22, bound to GitHub Actions run [48816286163](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48816286163) on review commit `acf0b67`, 27 of 27 jobs succeeded, for source revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a` |
 | Best verified state of the project | 7 of 22, bound to this candidate |
-| Known critical defects in the new candidate | none known after this cycle |
-| CI of the new revision | 19 of 19 jobs green; the reviewed build is byte-identical to the lab build |
-| Independent security review | not done |
-| Official release signature | not done |
+| Known critical defects in the new candidate | none known; the automated security review found no Critical or High finding (two Medium, several Low/Information; fixes on the RC.14 branch, not part of RC.13) |
+| CI of the new revision | GitHub Actions run [48816286163](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48816286163) on review commit `acf0b67`, 27 of 27 jobs succeeded, for source revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a`; 22 job definitions, three of them matrix jobs; a CI job count is not an acceptance gate |
+| Independent security review | not done; an automated review by one agent on 2026-12-11 is not an independent human review, and gate 17 stays open |
+| Official release signature | not done; the owner signs with `scripts/release-sign.py` (see [PUBLISH.md](PUBLISH.md)); no release is published |
 | Real staging evidence (WAN, engines, queues, MTU, upgrade, soak) | none |
 
 ## What is ready
 
-- Four verified overlay patches with regression tests, registered in the official reconstruction script and reconstructible to one deterministic source revision.
-- A candidate whose local checks are all green on the lab host: race, vet, vulnerability scan, both builds, Python suites, loopback integration, seven privileged namespace regressions, fuzzing without crasher, the real systemd lifecycle.
-- A lab resource baseline of the official binary, idle and under paced loopback load ([TEST-RESULTS.md](TEST-RESULTS.md), Resource results). It is loopback evidence and says nothing about WAN capacity.
-- A software bill of materials per target, validated against the CycloneDX schema ([rc12-sbom.md](evidence/rc12-sbom.md)). It is not signed, and CI does not regenerate it yet.
+- Four verified overlays by area on the unchanged base bundle (`ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`), registered in the official reconstruction script after the RC.12 overlays and reconstructible to one deterministic source revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a`; the source tree `2608b8888a02f1f93dcc73e3771263d5fa07ab58` is proved equal to the development tree ("TREES MATCH", 2026-12-11).
+- A release pipeline whose bootstrap scripts verify the manifest, its signature and the payload before anything runs, and the manager `pvnt-manager` with install, update with automatic switch-back, rollback, backup, restore, doctor, repair, status, logs, restart, configuration sections, dashboard token, resources, a 20-item bilingual menu and gateway pairing; the controller hands its management verbs to the manager.
+- A candidate whose local checks are all green on the laboratory host (2026-12-11): `gofmt`, `go vet`, `go test -race`, 200 Go tests with 0 fail and 9 skip, `govulncheck` v1.11.0 with no findings, 40 Python suites on Python 3.10.12 (and on 3.12.3 on 2026-12-09), 132 manager unit tests (as root, and without root on a host with a root-only `sshd_config.d` file), the real systemd installer life cycle including a rollback right after four restarts filled the start limit, ShellCheck 0.11.0 without a finding on 15 scripts of `scripts/`, `deploy/`, `manager/` and `installer/`, and generated bootstrap scripts equal to their core.
+- The real installation laboratory (`scripts/install_lab.py`, 57 assertions plus a restart scenario): all 57 assertions on Ubuntu 22.04.5, 24.04.5, 26.04.1, Debian 13 and Debian 12; the restart scenario on Ubuntu 22.04, 24.04, Debian 12 and 13. Loopback evidence for the installer and the life cycle, never for a wide-area network ([TEST-RESULTS.md](TEST-RESULTS.md)).
+- Gateway pairing with one-time, expiring, revocable tokens; built-in SOCKS5 egress on the gateway, off by default; a durable policy audit; route failure categories; X-UI plan/apply/verify/rollback with a real 3x-ui panel laboratory; hardened evidence readers.
+- A software bill of materials: two CycloneDX 1.6 documents from the `sbom` job of run 48816286163 (`cyclonedx-gomod` v1.12.0, Go 1.27.5); besides the application each lists only the Go standard library `go1.27.5`, no third-party module. The `version` field of the application is the pseudo-version of the nearest tag and does not name the candidate ([evidence/rc13-sbom.md](evidence/rc13-sbom.md)).
+- A lab resource baseline of the official binary: the numbers of RC.12 were NOT re-measured for RC.13 (the laboratory host's kernel logged a fault of an unrelated process thousands of times per second on 2026-12-11, so timing measurements would not have been valid). They stay what they are: loopback evidence for RC.12 ([TEST-RESULTS.md](TEST-RESULTS.md), Resource results). It says nothing about WAN capacity.
 - Documentation of state: [ACCEPTANCE-MATRIX.md](ACCEPTANCE-MATRIX.md), [TEST-RESULTS.md](TEST-RESULTS.md), [TASKS.md](TASKS.md), [KNOWN-ISSUES.md](KNOWN-ISSUES.md), [ARCHITECTURE-DECISIONS.md](ARCHITECTURE-DECISIONS.md).
 
 ## What must happen before the verdict can change, in order
 
-1. **Push and green CI: done on 2026-12-09.** Run [48307954428](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48307954428) shows 19 of 19 jobs, including the repaired `systemd-lifecycle-fixture`. The gate on its evidence returns 7 of 22.
-2. **Independent security review** of the final source and binaries by a reviewer who is not the author.
-3. **Real staging evidence** for the thirteen `real_staging` gates on dedicated hosts: browser, WireGuard and Xray UDP, WAN failover, session continuity, paired MTU and MSS, queue A/B, engine lifecycle, upgrade and rollback, 300, 600 and 1000 Mbps, then the 168-hour soak. Each needs owner authorization and a traffic budget.
-4. **Signing** with the owner's Ed25519 key kept outside the repository, verified against a public key whose fingerprint comes from a separate channel. A CI test signature is never a release signature.
-5. **Owner sign-off** on the final acceptance report. The gate returns `ready_for_independent_signoff` at most; it never publishes, installs or approves on its own.
+1. **Push and green CI for the RC.13 revision: done on 2026-12-11.** CI run: GitHub Actions run [48816286163](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48816286163) on review commit `acf0b67`, 27 of 27 jobs succeeded, for source revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a`. The gates that can come from CI are bound. Gate: the unmodified `scripts/release-gate.py`, run on the evidence of run 48816286163, returned exit 1 / blocked: 7 of 22 gates with evidence present (`unit_race`, `vet`, `amd64_build`, `arm64_build`, `local_integrity`, `local_chaos`, `supported_go_build`) and 15 missing (`signed_artifacts`, `security_review` and the thirteen real-staging gates) ([evidence/rc13-reviewed-gate.json](evidence/rc13-reviewed-gate.json); how it was run: [evidence/rc13-reviewed-gate.md](evidence/rc13-reviewed-gate.md)); 7 of 22.
+2. **Independent security review** of the final source and binaries by a reviewer who is not the author. The automated review of 2026-12-11 by one agent does not satisfy this; its two Medium findings (the built-in SOCKS5 egress without a destination policy, and the pairing token written through a plantable symlink by `pvnt-manager gateway add`) have their fixes on the RC.14 branch.
+3. **Real staging evidence** for the thirteen `real_staging` gates on dedicated hosts: browser, WireGuard and Xray UDP, WAN failover, session continuity, paired MTU and MSS, queue A/B, engine lifecycle, upgrade and rollback, 300, 600 and 1000 Mbps, then the 168-hour soak. Each needs owner authorization and a traffic budget. Nothing loopback is a wide-area result.
+4. **Signing** with the owner's Ed25519 key kept outside the repository, verified against a public key whose fingerprint comes from a separate channel. A CI test signature is never a release signature; a laboratory or CI key authorises nothing.
+5. **Owner sign-off** on the final acceptance report. The gate returns `ready_for_independent_signoff` at most; it never publishes, installs or approves on its own. A stable release is published only after 22 of 22 gates and the owner's approval.
 
 ## Upgrade notes for the candidate
 
-- A policy state file that was not written by the controller must be made owner-only (mode 0600, service account) before upgrading, or the controller refuses to load it (ADR-04).
-- A TLS private key readable by group or others now produces a startup warning (ADR-05); the service still starts.
-- `paired-mtu.py` returns exit code 1 for "investigate loss" and for a legacy-only review; automation that relied on exit code 0 must be updated.
-- No configuration format changed. No new dependency, service or kernel setting was added.
+- The version label of the binary is `1.0.0-rc.13` (ADR-10 supersedes ADR-07); a stable version is published only after 22 of 22 gates and the owner's approval.
+- A release is installed from a signed release directory by the manager; the bootstrap scripts fetch the manifest and its detached Ed25519 signature, verify the public key against the fingerprint given on the command line, and only then download and start anything (ADR-11).
+- The manager creates `/etc/pvnt/`, `/var/lib/pvnt/`, `/var/lib/pvnt-manager/` (root 0700: journal, backups, staged releases), `/var/log/pvnt/`, `/usr/local/bin/pvnt` and `/usr/local/lib/pvnt/`; the unit runs as the service user `pvnt` with systemd hardening, `LimitNOFILE=131072`, `GOMEMLIMIT=256MiB`, `GOMAXPROCS=2`. The release store is outside the service state (ADR-14).
+- An uninstall removes only what the journal says PVNT created; `--keep-config` is the default, and a full purge needs `--full-purge --yes-i-am-sure` (ADR-13).
+- The built-in SOCKS5 egress of the gateway is off by default and listens on private addresses only (ADR-16). Until the RC.14 fixes: keep `egress_listen` unset or bound to loopback of a trusted host, and run `gateway add` only on a host where the `pvnt` account is trusted.
+- The TCP engine options stay opt-in or absent (ADR-18). UDP does not pass through the userspace tunnel in RC.13: the tunnel carries TCP streams only, and UDP passes through the kernel WireGuard path.
+- Configuration is changed under the controller's validation (ADR-15): a `config edit` is undone when the tunnel is not healthy afterwards.
 
 ## Rollback
 
-Reverting to the previous candidate means removing the four RC.12 overlays from the reconstruction script; the base bundle is unchanged (`ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`), so the previous integrated revision `db38f228…` and its binaries can be rebuilt at any time.
+Reverting to the previous candidate means removing the four RC.13 overlays from `ci/reconstruct-reviewed-source.sh` in the order D, C, B, A: the RC.12 tree is reproduced exactly (verified by tree identity). The base bundle is unchanged (`ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`), so the previous integrated revision `69a0fd7e21b3de3395596f4aa6f866b4ba0b375b` and its binaries can be rebuilt at any time. A binary built from RC.12 reads none of the new configuration keys.

@@ -1,0 +1,36 @@
+PKI created; keep ca.key offline; copy only ca.crt and the node-specific cert/key.
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/11 15:41:17 gateway listening on 127.0.0.1:43333
+2026/12/11 15:41:17 gateway listening on 127.0.0.1:51495
+configuration and TLS files OK
+not checked: peer certificate validity and route health; run: pvnt probe -config /tmp/tmpvewf37r0/edge.json
+2026/12/11 15:41:17 edge listening on 127.0.0.1:47417
+2026/12/11 15:41:17 edge listening on 127.0.0.1:37177
+2026/12/11 15:41:17 route=auto active=de previous=none reason=initial/recovered
+2026/12/11 15:41:17 route=de active=de previous=none reason=initial/recovered
+PASS primary, unavailable endpoint, binary payload, half-close, separate country route
+PASS per-route admission limit, other country still serves
+2026/12/11 15:41:17 panel: runtime policy changed route=auto
+PASS dashboard, live counters before close, resource API and authenticated runtime policy
+PASS graceful drain preserves existing TCP stream within deadline
+PASS failover to backup
+2026/12/11 15:41:19 route=auto active=tr previous=de reason=active-down
+2026/12/11 15:41:19 route=de active=none previous=de reason=active-down
+PASS status and country isolation during outage
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/11 15:41:20 gateway listening on 127.0.0.1:43333
+2026/12/11 15:41:21 route=de active=de previous=none reason=initial/recovered
+2026/12/11 15:41:22 route=auto active=de previous=tr reason=sustained-quality-improvement
+PASS recovery to primary
+PASS hard-crash new connections use backup; broken existing stream not migrated
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/11 15:41:22 gateway listening on 127.0.0.1:43333
+PASS recovery after abrupt crash
+PASS no client certificate rejected
+PASS unlisted service rejected
+PASS wrong gateway identity rejected

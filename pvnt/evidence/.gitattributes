@@ -1,0 +1,2 @@
+# Evidence files are byte copies; Git must never convert their line endings.
+* -text

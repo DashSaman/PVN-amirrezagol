@@ -1,0 +1,1 @@
+PASS: actual loopback binary, per-node scopes, read-only roles, fleet filter, durable access audit across restart, no credential logging

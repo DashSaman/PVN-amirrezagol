@@ -1,0 +1,95 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:fb3b7544-c4c0-48cb-becf-b07669527a3d",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-11T15:41:31Z",
+    "tools": [
+      {
+        "vendor": "CycloneDX",
+        "name": "cyclonedx-gomod",
+        "version": "v1.12.0",
+        "hashes": [
+          {
+            "alg": "MD5",
+            "content": "cd5f4771ea0fe4aa1aa480c422103732"
+          },
+          {
+            "alg": "SHA-1",
+            "content": "b0d83f62862b9bfdb4c92130f7db65e3c3ed06eb"
+          },
+          {
+            "alg": "SHA-256",
+            "content": "ba4e470940ad1dbf23da31dc547dfdfea1952927837ae82fa17ab45023d166f4"
+          },
+          {
+            "alg": "SHA-384",
+            "content": "d4dff8a858fe6c4fc7663ba8b8005c19fe64df635a04b8c40bc396bcf0eab40c8d85038efd4e79feabff8a767c91275e"
+          },
+          {
+            "alg": "SHA-512",
+            "content": "420bb98e9975556b627f4d11c2e99e775c7d5d353799b2314cbcada518230aaf1ad1d6f55d8f6bcf47f3d8f60c6d1507ef09c10a0ddc61646337c1ff2960d76f"
+          }
+        ],
+        "externalReferences": [
+          {
+            "url": "https://github.com/CycloneDX/cyclonedx-gomod",
+            "type": "vcs"
+          },
+          {
+            "url": "https://cyclonedx.org",
+            "type": "website"
+          }
+        ]
+      }
+    ],
+    "component": {
+      "bom-ref": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?type=module",
+      "type": "application",
+      "name": "pvnt.local/core",
+      "version": "v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc",
+      "purl": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?goarch=arm64\u0026goos=linux\u0026type=module",
+      "properties": [
+        {
+          "name": "cdx:gomod:build:env:CGO_ENABLED",
+          "value": "0"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOARCH",
+          "value": "arm64"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOOS",
+          "value": "linux"
+        },
+        {
+          "name": "cdx:gomod:build:env:GOVERSION",
+          "value": "go1.27.5"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/std@go1.27.5?type=module",
+      "type": "library",
+      "name": "std",
+      "version": "go1.27.5",
+      "scope": "required",
+      "purl": "pkg:golang/std@go1.27.5?goarch=arm64\u0026goos=linux\u0026type=module"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:golang/pvnt.local/core@v1.0.0-rc.10-candidate.0.20261207224637-2100376057bc?type=module",
+      "dependsOn": [
+        "pkg:golang/std@go1.27.5?type=module"
+      ]
+    },
+    {
+      "ref": "pkg:golang/std@go1.27.5?type=module"
+    }
+  ]
+}

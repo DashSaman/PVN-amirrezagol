@@ -1,0 +1,1 @@
+go vet ./...: exit status 0, empty output (0 bytes), as recorded by the reviewed-build job.

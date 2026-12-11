@@ -1,0 +1,126 @@
+Result texts of GitHub Actions run 48816286163
+workflow commit acf0b67a8cfc4e5c29fa644e2ce668dff02fadc0, source revision e5d17a2acc209eb7b576508d92d5de9383a5a75a
+Copied from the run's artifacts; each section names its artifact and file.
+The two Python results are summarised per file: the suites it names, the sizes of its unit-test suites, and that it has no FAILED, FAIL or ERROR line.
+
+== artifact pvnt-hardening-unsigned-review: STATUS.txt
+Code checks and unsigned build completed; independent review, full integration, signing and VPS gates still required.
+
+== artifact pvnt-hardening-unsigned-review: toolchain.txt
+go version go1.27.5 linux/amd64
+
+== artifact pvnt-hardening-unsigned-review: vulnerability-scan.txt
+No vulnerabilities found.
+
+== artifact pvnt-hardening-unsigned-review: privileged-summary.txt
+All nine formerly skipped privileged regressions passed in separate network namespaces; observer tested against exact reviewed amd64 binary.
+
+== artifact pvnt-hardening-unsigned-review: race.txt, last two lines
+PASS
+ok  	pvnt.local/core	17.141s
+
+== artifact pvnt-installer-lifecycle-amd64-2204: suites-amd64-2204.txt
+Python 3.10.12
+....................................................................................................................................
+----------------------------------------------------------------------
+Ran 132 tests in 35.724s
+
+OK
+Cancelled.
+slot de-1 revoked at the edge
+prefix mode, systemd action not exercised: systemctl restart pvnt.service
+endpoint de-1 removed (prefix mode; check health on the host)
+run pairing handshake against 127.0.0.1:19100
+=== scripts/test-release.py ===
+.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 1.352s
+
+OK
+=== scripts/test-bootstrap.py ===
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 1.811s
+
+OK
+
+== artifact pvnt-installer-lifecycle-amd64-2204: systemd-amd64-2204.txt
+test_full_cycle (__main__.PrefixIntegration) ... ok
+test_full_life_cycle_on_systemd (__main__.SystemdIntegration) ... ok
+test_install_enable_restart_stop_uninstall (__main__.SystemdIntegration) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 20.030s
+
+OK
+
+== artifact pvnt-installer-lifecycle-amd64-2404: suites-amd64-2404.txt
+Python 3.12.3
+....................................................................................................................................
+----------------------------------------------------------------------
+Ran 132 tests in 23.431s
+
+OK
+Cancelled.
+slot de-1 revoked at the edge
+prefix mode, systemd action not exercised: systemctl restart pvnt.service
+endpoint de-1 removed (prefix mode; check health on the host)
+run pairing handshake against 127.0.0.1:19100
+=== scripts/test-release.py ===
+.......................................
+----------------------------------------------------------------------
+Ran 39 tests in 0.858s
+
+OK
+=== scripts/test-bootstrap.py ===
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 1.399s
+
+OK
+
+== artifact pvnt-installer-lifecycle-amd64-2404: systemd-amd64-2404.txt
+test_full_cycle (__main__.PrefixIntegration.test_full_cycle) ... ok
+test_full_life_cycle_on_systemd (__main__.SystemdIntegration.test_full_life_cycle_on_systemd) ... ok
+test_install_enable_restart_stop_uninstall (__main__.SystemdIntegration.test_install_enable_restart_stop_uninstall) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.198s
+
+OK
+
+== artifact pvnt-installer-lifecycle-arm64-2404: lab-arm64-2404.json, its PASS line
+PASS: bootstrap install, traffic, idempotent reinstall, backup, update, failed update, rollback, tampered release, other-key release, uninstall modes, gateway install and cleanup on Ubuntu 24.04.5 LTS
+
+== artifact pvnt-native-arm64: result.txt
+aarch64
+go version go1.27.5 linux/arm64
+1.0.0-rc.13
+3f422acb1a7e9104774caf072825a86c84dd48b472599b4541d3c56e5d069490  /home/runner/work/_temp/pvnt-arm64
+ok  	pvnt.local/core	18.445s
+
+== artifact pvnt-signed-switch-lab: result.txt
+PASS actual distinct builds (baseline 1.0.0-rc.10, candidate 1.0.0-rc.13), ephemeral Ed25519, digest and execution after recover/rollback; staging only
+
+== artifact pvnt-shellcheck: result.txt, last line
+shellcheck: no warning in the product or delivery scripts
+
+== artifact pvnt-python310: results.txt, summarised
+Python 3.10.12
+41 suites: test-acceptance-compare.py, test-acceptance-long.py, test-autotune-ab.py, test-benchmark-pacing.py, test-bootstrap.py, test-canary-gate.py, test-central-history.py, test-clockstep.py, test-engine-control.py, test-engine-guard.py, test-engine-status.py, test-evidence-inputs.py, test-inputguard.py, test-mptcp-failover-lab.py, test-native-echo.py, test-native-mark-plan.py, test-pair-review.py, test-paired-mtu.py, test-performance-gate.py, test-plan-review.py, test-proccpu.py, test-production-preflight.py, test-quality-history.py, test-queue-ab-lab.py, test-release-gate.py, test-release-switch.py, test-release.py, test-resource-report.py, test-shadow-review.py, test-signed-stage.py, test-smartpath.py, test-soak-record.py, test-spare-capacity-lab.py, test-split-kernel.py, test-stage-release.py, test-staging-payload.py, test-t6-audit.py, test-udp-burst-lab.py, test-xui-apply.py, test-xui-plan.py, tests
+unit-test suites and their sizes: 6, 12, 5, 5, 19, 9, 7, 6, 10, 10, 3, 20, 5, 3, 6, 7, 7, 8, 5, 12, 13, 4, 5, 20, 13, 39, 2, 5, 5, 11, 12, 6, 7, 6, 6, 4, 6, 21, 21, 132
+no FAILED, FAIL or ERROR line in the file
+last line of the file: python 3.10: every suite passed
+
+== artifact pvnt-hardening-python: results.txt, summarised
+=== scripts/test-acceptance-compare.py ===
+40 suites: test-acceptance-compare.py, test-acceptance-long.py, test-autotune-ab.py, test-benchmark-pacing.py, test-bootstrap.py, test-canary-gate.py, test-central-history.py, test-clockstep.py, test-engine-control.py, test-engine-guard.py, test-engine-status.py, test-evidence-inputs.py, test-inputguard.py, test-mptcp-failover-lab.py, test-native-echo.py, test-native-mark-plan.py, test-pair-review.py, test-paired-mtu.py, test-performance-gate.py, test-plan-review.py, test-proccpu.py, test-production-preflight.py, test-quality-history.py, test-queue-ab-lab.py, test-release-gate.py, test-release-switch.py, test-release.py, test-resource-report.py, test-shadow-review.py, test-signed-stage.py, test-smartpath.py, test-soak-record.py, test-spare-capacity-lab.py, test-split-kernel.py, test-stage-release.py, test-staging-payload.py, test-t6-audit.py, test-udp-burst-lab.py, test-xui-apply.py, test-xui-plan.py
+unit-test suites and their sizes: 6, 12, 5, 5, 19, 9, 7, 6, 10, 10, 3, 20, 5, 3, 6, 7, 7, 8, 5, 12, 13, 4, 5, 20, 13, 39, 2, 5, 5, 11, 12, 6, 7, 6, 6, 4, 6, 21, 21
+no FAILED, FAIL or ERROR line in the file
+
+== artifact pvnt-xui-integration: result.json, its PASS line
+PASS: real 3x-ui v3.12.0 flow (plan, dry run, apply, verify, live traffic through PVNT, rollback, cleanup)
+
+== artifact pvnt-systemd-lifecycle-fixture: result.json, two fields
+scope: github_hosted_synthetic_systemd_fixture_not_external_engine_or_wan
+qualified_for_production: false

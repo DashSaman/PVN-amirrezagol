@@ -1,0 +1,8 @@
+PKI created; keep ca.key offline; copy only ca.crt and the node-specific cert/key.
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+configuration and TLS files OK
+not checked: peer certificate validity and route health; run: pvnt probe -config /tmp/tmpdcvxdx_5/edge.json
+PASS actual mTLS shared endpoint quota, fresh healthy overflow, no country leakage, active stream retained, no route switch, slot reuse, adaptive send decision

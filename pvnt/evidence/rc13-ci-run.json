@@ -1,0 +1,261 @@
+{
+ "scope": "unsigned_review_not_commercial_approval",
+ "note": "A job count is not an acceptance gate. The acceptance state is in rc13-reviewed-gate.json: 7 of 22, blocked.",
+ "workflow": ".github/workflows/pvnt-hardening-review.yml",
+ "run_id": 48816286163,
+ "url": "https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48816286163",
+ "workflow_commit": "acf0b67a8cfc4e5c29fa644e2ce668dff02fadc0",
+ "source_revision": "e5d17a2acc209eb7b576508d92d5de9383a5a75a",
+ "source_tree": "2608b8888a02f1f93dcc73e3771263d5fa07ab58",
+ "artifact_sha256": {
+  "linux-amd64": "405bab1b2eeab946b907d2b4bac92674d9abdb83e61a07ecd6c0dc0d1af6e5cf",
+  "linux-arm64": "3f422acb1a7e9104774caf072825a86c84dd48b472599b4541d3c56e5d069490",
+  "source-archive": "83bd1279a1bc094314b0c0f5731f2e2892dd21461731e11c3fde9b95eda7a627"
+ },
+ "job_definitions": 22,
+ "jobs": [
+  {
+   "id": 150092744704,
+   "name": "mptcp-two-link",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:40:59Z"
+  },
+  {
+   "id": 150092744974,
+   "name": "shellcheck",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:02Z"
+  },
+  {
+   "id": 150092745064,
+   "name": "integration",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:51Z",
+   "completed": "2026-12-11T15:41:28Z"
+  },
+  {
+   "id": 150092745287,
+   "name": "browser",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:51Z",
+   "completed": "2026-12-11T15:41:41Z"
+  },
+  {
+   "id": 150092745306,
+   "name": "reviewed-build",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:42:49Z"
+  },
+  {
+   "id": 150092745398,
+   "name": "python",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:29Z"
+  },
+  {
+   "id": 150092745444,
+   "name": "mptcp-negotiation",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:24Z"
+  },
+  {
+   "id": 150092745524,
+   "name": "sbom",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:36Z"
+  },
+  {
+   "id": 150092745593,
+   "name": "native-arm64",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:54Z",
+   "completed": "2026-12-11T15:42:03Z"
+  },
+  {
+   "id": 150092745708,
+   "name": "paired-mtu-mss",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:40:59Z"
+  },
+  {
+   "id": 150092745715,
+   "name": "systemd-lifecycle-fixture",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:07Z"
+  },
+  {
+   "id": 150092745717,
+   "name": "capacity-dial-advice",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:42:03Z"
+  },
+  {
+   "id": 150092745783,
+   "name": "paced-load (600)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:45Z"
+  },
+  {
+   "id": 150092745813,
+   "name": "signed-switch-lab",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:27Z"
+  },
+  {
+   "id": 150092745852,
+   "name": "native-udp-burst (wireguard)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:16Z"
+  },
+  {
+   "id": 150092745883,
+   "name": "queue-cake-comparison",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:18Z",
+   "completed": "2026-12-11T15:42:24Z"
+  },
+  {
+   "id": 150092746012,
+   "name": "xui-integration",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:35Z"
+  },
+  {
+   "id": 150092746063,
+   "name": "spare-capacity",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:16Z"
+  },
+  {
+   "id": 150092746099,
+   "name": "native-udp-burst (veth)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:06Z"
+  },
+  {
+   "id": 150092746107,
+   "name": "installer-lifecycle (ubuntu-22.04, amd64-2204)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:01Z",
+   "completed": "2026-12-11T15:44:20Z"
+  },
+  {
+   "id": 150092746122,
+   "name": "paced-load (1000)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:40Z"
+  },
+  {
+   "id": 150092746134,
+   "name": "buffer-ab",
+   "conclusion": "success",
+   "started": "2026-12-11T15:40:52Z",
+   "completed": "2026-12-11T15:41:25Z"
+  },
+  {
+   "id": 150092746182,
+   "name": "pvnt-mptcp-mtls",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:18Z",
+   "completed": "2026-12-11T15:41:45Z"
+  },
+  {
+   "id": 150092746201,
+   "name": "installer-lifecycle (ubuntu-24.04-arm, arm64-2404)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:07Z",
+   "completed": "2026-12-11T15:43:07Z"
+  },
+  {
+   "id": 150092746214,
+   "name": "python-310",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:09Z",
+   "completed": "2026-12-11T15:42:26Z"
+  },
+  {
+   "id": 150092746245,
+   "name": "paced-load (300)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:00Z",
+   "completed": "2026-12-11T15:41:49Z"
+  },
+  {
+   "id": 150092746259,
+   "name": "installer-lifecycle (ubuntu-24.04, amd64-2404)",
+   "conclusion": "success",
+   "started": "2026-12-11T15:41:08Z",
+   "completed": "2026-12-11T15:43:50Z"
+  }
+ ],
+ "earlier_runs_of_this_review": [
+  {
+   "run_id": 48805150443,
+   "url": "https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48805150443",
+   "workflow_commit": "197c352cadc1ac9927079ad821700152b2d55510",
+   "jobs_succeeded": 22,
+   "jobs": 27,
+   "source": "an earlier snapshot of the RC.13 overlays",
+   "failed_jobs": [
+    "installer-lifecycle (ubuntu-22.04, amd64-2204)",
+    "installer-lifecycle (ubuntu-24.04, amd64-2404)",
+    "installer-lifecycle (ubuntu-24.04-arm, arm64-2404)",
+    "python-310",
+    "signed-switch-lab"
+   ],
+   "causes": [
+    "the lifecycle job wrote its evidence with tee into a directory it never created (review repository); the installation laboratory itself had passed on each runner",
+    "the manager stopped with PermissionError on an sshd_config.d file it may not read (product defect)",
+    "the signed-switch laboratory expected the version label 1.0.0-rc.10 (review repository)"
+   ]
+  },
+  {
+   "run_id": 48809744125,
+   "url": "https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48809744125",
+   "workflow_commit": "f0c87a3eecc3d4fed1473d1a902fdf3fc007d146",
+   "jobs_succeeded": 24,
+   "jobs": 27,
+   "source": "an earlier snapshot of the RC.13 overlays",
+   "failed_jobs": [
+    "installer-lifecycle (ubuntu-24.04-arm, arm64-2404)",
+    "python-310",
+    "xui-integration"
+   ],
+   "causes": [
+    "the manager unit suites ran on the ARM64 runner, where they were never established (review repository)",
+    "the bad-signature case of the bootstrap suite changed nothing once in sixteen runs (defect of a test)",
+    "the X-UI laboratory required the panel's unauthenticated GitHub API lookup, which was rate-limited (defect of a test)"
+   ]
+  },
+  {
+   "run_id": 48815418055,
+   "url": "https://github.com/DashSaman/PVN-amirrezagol/actions/runs/48815418055",
+   "workflow_commit": "e0920e2abb0423f0935bc4ada58c100108b0516f",
+   "jobs_succeeded": 26,
+   "jobs": 27,
+   "source": "the final RC.13 overlays, an earlier workflow",
+   "failed_jobs": [
+    "installer-lifecycle (ubuntu-24.04-arm, arm64-2404)"
+   ],
+   "causes": [
+    "the real systemd installer tests ran on the ARM64 runner, where their fixture has no arm64 binary (review repository)"
+   ]
+  }
+ ]
+}

@@ -1,10 +1,16 @@
 # PVNetwork Tunnel (PVNT)
 
-**RC.13, 2026-12-11:** this repository delivers the source of `1.0.0-rc.13` now (integrated revision `633beb9b303b7dfdb18c8dc4be8f26873f29f157`). The text below still describes RC.12; the commit that binds the RC.13 evidence to its CI run replaces it.
-
-**Engineering preview — latest archived version: v1.0.0-rc.10-candidate (approval blocked).**
+**Engineering preview.** Current review candidate: `1.0.0-rc.13` (approval blocked, not production ready, no release is published). Latest archived version in the table below: v1.0.0-rc.10-candidate (approval blocked).
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
+
+## Current candidate (RC.13)
+
+The candidate is delivered as four overlays by area — the controller and its embedded panel, the manager and the bootstrap scripts, release tooling and laboratories and hardened tools, documents — applied after the RC.12 overlays on the unchanged base bundle (`ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`) by `ci/reconstruct-reviewed-source.sh`. The integrated source revision is `e5d17a2acc209eb7b576508d92d5de9383a5a75a`, the source tree `2608b8888a02f1f93dcc73e3771263d5fa07ab58`, proved equal to the development tree by tree identity ("TREES MATCH", 2026-12-11). The version label of the binary is `1.0.0-rc.13` (ADR-10: a release cannot exist without a name; a stable version is published only after 22 of 22 gates and the owner's approval). The overlay notes are in [patches/](patches/): [RC13-A-CONTROLLER.md](patches/RC13-A-CONTROLLER.md), [RC13-B-MANAGER-INSTALLER.md](patches/RC13-B-MANAGER-INSTALLER.md), [RC13-C-TOOLS-LABS.md](patches/RC13-C-TOOLS-LABS.md), [RC13-D-DOCUMENTS.md](patches/RC13-D-DOCUMENTS.md).
+
+RC.13 adds: a release pipeline and bootstrap scripts that verify before anything runs; the manager `pvnt-manager` with install, update with automatic switch-back, rollback, backup, restore, doctor, repair, status, logs, restart, configuration sections, dashboard token, resources, a 20-item bilingual menu and gateway pairing; one-time, expiring, revocable pairing tokens; built-in SOCKS5 egress on the gateway, off by default; a durable policy audit; route failure categories; the real installation laboratory; X-UI plan/apply/verify/rollback with a real 3x-ui panel laboratory; hardened evidence readers.
+
+Open limits: the verified acceptance state is 7 of 22; UDP does not pass through the userspace tunnel (the tunnel carries TCP streams only; UDP passes through the kernel WireGuard path); the dashboard has one shared token, no roles and no traffic statistics; an automated security review by one agent (not an independent human review) found two Medium findings whose fixes are on the RC.14 branch. No release is published.
 
 ## Goal
 
@@ -45,10 +51,10 @@ Minimize CPU and RAM overhead while maintaining high throughput, low latency, lo
 - [Validation and acceptance](VALIDATION.md)
 - [Research and optimization roadmap](ROADMAP.md)
 - [Archive checksums](SHA256SUMS)
-- Current state (2026-12-08, RC.12 review cycle): [project status](PROJECT-STATUS.md), [acceptance matrix](ACCEPTANCE-MATRIX.md), [test results](TEST-RESULTS.md), [task backlog](TASKS.md), [known issues](KNOWN-ISSUES.md), [architecture decisions](ARCHITECTURE-DECISIONS.md), [release readiness](RELEASE-READINESS.md)
+- Current state (2026-12-11, RC.13 review cycle): [project status](PROJECT-STATUS.md), [acceptance matrix](ACCEPTANCE-MATRIX.md), [test results](TEST-RESULTS.md), [task backlog](TASKS.md), [known issues](KNOWN-ISSUES.md), [architecture decisions](ARCHITECTURE-DECISIONS.md), [release readiness](RELEASE-READINESS.md)
 
 All hashes refer to separately retained ZIP files, not downloadable assets in this repository. No server credentials, private keys, live addresses or private deployment configurations are published here.
 
 ## Source publication status
 
-[Download the Git source history bundle](source-history.bundle) containing all 22 archived version tags. Download the raw file and run `git clone -b main source-history.bundle pvnt-source`, then inspect `git tag` and checkout the desired tag. SHA-256: `ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`. ZIP archives and compiled binaries remain separate. Bundle refs are not independent GitHub Releases or tags. RC.10 is a controlled staging candidate; no production signoff.
+[Download the Git source history bundle](source-history.bundle) containing all 22 archived version tags. Download the raw file and run `git clone -b main source-history.bundle pvnt-source`, then inspect `git tag` and checkout the desired tag. SHA-256: `ebb6ac2af33422ee04535d128c8df949babfaa5f59789bfee5359f79c7e290c9`. ZIP archives and compiled binaries remain separate. Bundle refs are not independent GitHub Releases or tags. The reviewed source of RC.13 is reconstructed from this bundle by `ci/reconstruct-reviewed-source.sh` to the integrated revision `e5d17a2acc209eb7b576508d92d5de9383a5a75a`. RC.13 is a controlled staging candidate; no production signoff, and no release is published.

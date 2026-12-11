@@ -2,6 +2,17 @@
 
 Owner authorization for public publication has been obtained. Source history and all eight ZIP packages are ready in the separately supplied PVNT-Publication-Kit.zip. At the time of this document, the files have not yet been imported into this repository.
 
+## Release signing (RC.13)
+
+No release is published. The owner signs a release candidate on a machine that holds the key, with two commands:
+
+```sh
+python3 scripts/release-sign.py payload --stage work/stage --version 1.0.0-rc.13 --key /secure/pvnt-release.key
+python3 scripts/release-sign.py release --dir work/release --key /secure/pvnt-release.key
+```
+
+The full sequence (stage, payload, pack, release, verify) is in the source's `RELEASE-PROCEDURE.md`. A release candidate is published as a pre-release with its limits named. A stable release is published only after 22 of 22 gates and the owner's approval. A laboratory or CI key authorises nothing.
+
 ## Import
 
 Extract the publication kit on a device with Bash, Git, Python 3 and sha256sum. Authenticate Git to GitHub using your existing credential helper. With GitHub CLI, use `gh auth login` and `gh auth setup-git`. Set your own Git author identity if necessary. Do not send access tokens through chat or embed them in scripts.
@@ -35,3 +46,7 @@ Original bundle SHA-256: `d2b68c5f340e5339e338b744da1c4a47ae90a9d63c27903da29172
 Latest original source-tree object: `c7123ebe27fad433c915bcd5eb4f8d06bc0df49a`.
 
 See [original archive hashes](SHA256SUMS). All versions are engineering previews; do not treat this publication as production acceptance.
+
+## Review repository history
+
+The review branch `pvnt-review-rc11-hardening` carries eleven commits since the RC.12 evidence binding (`d327a12`). Two extend CI for this cycle: `18e5b86` (add ShellCheck, native ARM64 and SBOM jobs) and `740a553` (run the netlink regression natively on ARM64 too). Nine carry RC.13: `abe1f21` (add the four RC.13 overlays and their notes), `ce372e1` (register the RC.13 overlays in the reconstruction script; add the job definitions `xui-integration`, `installer-lifecycle` and `python-310`), `92f34ef` (record the decisions ADR-10 to ADR-19 of the RC.13 cycle), `197c352` (mark the status documents as RC.12 until the RC.13 evidence is bound), `c5aa211` (RC.13 overlays of the frozen source; CI found a defect in the manager), `f0c87a3` (create the evidence directory before the laboratory; the switch lab reads the versions), `0cbbdfe` (RC.13 overlays of the re-frozen source; two defects of the tests themselves), `e0920e2` (the manager suites step runs on the amd64 runners only) and `acf0b67` (the real systemd installer test step runs on the amd64 runners only). The commits that bind the RC.13 evidence follow them. These commits are part of the history this document describes; they are pushed, and the workflow run of `acf0b67` is the green run the evidence is bound to.
