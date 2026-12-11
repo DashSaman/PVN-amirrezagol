@@ -1,6 +1,6 @@
 # RC.13 overlay B — the manager and the bootstrap scripts
 
-`rc13-b-manager-installer.patch.gz`: 63 paths, all new, +10984 lines. It applies after overlay A.
+`rc13-b-manager-installer.patch.gz`: 63 paths, all new, +11011 lines. It applies after overlay A.
 
 ## What it adds
 
@@ -57,7 +57,7 @@ package beyond what the bootstrap needs (`sh`, `curl`, `openssl`, `sha256sum`, P
 ## Limits
 
 `config edit` is an editor for one section, not a form. The dashboard token is one shared token.
-The support table names five systems on amd64; arm64 stays "untested" until the lab ran on ARM64.
+The support table names five systems on amd64; arm64 stays "untested" in RC.13. The installation laboratory passed on GitHub's ARM64 runner in CI, but the manager's unit suites and the real systemd installer test are not ARM64-capable, so the table gets no arm64 row before RC.14.
 
 ## How to go back
 
