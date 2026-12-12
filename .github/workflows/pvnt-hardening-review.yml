@@ -69,7 +69,7 @@ jobs:
   integration:
     if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -90,6 +90,11 @@ jobs:
           for test in scripts/integration.py scripts/test-endpoint-admission-local.py scripts/test-central-access-local.py; do
             python3 "$test" 2>&1 | tee "$RUNNER_TEMP/integration-evidence/$(basename "$test").txt"
           done
+      - name: Multipath of one route on a real edge and two real gateways (loopback, 52 checks)
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/pvnt-source"
+          python3 scripts/multipath_lab.py --json "$RUNNER_TEMP/integration-evidence/multipath-lab.json" 2>&1 | tee "$RUNNER_TEMP/integration-evidence/multipath_lab.py.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -595,6 +600,12 @@ jobs:
             sha256sum "$RUNNER_TEMP/pvnt-arm64"
             go test -race -count=1 ./...
           } 2>&1 | tee "$RUNNER_TEMP/arm64-evidence/result.txt"
+      - name: Multipath of one route natively on ARM64 (loopback, 52 checks)
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/pvnt-source"
+          CGO_ENABLED=0 go build -o pvnt-linux-arm64 .
+          python3 scripts/multipath_lab.py --json "$RUNNER_TEMP/arm64-evidence/multipath-lab.json" 2>&1 | tee "$RUNNER_TEMP/arm64-evidence/multipath_lab.py.txt"
       - name: Run every namespace regression in a disposable namespace on ARM64
         run: |
           set -o pipefail
