@@ -144,8 +144,24 @@ gzip -dc pvnt/patches/rc13-d-documents.patch.gz > "$RUNNER_TEMP/d-documents.patc
 echo "8860999202923615347272b4c5b6aeaf865a5af065a9aa50b34060ecd110f23c  $RUNNER_TEMP/d-documents.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/d-documents.patch"
+gzip -dc pvnt/patches/rc14-a-controller.patch.gz > "$RUNNER_TEMP/rc14-a-controller.patch"
+echo "17da8e3d39e18637d414c903b93221bebe16b42468fe10d3177879d4a6bf76d1  $RUNNER_TEMP/rc14-a-controller.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-a-controller.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-a-controller.patch"
+gzip -dc pvnt/patches/rc14-b-manager-installer.patch.gz > "$RUNNER_TEMP/rc14-b-manager-installer.patch"
+echo "f40e824bc9be35eee35b4a15ab7ba41f3df78e2ebcc251197f3082423b6717f9  $RUNNER_TEMP/rc14-b-manager-installer.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-b-manager-installer.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-b-manager-installer.patch"
+gzip -dc pvnt/patches/rc14-c-tools-labs.patch.gz > "$RUNNER_TEMP/rc14-c-tools-labs.patch"
+echo "b6afa2d66345db58e6e2ff4c78d18fbe735a71d96a2762526de263d72bc05806  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-c-tools-labs.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-c-tools-labs.patch"
+gzip -dc pvnt/patches/rc14-d-documents.patch.gz > "$RUNNER_TEMP/rc14-d-documents.patch"
+echo "42d484aaf7ec6833d4dd2e889323896f3a73d0dd57a07fedba543a52f0812554  $RUNNER_TEMP/rc14-d-documents.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-d-documents.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
-GIT_AUTHOR_DATE=2026-12-11T00:00:00Z GIT_COMMITTER_DATE=2026-12-11T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 to RC.13 review overlays'
+GIT_AUTHOR_DATE=2026-12-12T00:00:00Z GIT_COMMITTER_DATE=2026-12-12T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 to RC.14 review overlays'
 git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
 test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"

@@ -465,6 +465,49 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+  xray-pvnt-udp:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Verify pinned Xray release
+        run: |
+          mkdir -p "$RUNNER_TEMP/pair-evidence" "$RUNNER_TEMP/xray"
+          curl --proto '=https' --tlsv1.2 --fail --location --max-time 120 'https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-linux-64.zip' -o "$RUNNER_TEMP/xray.zip"
+          echo "b651f7e1d9966ee2c1b1ee1bf8b52c72771824d3065dce96bbc8bcc19ed95f82  $RUNNER_TEMP/xray.zip" | sha256sum -c -
+          unzip -j "$RUNNER_TEMP/xray.zip" xray -d "$RUNNER_TEMP/xray"
+          chmod 755 "$RUNNER_TEMP/xray/xray"
+      - name: The real Xray in front of a real edge, a real tunnel and a real gateway (one host, private addresses)
+        # TCP, a UDP echo and a DNS query through the whole chain, and the refusals of the gateway's
+        # destination policy. A laboratory of one host: not a wide-area result.
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -o pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          cd "$RUNNER_TEMP/pvnt-source"
+          go build -trimpath -o "$RUNNER_TEMP/pvnt" .
+          sudo env PATH="$PATH" HOME=/root python3 scripts/xray_pvnt_udp_lab.py --xray "$RUNNER_TEMP/xray/xray" --pvnt "$RUNNER_TEMP/pvnt" --json "$RUNNER_TEMP/pair-evidence/result.json" 2>&1 | tee "$RUNNER_TEMP/pair-evidence/result.txt"
+          grep -q '^VERDICT: PASS (6 checks)' "$RUNNER_TEMP/pair-evidence/result.txt"
+          ! grep -q '^FAIL' "$RUNNER_TEMP/pair-evidence/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-xray-pvnt-udp
+          path: ${{ runner.temp }}/pair-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+
   systemd-lifecycle-fixture:
     if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
     runs-on: ubuntu-24.04
@@ -680,10 +723,11 @@ jobs:
             python3 scripts/install_lab.py | tee "$RUNNER_TEMP/install-evidence/lab-${{ matrix.label }}.json"
           grep -q '^PASS: bootstrap install' "$RUNNER_TEMP/install-evidence/lab-${{ matrix.label }}.json"
       - name: Manager, release and bootstrap suites (the Python of the runner; nothing skipped)
-        # amd64 runners only: these suites were never established on ARM64 (their ELF fixture is
-        # amd64-specific and the manager refuses the untested platform by design). The ARM64 runner
-        # runs the real installation laboratory above and the real systemd life cycle below.
-        if: matrix.label != 'arm64-2404'
+        # The suites follow the architecture of the runner. A platform whose support row is still
+        # pending (ARM64 until the suites and the systemd tests passed there) is admitted to this
+        # test process alone by PVNT_TEST_ADMIT_HOST=1; the product refuses it as before.
+        env:
+          PVNT_TEST_ADMIT_HOST: '1'
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/install-evidence"
@@ -698,15 +742,14 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/install-evidence/suites-${{ matrix.label }}.txt"
           ! grep -qiE 'skipped=?[1-9]|no pvnt test binary available' "$RUNNER_TEMP/install-evidence/suites-${{ matrix.label }}.txt"
       - name: Real systemd installer tests as root on the isolated runner (nothing skipped)
-        # amd64 runners only: this test stages its release with an amd64 binary name and passes no
-        # platform override, so on ARM64 every install is refused (run 48815418055). The ARM64 runner
-        # runs the real installation laboratory above, which is ARM64-aware.
-        if: matrix.label != 'arm64-2404'
+        # The test stages its release with the file name of the runner's architecture (it named amd64
+        # on every runner before, so on ARM64 every install was refused: run 48815418055).
         run: |
           set -o pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
           cd "$RUNNER_TEMP/pvnt-source"
           sudo env PATH="$PATH" GOTOOLCHAIN=local HOME=/root PVNT_TEST_SYSTEMD=1 PVNT_TEST_FORCE_UNSUPPORTED=1 \
+            PVNT_TEST_ADMIT_HOST=1 \
             python3 manager/test-installer.py 2>&1 | tee "$RUNNER_TEMP/install-evidence/systemd-${{ matrix.label }}.txt"
           ! grep -qiE 'skipped=?[1-9]|no pvnt test binary available' "$RUNNER_TEMP/install-evidence/systemd-${{ matrix.label }}.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
