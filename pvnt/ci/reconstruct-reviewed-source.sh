@@ -153,7 +153,7 @@ echo "82377f9db2e93d02f14300536df500dc879577790d1b0ec78f9d83cae1c3eef7  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 gzip -dc pvnt/patches/rc14-c-tools-labs.patch.gz > "$RUNNER_TEMP/rc14-c-tools-labs.patch"
-echo "ea970e734e4d9abca4dd035a414535f302b11f7faee9279183e86d36065b4003  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
+echo "a0dfb09ac108401db7ff9c2d76c31f80f7a8c28eb56d0e13ddcfb429980e7359  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 gzip -dc pvnt/patches/rc14-d-documents.patch.gz > "$RUNNER_TEMP/rc14-d-documents.patch"
