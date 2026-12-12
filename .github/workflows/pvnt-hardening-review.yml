@@ -505,6 +505,21 @@ jobs:
           sudo env PATH="$PATH" HOME=/root python3 scripts/xray_pvnt_udp_lab.py --xray "$RUNNER_TEMP/xray/xray" --pvnt "$RUNNER_TEMP/pvnt" --json "$RUNNER_TEMP/pair-evidence/result.json" 2>&1 | tee "$RUNNER_TEMP/pair-evidence/result.txt"
           grep -q '^VERDICT: PASS (6 checks)' "$RUNNER_TEMP/pair-evidence/result.txt"
           ! grep -q '^FAIL' "$RUNNER_TEMP/pair-evidence/result.txt"
+      - name: The UDP of a panel user through a VLESS inbound, with the real Xray (TLS, REALITY, the flow xtls-rprx-vision)
+        # Two more real Xray (the customer's and the panel's) in front of the same chain, and a third
+        # as the target of REALITY: TCP, UDP, a series of datagrams, new conversations and DNS on six
+        # inbounds, and the three answers to UDP on port 443 — carried, dropped by a rule of the panel,
+        # refused by the Xray of the customer. A laboratory of one host: not a wide-area result, and
+        # no real panel was in the chain.
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -o pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          cd "$RUNNER_TEMP/pvnt-source"
+          sudo env PATH="$PATH" HOME=/root python3 scripts/xray_vless_udp_lab.py --xray "$RUNNER_TEMP/xray/xray" --pvnt "$RUNNER_TEMP/pvnt" --json "$RUNNER_TEMP/pair-evidence/vless.json" 2>&1 | tee "$RUNNER_TEMP/pair-evidence/vless.txt"
+          grep -q '^VERDICT: PASS (43 checks)' "$RUNNER_TEMP/pair-evidence/vless.txt"
+          ! grep -q '^FAIL' "$RUNNER_TEMP/pair-evidence/vless.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
