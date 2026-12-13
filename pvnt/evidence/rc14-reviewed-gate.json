@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0-rc.14-review-6810cdc2",
+  "status": "blocked",
+  "checks": {
+    "unit_race": "evidence_present",
+    "vet": "evidence_present",
+    "amd64_build": "evidence_present",
+    "arm64_build": "evidence_present",
+    "local_integrity": "evidence_present",
+    "local_chaos": "evidence_present",
+    "supported_go_build": "evidence_present",
+    "signed_artifacts": "missing_or_not_passed",
+    "browser_live": "missing_or_not_passed",
+    "wireguard_tcp_udp": "missing_or_not_passed",
+    "xray_udp": "missing_or_not_passed",
+    "wan_failover": "missing_or_not_passed",
+    "session_continuity": "missing_or_not_passed",
+    "mtu_mss_pair": "missing_or_not_passed",
+    "queue_ab": "missing_or_not_passed",
+    "engine_lifecycle": "missing_or_not_passed",
+    "security_review": "missing_or_not_passed",
+    "upgrade_rollback": "missing_or_not_passed",
+    "wan_300": "missing_or_not_passed",
+    "wan_600": "missing_or_not_passed",
+    "wan_1000": "missing_or_not_passed",
+    "soak_168h": "missing_or_not_passed"
+  },
+  "blocked": [
+    "signed_artifacts",
+    "browser_live",
+    "wireguard_tcp_udp",
+    "xray_udp",
+    "wan_failover",
+    "session_continuity",
+    "mtu_mss_pair",
+    "queue_ab",
+    "engine_lifecycle",
+    "security_review",
+    "upgrade_rollback",
+    "wan_300",
+    "wan_600",
+    "wan_1000",
+    "soak_168h"
+  ],
+  "artifact_sha256": {
+    "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+    "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+  },
+  "note": "Hashes establish file integrity and declared candidate binding only, not truth of operator attestations. Never publishes, installs or approves a commercial release automatically."
+}

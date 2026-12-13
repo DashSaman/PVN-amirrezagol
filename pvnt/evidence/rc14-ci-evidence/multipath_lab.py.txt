@@ -1,0 +1,192 @@
+PASS: default_paths_probed
+PASS: default_streams_whole
+PASS: default_streams_on_one_uplink — {'de': 0, 'tr': 6}
+PASS: default_rate_of_one_uplink — 12.05 MiB/s of an uplink's 12.00
+PASS: best_path_paths_probed
+PASS: best_path_streams_whole
+PASS: best_path_streams_on_one_uplink — {'de': 0, 'tr': 6}
+PASS: best_path_rate_of_one_uplink — 12.05 MiB/s of an uplink's 12.00
+PASS: active_active_paths_probed
+PASS: active_active_streams_whole
+PASS: active_active_streams_spread_over_both — {'de': 3, 'tr': 3}
+PASS: active_active_aggregates_the_two_uplinks — 24.16 MiB/s against 12.05 through one gateway (2.00 times)
+PASS: active_active_streams_closed
+PASS: counters_equal_the_uplinks — {'edge': {'de': 18874368, 'tr': 18874368}, 'uplinks': {'de': 18874368, 'tr': 18874368}}
+PASS: the_manager_reports_the_counters — {'mode': 'active-active', 'gateways': [{'id': 'de', 'state': 'healthy', 'connections': 0, 'bytes_up': 24, 'bytes_down': 18874368}, {'id': 'tr', 'state': 'healthy', 'connections': 0, 'bytes_up': 24, 'bytes_down': 18874368}]}
+PASS: single_stream_gets_one_uplink — 12.10 MiB/s
+PASS: single_stream_on_one_uplink
+PASS: weighted_paths_probed
+PASS: weighted_streams_whole
+PASS: weights_one_and_three_divide_eight_and_twenty_four — {'de': 8, 'tr': 24}
+PASS: weighted_streams_closed
+PASS: weighted_counters_equal_the_uplinks — {'de': 524288, 'tr': 1572864}
+PASS: cut_paths_probed
+PASS: cut_two_streams_on_two_gateways
+PASS: cut_stream_on_the_cut_gateway_breaks — received 262144 of 25165824 bytes; a stream is not migrated
+PASS: stream_on_the_other_gateway_completes_whole
+PASS: streams_after_the_cut_whole
+PASS: streams_after_the_cut_take_the_survivor — {'de': 0, 'tr': 6}
+PASS: cut_gateway_no_longer_active — {'de': 'down', 'active': 'tr'}
+PASS: returned_gateway_healthy_again — 2.9 s after its restart
+PASS: streams_after_the_return_whole
+PASS: streams_after_the_return_spread_again — {'de': 3, 'tr': 3}
+PASS: standby_paths_healthy
+PASS: standby_mode_reported — {'primary': 'de', 'failback_seconds': 12}
+PASS: the_manager_reports_the_standby — {'mode': 'active-standby', 'primary': 'de', 'failback_seconds': 12}
+PASS: standby_streams_whole
+PASS: standby_mode_keeps_the_standby_idle — {'de': 4, 'tr': 0}
+PASS: failover_streams_whole
+PASS: failover_to_the_standby — {'de': 0, 'tr': 4}
+PASS: standby_is_active — tr
+PASS: returned_primary_healthy_well_before_the_failback_time — 1.0 s after its restart
+PASS: streams_before_the_failback_time_whole
+PASS: no_failback_before_the_stable_time — {'de': 0, 'tr': 2}
+PASS: primary_carries_again
+PASS: failback_after_the_stable_time — 13.16 s after its restart (stable time 12 s)
+PASS: primary_carries_the_streams_again — {'de': 3, 'tr': 50}
+PASS: flap_streams_whole_while_the_primary_is_down
+PASS: flap_standby_carries — {'de': 0, 'tr': 2}
+PASS: flap_primary_healthy_once
+PASS: flap_no_failback_inside_the_first_window
+PASS: primary_carries_again_after_the_flap
+PASS: a_short_appearance_does_not_shorten_the_stable_time — 12.67 s after the second return (stable time 12 s)
+{
+ "a_short_appearance_does_not_shorten_the_stable_time": "12.67 s after the second return (stable time 12 s)",
+ "active_active_aggregates_the_two_uplinks": "24.16 MiB/s against 12.05 through one gateway (2.00 times)",
+ "active_active_mib_per_second": 24.16,
+ "active_active_paths_probed": true,
+ "active_active_streams_closed": true,
+ "active_active_streams_spread_over_both": {
+  "de": 3,
+  "tr": 3
+ },
+ "active_active_streams_whole": true,
+ "aggregation_ratio": 2.005,
+ "best_path_mib_per_second": 12.05,
+ "best_path_paths_probed": true,
+ "best_path_rate_of_one_uplink": "12.05 MiB/s of an uplink's 12.00",
+ "best_path_streams_on_one_uplink": {
+  "de": 0,
+  "tr": 6
+ },
+ "best_path_streams_whole": true,
+ "binary": "pvnt-linux-amd64",
+ "counters_equal_the_uplinks": {
+  "edge": {
+   "de": 18874368,
+   "tr": 18874368
+  },
+  "uplinks": {
+   "de": 18874368,
+   "tr": 18874368
+  }
+ },
+ "cut_gateway_no_longer_active": {
+  "active": "tr",
+  "de": "down"
+ },
+ "cut_paths_probed": true,
+ "cut_stream_on_the_cut_gateway_breaks": "received 262144 of 25165824 bytes; a stream is not migrated",
+ "cut_two_streams_on_two_gateways": true,
+ "default_mib_per_second": 12.047,
+ "default_paths_probed": true,
+ "default_rate_of_one_uplink": "12.05 MiB/s of an uplink's 12.00",
+ "default_streams_on_one_uplink": {
+  "de": 0,
+  "tr": 6
+ },
+ "default_streams_whole": true,
+ "failback_after_seconds": 13.16,
+ "failback_after_the_stable_time": "13.16 s after its restart (stable time 12 s)",
+ "failed": [],
+ "failover_ms": 3.3,
+ "failover_streams_whole": true,
+ "failover_to_the_standby": {
+  "de": 0,
+  "tr": 4
+ },
+ "flap_failback_after_seconds": 12.67,
+ "flap_no_failback_inside_the_first_window": true,
+ "flap_primary_healthy_once": true,
+ "flap_standby_carries": {
+  "de": 0,
+  "tr": 2
+ },
+ "flap_streams_whole_while_the_primary_is_down": true,
+ "no_failback_before_the_stable_time": {
+  "de": 0,
+  "tr": 2
+ },
+ "primary_carries_again": true,
+ "primary_carries_again_after_the_flap": true,
+ "primary_carries_the_streams_again": {
+  "de": 3,
+  "tr": 50
+ },
+ "returned_gateway_healthy_again": "2.9 s after its restart",
+ "returned_primary_healthy_well_before_the_failback_time": "1.0 s after its restart",
+ "scope": "loopback_mtls_not_wan",
+ "single_stream_gets_one_uplink": "12.10 MiB/s",
+ "single_stream_on_one_uplink": true,
+ "standby_is_active": "tr",
+ "standby_mode_keeps_the_standby_idle": {
+  "de": 4,
+  "tr": 0
+ },
+ "standby_mode_reported": {
+  "failback_seconds": 12,
+  "primary": "de"
+ },
+ "standby_paths_healthy": true,
+ "standby_streams_whole": true,
+ "stream_on_the_other_gateway_completes_whole": true,
+ "streams_after_the_cut_take_the_survivor": {
+  "de": 0,
+  "tr": 6
+ },
+ "streams_after_the_cut_whole": true,
+ "streams_after_the_return_spread_again": {
+  "de": 3,
+  "tr": 3
+ },
+ "streams_after_the_return_whole": true,
+ "streams_are_never_moved": true,
+ "streams_before_the_failback_time_whole": true,
+ "the_manager_reports_the_counters": {
+  "gateways": [
+   {
+    "bytes_down": 18874368,
+    "bytes_up": 24,
+    "connections": 0,
+    "id": "de",
+    "state": "healthy"
+   },
+   {
+    "bytes_down": 18874368,
+    "bytes_up": 24,
+    "connections": 0,
+    "id": "tr",
+    "state": "healthy"
+   }
+  ],
+  "mode": "active-active"
+ },
+ "the_manager_reports_the_standby": {
+  "failback_seconds": 12,
+  "mode": "active-standby",
+  "primary": "de"
+ },
+ "uplink_mib_per_second": 12.0,
+ "weighted_counters_equal_the_uplinks": {
+  "de": 524288,
+  "tr": 1572864
+ },
+ "weighted_paths_probed": true,
+ "weighted_streams_closed": true,
+ "weighted_streams_whole": true,
+ "weights_one_and_three_divide_eight_and_twenty_four": {
+  "de": 8,
+  "tr": 24
+ }
+}
+PASS: multipath of one route — default and best-path through one uplink, active-active aggregating two, weights, a cut link, active-standby with its failback time (loopback laboratory, not a wide-area result)

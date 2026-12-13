@@ -1,0 +1,283 @@
+{
+  "run": {
+    "id": 49170929505,
+    "name": "PVNT hardening parallel review",
+    "event": "push",
+    "branch": "pvnt-review-rc11-hardening",
+    "sha": "86e2fbc69697",
+    "status": "completed",
+    "conclusion": "success",
+    "created": "2026-12-13T22:12:36Z",
+    "url": "https://github.com/DashSaman/PVN-amirrezagol/actions/runs/49170929505",
+    "attempt": 1
+  },
+  "source_commit": "5e62611305753414354244bb1394245e1e6d16c1",
+  "integrated_revision": "6810cdc21d86ac417a8a90ca547af7327f2be5ea",
+  "source_tree": "e9c58722fb4e057ddceff9bd9e2bbfac173bd168",
+  "jobs_total": 29,
+  "jobs_passed": 29,
+  "jobs": [
+    {
+      "id": 151261311275,
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:39Z"
+    },
+    {
+      "id": 151261311518,
+      "name": "buffer-ab",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:15Z"
+    },
+    {
+      "id": 151261311594,
+      "name": "capacity-dial-advice",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:41Z"
+    },
+    {
+      "id": 151261311639,
+      "name": "installer-lifecycle (ubuntu-22.04, amd64-2204)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:17:39Z"
+    },
+    {
+      "id": 151261311710,
+      "name": "installer-lifecycle (ubuntu-24.04, amd64-2404)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:16:58Z"
+    },
+    {
+      "id": 151261311734,
+      "name": "installer-lifecycle (ubuntu-24.04-arm, arm64-2404)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:51Z",
+      "completed": "2026-12-13T22:17:39Z"
+    },
+    {
+      "id": 151261311583,
+      "name": "integration",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:14:02Z"
+    },
+    {
+      "id": 151261311483,
+      "name": "mptcp-negotiation",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:14Z"
+    },
+    {
+      "id": 151261311535,
+      "name": "mptcp-two-link",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:12:47Z"
+    },
+    {
+      "id": 151261311814,
+      "name": "native-arm64",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:53Z",
+      "completed": "2026-12-13T22:16:15Z"
+    },
+    {
+      "id": 151261311808,
+      "name": "native-udp-burst (veth)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:26Z",
+      "completed": "2026-12-13T22:13:39Z"
+    },
+    {
+      "id": 151261311611,
+      "name": "native-udp-burst (wireguard)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:00Z"
+    },
+    {
+      "id": 151261311490,
+      "name": "paced-load (1000)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:29Z"
+    },
+    {
+      "id": 151261311709,
+      "name": "paced-load (300)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:28Z"
+    },
+    {
+      "id": 151261311711,
+      "name": "paced-load (600)",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:30Z"
+    },
+    {
+      "id": 151261311618,
+      "name": "paired-mtu-mss",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:12:49Z"
+    },
+    {
+      "id": 151261311659,
+      "name": "pvnt-mptcp-mtls",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:18Z",
+      "completed": "2026-12-13T22:13:48Z"
+    },
+    {
+      "id": 151261311466,
+      "name": "python",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:53Z"
+    },
+    {
+      "id": 151261311775,
+      "name": "python-310",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:02Z",
+      "completed": "2026-12-13T22:16:17Z"
+    },
+    {
+      "id": 151261311587,
+      "name": "queue-cake-comparison",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:43Z"
+    },
+    {
+      "id": 151261311721,
+      "name": "quic",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:16Z",
+      "completed": "2026-12-13T22:15:08Z"
+    },
+    {
+      "id": 151261311517,
+      "name": "reviewed-build",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:15:46Z"
+    },
+    {
+      "id": 151261311770,
+      "name": "sbom",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:09Z",
+      "completed": "2026-12-13T22:13:47Z"
+    },
+    {
+      "id": 151261311749,
+      "name": "shellcheck",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:16Z",
+      "completed": "2026-12-13T22:13:25Z"
+    },
+    {
+      "id": 151261311615,
+      "name": "signed-switch-lab",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:07Z"
+    },
+    {
+      "id": 151261311888,
+      "name": "spare-capacity",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:13:22Z",
+      "completed": "2026-12-13T22:13:50Z"
+    },
+    {
+      "id": 151261311610,
+      "name": "systemd-lifecycle-fixture",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:17Z"
+    },
+    {
+      "id": 151261311689,
+      "name": "xray-pvnt-udp",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:38Z",
+      "completed": "2026-12-13T22:13:33Z"
+    },
+    {
+      "id": 151261311722,
+      "name": "xui-integration",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "started": "2026-12-13T22:12:39Z",
+      "completed": "2026-12-13T22:13:20Z"
+    }
+  ],
+  "note": "A job count is not an acceptance gate. The acceptance state is in rc14-reviewed-gate.json: 7 of 22, blocked."
+}

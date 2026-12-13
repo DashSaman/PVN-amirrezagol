@@ -1,4 +1,42 @@
-# Test results, RC.13 review cycle (2026-12-11)
+# Test results, RC.14 (`1.0.0-rc.14`) review cycle (2026-12-14)
+
+All results below are bound to the `1.0.0-rc.14` candidate: development commit `5e62611305753414354244bb1394245e1e6d16c1`, integrated deterministic review revision `6810cdc21d86ac417a8a90ca547af7327f2be5ea`, source tree `e9c58722fb4e057ddceff9bd9e2bbfac173bd168` ("TREES MATCH"), review commit `86e2fbc696973fb16def22b29e8278a7d3fecf51`, GitHub Actions run [49170929505](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/49170929505) (**29 of 29 jobs green**). They are lab and CI results — **not** real WAN measurements, **not** 168-hour soak results, and **not** commercial Stable approval.
+
+## Build, reproducibility and static checks (RC.14)
+
+| Check | Result | Evidence |
+|---|---|---|
+| `gofmt` + `go vet ./...` (`pvnt.local/core` & `quic/`) | 0 findings, exit 0 | CI `reviewed-build`, `quic` & local lab |
+| `go test -race -count=1` (`pvnt.local/core`) | PASS, 0 races (`ok 78.4s` local; CI `reviewed-build` + native `native-arm64`) | [evidence/rc14-ci-evidence/race.txt](evidence/rc14-ci-evidence/race.txt) |
+| `go test -race -count=1` (`pvnt.local/pvnt-quic`) | PASS, 0 races (`ok 27.9s` local; CI `quic`) | CI run `49170929505` (`pvnt-quic-evidence`) |
+| `govulncheck` v1.11.0 (Go 1.27.5) | `pvnt.local/core`: **No vulnerabilities found.** `pvnt.local/pvnt-quic`: **0 vulnerabilities affecting code.** | [vulnerability-scan.txt](evidence/rc14-ci-evidence/vulnerability-scan.txt), [quic-govulncheck.txt](evidence/rc14-ci-evidence/quic-govulncheck.txt) |
+| Reproducible Linux binaries (`amd64` + `arm64`, Go 1.27.5, `CGO_ENABLED=0`, `-trimpath`, `vcs.modified=false`) | **ALL 4 BYTE-IDENTICAL** between GitHub Actions `49170929505` and local Linux build: `pvnt-linux-amd64` `b99bab5c…`, `pvnt-linux-arm64` `756b4910…`, `pvnt-quic-linux-amd64` `c908a183…`, `pvnt-quic-linux-arm64` `45cf0145…` | [reconstruction-receipt.txt](evidence/rc14-ci-evidence/reconstruction-receipt.txt), [rc14-sbom.md](evidence/rc14-sbom.md) |
+| Privileged namespace regressions (9 tests + cross-UID observer) | **9/9 PASS** in separate network namespaces (amd64 + native ARM64) | [privileged-summary.txt](evidence/rc14-ci-evidence/privileged-summary.txt) |
+| Manager unit tests (`manager/tests`) | **922/922 PASS (0 skipped)** as non-root on Ubuntu 22.04 (Python 3.10), Ubuntu 24.04 amd64 (Python 3.12), Ubuntu 24.04 arm64 (Python 3.12); 922 PASS (1 root-only skip) as root | CI `installer-lifecycle` (3 legs) & `python-310` |
+| Python script suites (`scripts/test-*.py`) | **49/49 PASS (0 failed, 0 skipped)** on Python 3.10 & 3.12 | CI `python` & `python-310` |
+| Real systemd installer & bootstrap labs (`install_lab.py`, `test-installer.py`, `test-release.py`, `test-bootstrap.py`) | **PASS** on `ubuntu-22.04` amd64, `ubuntu-24.04` amd64, `ubuntu-24.04-arm` arm64 (0 skipped) | [rc14-install-lab-amd64-2204.json](evidence/rc14-install-lab-amd64-2204.json), [rc14-install-lab-amd64-2404.json](evidence/rc14-install-lab-amd64-2404.json), [rc14-install-lab-arm64-2404.json](evidence/rc14-install-lab-arm64-2404.json) |
+| ShellCheck + generated bootstrap check | **0 findings** on all tree scripts + generated 367-line Easy Installer (`installer/generate.py --check` exit 0) | CI `shellcheck` & local lab |
+| Live Browser UI (`browser` Playwright Chromium) | **PASS** (RBAC, audit, live `/api/traffic`, `/api/engines`, `/api/smartpath`) | CI `browser` job |
+| §34 Final Commercial Lab Scenario (`scripts/final_scenario_lab.py`) | **VERDICT: PASS (15/15 checks)** on exact `6810cdc2` binary (`b99bab5c…`) | [rc14-final-scenario-lab.json](evidence/rc14-final-scenario-lab.json) |
+| Unmodified 22-gate commercial audit (`scripts/release-gate.py`) | **7 of 22 evidence present, 15 blocked** (exit 1; no threshold changed) | [rc14-reviewed-gate.json](evidence/rc14-reviewed-gate.json), [rc14-reviewed-gate.md](evidence/rc14-reviewed-gate.md) |
+
+## Performance & laboratory baselines (RC.14 — loopback / synthetic netns ONLY, never WAN)
+
+| Test (scope: isolated loopback / netns) | Measured Result (`1.0.0-rc.14`, run `49170929505` or two-netns lab) |
+|---|---|
+| Paced loopback mTLS — 300 Mbps (4 flows, SHA-256 verified) | **298.90 Mbps**, edge peak RSS **13.5 MiB**, gateway peak RSS **13.3 MiB**, CPU 1.44s / 10s |
+| Paced loopback mTLS — 600 Mbps (4 flows, SHA-256 verified) | **595.18 Mbps**, edge peak RSS **13.6 MiB**, gateway peak RSS **13.4 MiB**, CPU 1.26s / 10s |
+| Paced loopback mTLS — 1000 Mbps (4 flows, SHA-256 verified) | **988.73 Mbps**, edge peak RSS **13.4 MiB**, gateway peak RSS **13.2 MiB**, CPU 1.89s / 10s |
+| Native UDP batching (`recvmmsg`/`sendmmsg`, 1200 B loopback) | 1 in-flight: 17,430 → **18,320 dgram/s** (0 added latency); 64 in-flight: 28,172 → **42,880 dgram/s** (+52%), allocs 14 → 3, CPU 1.20 → 0.74s |
+| Native QUIC (`pvnt-quic`, CI `quic` 14-experiment lab) | **14/14 PASS**; 1 stream **1728.6 Mbps** (206.1 MiB/s each way); loopback latency p50 **2.445 ms** / p95 **2.835 ms** / p99 **3.163 ms** ([rc14-quic-lab.json](evidence/rc14-quic-lab.json)) |
+| Multipath lab (`scripts/multipath_lab.py`, CI amd64 & ARM64) | **52/52 PASS**; best-path 12.05 MiB/s vs active-active **24.18 MiB/s** (2.01× across 2×12 MiB/s links); failover 3–4 ms |
+| SmartQueue synthetic HTB A/B (`scripts/queue-ab-lab.py`, 300/600/1000 Mbps) | `fq_codel` / `fq` pacing cut loaded p95 RTT **63–75%** vs `pfifo` (300M: 5.54→1.98 ms, 600M: 3.53→1.06 ms, 1000M: 2.89→0.72 ms), 0% loss; CI `queue-cake-comparison` PASS |
+| Xray 26.11.9 + PVNT UDP (`xray-pvnt-udp`) & 3x-ui (`xui-integration`) | **PASS** (6 + 43 checks incl. VLESS/REALITY/Vision/UDP-443; real 3x-ui plan/apply/verify/traffic/rollback PASS) |
+| External engines two-netns veth lab (`scripts/engine_lab.py --netns`, `ENGINES.md`) | Hysteria2 v2.14.0 (**185 Mbps**, 18.0/16.1 MiB), TUIC v2.2.0 (**167 Mbps**, 16.3/11.2 MiB), WaterWall v1.6.3 (**189 Mbps**, 22.1/22.0 MiB), PaQet v1.0.0-alpha.21 (**121 Mbps**, 27.8/19.8 MiB), AmneziaWG `amneziawg-go` v3.1.20261116 (**530 Mbps**, 6.6 MiB), strongSwan IPsec/IKEv2 5.9.5 (**370 Mbps**, ~10.4 MiB) |
+
+---
+
+# Test results, RC.13 review cycle (2026-12-11 — historical)
 
 All results below were produced in the isolated laboratory: Ubuntu 22.04.5 in an isolated WSL distribution, Python 3.10.12, Go 1.27.5, root, tests under `umask 077` like the reviewed build. Individual runs name their own host where it differs. They are lab results. They are not CI results, not WAN results and not commercial acceptance. Every number comes from a command that was run; nothing is estimated.
 

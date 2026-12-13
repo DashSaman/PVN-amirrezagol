@@ -1,0 +1,218 @@
+{
+ "checks": [
+  {
+   "result": "PASS",
+   "what": "the direct route and the QUIC route serve"
+  },
+  {
+   "check": {
+    "quic-client": [
+     "configuration and TLS files OK",
+     "client: listen=127.0.0.1:33725 address=127.0.0.3:48854 server_name=gateway-1 keepalive=5s",
+     "limits: idle_timeout=30s handshake_timeout=5s stream_window=8192KiB connection_window=8192KiB max_connections=256 drain=1s",
+     "not checked: that the server answers, the certificate it presents, and the health of the route; the controller's probe checks those"
+    ],
+    "quic-server": [
+     "configuration and TLS files OK",
+     "server: listen=127.0.0.3:48854 forward=127.0.0.1:42235 max_streams=256 retry=true; stateless reset: key /tmp/pvnt-quic-lab-zc9w_mi3/reset.key",
+     "limits: idle_timeout=30s handshake_timeout=5s stream_window=8192KiB connection_window=8192KiB max_connections=1 drain=1s",
+     "not checked: that the gateway listens on forward, and which certificate the clients present",
+     "admits only the client whose certificate names edge"
+    ]
+   },
+   "result": "PASS",
+   "what": "the helper reads its two configurations and their TLS files"
+  },
+  {
+   "bytes_each_way": 1048576,
+   "result": "PASS",
+   "sha256": "14b91ad7d9a80bf8",
+   "what": "a binary payload crosses the QUIC path byte for byte, each way, with a half-close"
+  },
+  {
+   "answer": "answer to 70000 bytes",
+   "request_bytes": 70000,
+   "result": "PASS",
+   "what": "a service that speaks first answers through QUIC (the opener byte)"
+  },
+  {
+   "cut_answer": {
+    "direct": {
+     "bytes": 100000,
+     "end": "clean",
+     "error": null
+    },
+    "quic": {
+     "bytes": 100000,
+     "end": "clean",
+     "error": null
+    }
+   },
+   "result": "PASS",
+   "what": "a cut answer reaches the client the same way through QUIC as directly"
+  },
+  {
+   "cut_answer": {
+    "bytes": 100000,
+    "end": "failed",
+    "error": "[Errno 104] Connection reset by peer"
+   },
+   "cut_request": {
+    "bytes": 195584,
+    "end": "failed",
+    "error": "[Errno 104] Connection reset by peer"
+   },
+   "result": "PASS",
+   "what": "at the helper itself a cut is a reset, never an end of data: an answer and a request"
+  },
+  {
+   "bytes_each": 262144,
+   "result": "PASS",
+   "streams": 64,
+   "what": "64 streams at once through QUIC, each byte for byte"
+  },
+  {
+   "datagrams": {
+    "socks": 200,
+    "socks-direct": 200
+   },
+   "result": "PASS",
+   "sizes": [
+    64,
+    256,
+    512,
+    1200
+   ],
+   "what": "200 datagrams of a SOCKS5 UDP association cross each path intact"
+  },
+  {
+   "result": "PASS",
+   "served": false,
+   "what": "through QUIC the controller still refuses a gateway named otherwise",
+   "wrong_name": "gateway-2"
+  },
+  {
+   "client_of_another_ca": "closed: end of stream",
+   "result": "PASS",
+   "what": "the QUIC server refuses a client of another CA; no byte crosses"
+  },
+  {
+   "result": "PASS",
+   "stream_open_across": {
+    "bytes": 6,
+    "end": "clean",
+    "error": null
+   },
+   "what": "the gateway helper stops and starts again: a stream that crossed it ends unfinished, the direct route is not touched, new streams recover"
+  },
+  {
+   "result": "PASS",
+   "stream_open_across": {
+    "bytes": 0,
+    "end": "clean",
+    "error": null
+   },
+   "what": "the gateway helper is killed and started again with its reset key: a stream that crossed it ends unfinished at once, new streams recover"
+  },
+  {
+   "max_connections_of_the_server": 1,
+   "result": "PASS",
+   "seconds_until_served": 0.705,
+   "what": "the edge helper stops and starts again beside a server of one connection, and is served at once"
+  },
+  {
+   "result": "PASS",
+   "stream_open_across": {
+    "bytes": 0,
+    "end": "clean",
+    "error": null
+   },
+   "what": "the gateway behind the QUIC path is killed: a stream that crossed it ends unfinished, the direct path is not touched, the QUIC path recovers"
+  }
+ ],
+ "environment": {
+  "controller": "/home/runner/work/_temp/quic-evidence/pvnt-linux-amd64",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "cpus": 4,
+  "helper": "pvnt-quic 1.0.0-rc.14 (quic-go v0.66.0)",
+  "kernel": "7.0.0-1020-azure",
+  "machine": "x86_64"
+ },
+ "failed_experiments": 0,
+ "measurements": {
+  "direct": {
+   "cpu_ms_per_gib_each_way": 5520.0,
+   "cpu_seconds": {
+    "edge": 0.35,
+    "gateway-direct": 0.34
+   },
+   "eight_streams": {
+    "mbps_each_way": 6497.7,
+    "mib_each": 8,
+    "mib_per_second_each_way": 774.6,
+    "seconds": 0.083,
+    "streams": 8
+   },
+   "latency": {
+    "exchanges": 100,
+    "max_ms": 2.187,
+    "mean_ms": 1.799,
+    "p50_ms": 1.766,
+    "p95_ms": 2.085,
+    "p99_ms": 2.187
+   },
+   "one_stream": {
+    "mbps_each_way": 4629.1,
+    "mib_each": 64,
+    "mib_per_second_each_way": 551.8,
+    "seconds": 0.116,
+    "streams": 1
+   }
+  },
+  "peak_rss_mib": {
+   "edge": 21.78,
+   "gateway": 15.48,
+   "gateway-direct": 18.48,
+   "quic-bare-client": 9.53,
+   "quic-bare-server": 9.39,
+   "quic-client": 16.04,
+   "quic-server": 16.02
+  },
+  "quic": {
+   "connection": {
+    "quic-client": "connection to 127.0.0.3:48854: rtt=0s (least 0s) congestion_window=278KiB sent=137889386B in 99508 packets, 206 packets lost; received=137856418B in 99434 packets; batching of sends: true",
+    "quic-server": "connection from 127.0.0.1:48244, client edge: rtt=0s (least 0s) congestion_window=253KiB sent=138260127B in 99726 packets, 291 packets lost; received=137599833B in 99300 packets; batching of sends: true"
+   },
+   "cpu_ms_per_gib_each_way": 20480.0,
+   "cpu_seconds": {
+    "edge": 0.43,
+    "gateway": 0.43,
+    "quic-client": 0.85,
+    "quic-server": 0.85
+   },
+   "eight_streams": {
+    "mbps_each_way": 1553.8,
+    "mib_each": 8,
+    "mib_per_second_each_way": 185.2,
+    "seconds": 0.346,
+    "streams": 8
+   },
+   "latency": {
+    "exchanges": 100,
+    "max_ms": 3.163,
+    "mean_ms": 2.483,
+    "p50_ms": 2.445,
+    "p95_ms": 2.835,
+    "p99_ms": 3.163
+   },
+   "one_stream": {
+    "mbps_each_way": 1728.6,
+    "mib_each": 64,
+    "mib_per_second_each_way": 206.1,
+    "seconds": 0.311,
+    "streams": 1
+   }
+  }
+ },
+ "passed": true
+}

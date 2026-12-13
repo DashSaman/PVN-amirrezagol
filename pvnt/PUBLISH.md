@@ -2,16 +2,18 @@
 
 Owner authorization for public publication has been obtained. Source history and all eight ZIP packages are ready in the separately supplied PVNT-Publication-Kit.zip. At the time of this document, the files have not yet been imported into this repository.
 
-## Release signing (RC.13)
+## Release signing (RC.14 — `1.0.0-rc.14`)
 
-No release is published. The owner signs a release candidate on a machine that holds the key, with two commands:
+No signed release is published yet. An unsigned staged RC.14 bundle (containing byte-identical `pvnt-linux-amd64`, `pvnt-linux-arm64`, `pvnt-quic-linux-amd64`, `pvnt-quic-linux-arm64`, `pvnt-reviewed-source.tar.gz`, CycloneDX 1.6 SBOMs, `release-work/stage/`, `SHA256SUMS.unsigned`, and `OWNER-SIGNING-INSTRUCTIONS.txt`) is prepared for the owner's offline signing machine holding the Ed25519 key:
 
 ```sh
-python3 scripts/release-sign.py payload --stage work/stage --version 1.0.0-rc.13 --key /secure/pvnt-release.key
-python3 scripts/release-sign.py release --dir work/release --key /secure/pvnt-release.key
+python3 scripts/release-sign.py payload --stage release-work/stage --version 1.0.0-rc.14 --key /secure/offline/pvnt-release.key
+python3 scripts/release-build.py pack --out release-work --version 1.0.0-rc.14 --source-rev 6810cdc21d86ac417a8a90ca547af7327f2be5ea --git /path/to/reconstructed-source --sbom-amd64 sbom/sbom-linux-amd64.json --sbom-arm64 sbom/sbom-linux-arm64.json --changelog /path/to/reconstructed-source/CHANGELOG.md --release-url https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.14 --channel rc --pubkey /secure/offline/pvnt-release.pub
+python3 scripts/release-sign.py release --dir release-work/release --key /secure/offline/pvnt-release.key
+python3 scripts/release-build.py verify --dir release-work/release --pubkey /secure/offline/pvnt-release.pub --version 1.0.0-rc.14
 ```
 
-The full sequence (stage, payload, pack, release, verify) is in the source's `RELEASE-PROCEDURE.md`. A release candidate is published as a pre-release with its limits named. A stable release is published only after 22 of 22 gates and the owner's approval. A laboratory or CI key authorises nothing.
+The full sequence (stage, payload, pack, release, verify) is in the source's `RELEASE-PROCEDURE.md`. A release candidate is published as a pre-release (`v1.0.0-rc.14`) with its limits named. A stable release is published only after 22 of 22 gates and explicit owner approval. A laboratory or CI key authorises nothing.
 
 ## Import
 

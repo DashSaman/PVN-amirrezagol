@@ -1,0 +1,82 @@
+{
+  "scope": "isolated_laboratory_final_scenario_not_wan",
+  "verdict": "PASS",
+  "checks_passed": 15,
+  "checks": [
+    {
+      "check": "edge_signed_install",
+      "ok": true,
+      "detail": "installed fresh edge with --pairing"
+    },
+    {
+      "check": "edge_initial_live",
+      "ok": true,
+      "detail": "status_listen 127.0.0.1:39111"
+    },
+    {
+      "check": "pair_token_de-1",
+      "ok": true,
+      "detail": "status=200 slot=de-1"
+    },
+    {
+      "check": "pair_token_de-2",
+      "ok": true,
+      "detail": "status=200 slot=de-2"
+    },
+    {
+      "check": "pair_token_tr-1",
+      "ok": true,
+      "detail": "status=200 slot=tr-1"
+    },
+    {
+      "check": "three_gateways_paired_and_live",
+      "ok": true,
+      "detail": "DE(de-1,de-2) + TR(tr-1)"
+    },
+    {
+      "check": "multi_country_routes_healthy",
+      "ok": true,
+      "detail": "DE active=de-1, TR active=tr-1"
+    },
+    {
+      "check": "tcp_and_udp_both_countries",
+      "ok": true,
+      "detail": "DE & TR TCP+UDP byte-exact PASS"
+    },
+    {
+      "check": "failover_and_country_isolation",
+      "ok": true,
+      "detail": "DE failed over to de-2; TR uninterrupted"
+    },
+    {
+      "check": "failback_to_primary",
+      "ok": true,
+      "detail": "DE failed back to de-1 and carried TCP"
+    },
+    {
+      "check": "panel_rbac_audit_traffic",
+      "ok": true,
+      "detail": "viewer=403, ops_audit=403, admin_audit=3 recs, /api/traffic=2 routes"
+    },
+    {
+      "check": "menu_en_item_4",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "check": "menu_en_item_7",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "check": "menu_fa_item_4",
+      "ok": true,
+      "detail": "exit 0"
+    },
+    {
+      "check": "menu_fa_item_7",
+      "ok": true,
+      "detail": "exit 0"
+    }
+  ]
+}

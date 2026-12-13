@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0-rc.14-review-6810cdc2",
+  "artifacts": {
+    "linux-amd64": {
+      "file": "pvnt-linux-amd64",
+      "sha256": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9"
+    },
+    "linux-arm64": {
+      "file": "pvnt-linux-arm64",
+      "sha256": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+    }
+  },
+  "checks": {
+    "unit_race": {
+      "status": "pass",
+      "scope": "local",
+      "file": "race.txt",
+      "sha256": "716ec9b749191d6880d530795aa426384b9ac6cfddb1986cf47eed7bc31fa89c",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "vet": {
+      "status": "pass",
+      "scope": "local",
+      "file": "vet-result.txt",
+      "sha256": "3a9215d7c3329bf0a0ff5557c056f8f1a9933c0bbb6fa1753033fe1121a5137a",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "amd64_build": {
+      "status": "pass",
+      "scope": "local",
+      "file": "build-amd64.txt",
+      "sha256": "1cd14c18935171f8aa6873661ae6c49e85573eff65a6db159b7ae767067ed19c",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "arm64_build": {
+      "status": "pass",
+      "scope": "local",
+      "file": "build-arm64.txt",
+      "sha256": "7450df17c760fee776d2c8049aea8931677da4dd10807168fc444231ac6699de",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "local_integrity": {
+      "status": "pass",
+      "scope": "local",
+      "file": "integration.py.txt",
+      "sha256": "20715889f8330e784d9e26f06186103bacf71596205e62b3520ce912ad493990",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "local_chaos": {
+      "status": "pass",
+      "scope": "local",
+      "file": "integration.py.txt",
+      "sha256": "20715889f8330e784d9e26f06186103bacf71596205e62b3520ce912ad493990",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    },
+    "supported_go_build": {
+      "status": "pass",
+      "scope": "independent_review",
+      "file": "reconstruction-receipt.txt",
+      "sha256": "59970274d4efd2c05bbbef0329777e8e73dfff6f5bcb92625cb0bba8cdaedfce",
+      "version": "1.0.0-rc.14-review-6810cdc2",
+      "artifact_sha256": {
+        "linux-amd64": "b99bab5cf85068c7980bed1640c9b3010e1e82a64f23b19526255b292e8233c9",
+        "linux-arm64": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+      }
+    }
+  }
+}

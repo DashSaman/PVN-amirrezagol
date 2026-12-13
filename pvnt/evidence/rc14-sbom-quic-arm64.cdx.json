@@ -1,0 +1,177 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "pkg:golang/github.com/quic-go/quic-go@v0.66.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "github.com/quic-go/quic-go",
+      "properties": [
+        {
+          "name": "pvnt:module-archive-checksum",
+          "value": "h1:NCsBBGZrI2HZC6aKt4I89T5i4Crt39EYNqkh0w2Wgmg="
+        }
+      ],
+      "purl": "pkg:golang/github.com/quic-go/quic-go@v0.66.0",
+      "type": "library",
+      "version": "v0.66.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/crypto@v0.54.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "golang.org/x/crypto",
+      "properties": [
+        {
+          "name": "pvnt:module-archive-checksum",
+          "value": "h1:YLIA59K4fiNzHzjnZt2tUJQjQtUWfWbeHBqKtk3eScw="
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/crypto@v0.54.0",
+      "type": "library",
+      "version": "v0.54.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/net@v0.56.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "golang.org/x/net",
+      "properties": [
+        {
+          "name": "pvnt:module-archive-checksum",
+          "value": "h1:Rw8j/hFzGvJUZwNBXnAtf5sVDVt+65SK2C7IxCxZt5o="
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/net@v0.56.0",
+      "type": "library",
+      "version": "v0.56.0"
+    },
+    {
+      "bom-ref": "pkg:golang/golang.org/x/sys@v0.47.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "name": "golang.org/x/sys",
+      "properties": [
+        {
+          "name": "pvnt:module-archive-checksum",
+          "value": "h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs="
+        }
+      ],
+      "purl": "pkg:golang/golang.org/x/sys@v0.47.0",
+      "type": "library",
+      "version": "v0.47.0"
+    },
+    {
+      "bom-ref": "pvnt.local/pvnt-quic",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "45cf0145ca5050549f04e6a82170a1b8bfaa5b3c643f47bda136bbad91ec6366"
+        }
+      ],
+      "name": "pvnt-quic",
+      "properties": [
+        {
+          "name": "pvnt:arch",
+          "value": "linux-arm64"
+        },
+        {
+          "name": "pvnt:go",
+          "value": "go1.27.5"
+        },
+        {
+          "name": "pvnt:module",
+          "value": "pvnt.local/pvnt-quic"
+        },
+        {
+          "name": "pvnt:optional-module",
+          "value": "true"
+        }
+      ],
+      "scope": "optional",
+      "type": "application",
+      "version": "1.0.0-rc.14"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [],
+      "ref": "pkg:golang/github.com/quic-go/quic-go@v0.66.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pkg:golang/golang.org/x/crypto@v0.54.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pkg:golang/golang.org/x/net@v0.56.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pkg:golang/golang.org/x/sys@v0.47.0"
+    },
+    {
+      "dependsOn": [],
+      "ref": "pvnt"
+    },
+    {
+      "dependsOn": [
+        "pkg:golang/github.com/quic-go/quic-go@v0.66.0",
+        "pkg:golang/golang.org/x/crypto@v0.54.0",
+        "pkg:golang/golang.org/x/net@v0.56.0",
+        "pkg:golang/golang.org/x/sys@v0.47.0"
+      ],
+      "ref": "pvnt.local/pvnt-quic"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pvnt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "756b4910bde9286870eb3f1721428ae05ae38ce1821477fb2f55905a927daa73"
+        }
+      ],
+      "name": "pvnt",
+      "properties": [
+        {
+          "name": "pvnt:arch",
+          "value": "linux-arm64"
+        },
+        {
+          "name": "pvnt:go",
+          "value": "go1.27.5"
+        },
+        {
+          "name": "pvnt:module",
+          "value": "pvnt.local/core"
+        }
+      ],
+      "type": "application",
+      "version": "1.0.0-rc.14"
+    }
+  },
+  "specVersion": "1.6",
+  "version": 1
+}

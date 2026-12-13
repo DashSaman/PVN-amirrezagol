@@ -1,0 +1,1 @@
+All nine formerly skipped privileged regressions passed in separate network namespaces; observer tested against exact reviewed amd64 binary.

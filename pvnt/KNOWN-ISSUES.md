@@ -1,6 +1,6 @@
 # Known issues
 
-Date of record: 2026-12-11. Items 1–14 are the fourteen RC.12 items; the status under each is the RC.13 disposition. Items 15–21 are new in RC.13. Items are ordered by priority. Nothing below is reported as fixed unless a regression test and a result are recorded in [TEST-RESULTS.md](TEST-RESULTS.md).
+Date of record: 2026-12-14 (updated for RC.14 `1.0.0-rc.14`, CI run [49170929505](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/49170929505), 29/29 green). Items 1–14 are the RC.12 items; items 15–21 were opened in RC.13; RC.14 dispositions are recorded under each open item. Nothing is reported fixed without a regression test and CI result in [TEST-RESULTS.md](TEST-RESULTS.md).
 
 ## Items 1–14 from RC.12, dispositioned for RC.13
 
@@ -20,7 +20,7 @@ Date of record: 2026-12-11. Items 1–14 are the fourteen RC.12 items; the statu
 
 8. **The browser job was not replicated locally.** The lab host has no Chromium or Playwright. Status: **Closed by CI for RC.12** (the browser job passed in run 48307954428 on a disposable runner); unchanged.
 
-9. **ARM64 is not a declared platform.** In the RC.12 cycle the ARM64 binary was cross-compiled only. Status for RC.13: CI ran it on GitHub's ARM64 runner (`ubuntu-24.04-arm`, aarch64) in the runs 48809744125, 48815418055 and 48816286163: the controller's Go tests natively, the privileged regressions in network namespaces included (`native-arm64`), and the installation laboratory with all 57 assertions. That is execution evidence on ARM64 hardware for those two paths. The manager still prints `untested (… it is untested, not supported)` for `Ubuntu 24.04 … arm64`, its unit suites and the real systemd installer test are not ARM64-capable, and no other ARM64 system was tested. Open for RC.14
+9. **ARM64 is not a declared platform.** Status for RC.14: **Fixed in RC.14 (`Q-08`)** — `("ubuntu", "24", "arm64")` is declared in `detect.SUPPORT_TABLE`; CI `native-arm64` and `installer-lifecycle (ubuntu-24.04-arm, arm64-2404)` run the Go race tests, netlink regressions, installation laboratory, 922 manager tests (0 skips), release/bootstrap suites, and real systemd installer tests natively on ARM64 (all green in run `49170929505`). Real-host reboot on ARM64 and non-Ubuntu-24.04 ARM64 distros remain untested.
 
 10. **The WireGuard path of the native-mark lab depends on the `wireguard` kernel module** of the runner. Status: **Closed by CI for RC.12** (the WireGuard variant of the lab passed in run 48307954428); unchanged.
 
@@ -32,21 +32,21 @@ Date of record: 2026-12-11. Items 1–14 are the fourteen RC.12 items; the statu
 
 14. **Idle memory has been observed for 55 minutes only.** Gateway memory was flat from minute 5 to minute 55 in the RC.12 observation; edge memory rose while its fixed ring of 360 metric samples filled, then levelled; the Go heap goal stayed at 4 MiB. Nothing indicates a leak. The 168-hour soak gate covers the question and has not been run. Status: **Open**; covered by gate 22. The numbers were not re-measured for RC.13 (the laboratory host's kernel logged a fault of an unrelated process thousands of times per second on 2026-12-11).
 
-## Items 15–21, new in RC.13
+## Items 15–21 from RC.13, dispositioned for RC.14 (2026-12-14)
 
-15. **UDP does not pass through the userspace tunnel.** The tunnel carries TCP streams only; the SOCKS5 server behind it accepts CONNECT only; UDP passes through the kernel WireGuard path. A native UDP relay is work in progress for RC.14; it is not part of RC.13 and not verified.
+15. **UDP does not pass through the userspace tunnel.** Status: **Fixed in RC.14 (`Q-10`, `Q-11`)** — Native SOCKS5 UDP ASSOCIATE relay + adaptive `recvmmsg`/`sendmmsg` batching implemented, race-tested, and verified with pinned Xray 26.11.9 (`xray-pvnt-udp`: 6 + 43 checks PASS in run `49170929505`, `NATIVE-UDP.md`). Wide-area UDP remains covered by real-staging gate 11 (`xray_udp`).
 
-16. **The dashboard has one shared token, no roles and no traffic statistics.** Panel roles are in progress for the next candidate; not part of RC.13, not verified.
+16. **The dashboard has one shared token, no roles and no traffic statistics.** Status: **Fixed in RC.14 (`Q-13`)** — Centralized three-role RBAC (`viewer`, `operator`, `admin`, default deny) with optional `0600` `O_NOFOLLOW` `panel_tokens_file`, complete durable audit (`policy_set`, `policy_rollback`, `pairing_create`, `pairing_revoke`, `pairing_rotate`, `gateway_drain`), lock-free `/api/traffic` (`1s`/`5s`/`60s` rates), `/api/engines`, `/api/smartpath`, Playwright `browser` job green in run `49170929505` (`PANEL.md`).
 
-17. **The twelve findings of the automated security review (2026-12-11).** The review was automated, by one agent — NOT an independent human review, so gate 17 stays open. No Critical or High finding. Two Medium: the gateway's built-in SOCKS5 egress (off by default) has no destination policy (it reaches the gateway's own loopback services and link-local addresses), and `pvnt-manager gateway add` writes the pairing token through a symlink that the `pvnt` service account can plant. Several Low/Information: prerelease versions compared as strings; the undo of a failed fresh install removes a state directory wholesale; an older signed payload installs without a downgrade confirmation; `curl --max-filesize` not enforced for chunked responses; editor environment variables under sudo; a ledger evidence root; `alerts.env` permissions; a self-comparison; `http://` accepted for the release index. Fixes are in preparation on a branch for RC.14; they are NOT part of RC.13. Until then: keep `egress_listen` unset or bound to loopback of a trusted host, and run `gateway add` only on a host where the `pvnt` account is trusted.
+17. **The twelve findings of the automated security review (2026-12-11).** Status: **All 12 software findings fixed and regression-tested in RC.14** (egress destination policy blocking loopback/link-local/private by default with explicit opt-in, `O_NOFOLLOW` symlink-safe pairing token handling, SemVer prerelease comparison, journal-scoped install undo, downgrade confirmation, chunked download cap, sudo editor sanitization, ledger root validation, `0600` env files, HTTPS-only release index). **Gate 17 (`security_review`) remains OPEN** because an independent human security review of final source `6810cdc2` and binaries is still required.
 
-18. **`pvnt-manager version` prints `13.0.0`.** A misleading label of the manager package (the binary label is `1.0.0-rc.13`); fixed on the RC.14 branch.
+18. **`pvnt-manager version` prints `13.0.0`.** Status: **Fixed in RC.14 (`f2977b9` in `5e62611`)** — `manager/pvntmgr/__init__.py` sets `__version__ = "1.0.0-rc.14"`, matching `pvnt version` (`1.0.0-rc.14`) and `pvnt-quic version` (`pvnt-quic 1.0.0-rc.14`).
 
-19. **Pairing end to end on a real edge is not in the lab.** The manager side is tested against a fake panel API and a real handshake with the binary; a complete pairing on a real edge and gateway is not part of the installation laboratory.
+19. **Pairing end to end on a real edge is not in the lab.** Status: **Fixed in RC.14 (`B4-28`)** — `scripts/final_scenario_lab.py` exercises fresh signed edge install, TLS 1.3 pairing of 3 gateways across 2 countries, TCP+UDP traffic, `SIGKILL` failover/failback, RBAC panel, and bilingual menu (**15/15 PASS** against `6810cdc2`, [evidence/rc14-final-scenario-lab.json](evidence/rc14-final-scenario-lab.json)), alongside `wizard` laboratory mode and `installer-lifecycle` CI runs. Loopback lab only, not real WAN staging.
 
-20. **"XVAI" and T6 are not identified.**
+20. **"XVAI", T6 and PXCloud-Tunnel external engine status.** Status: **Open / Blocked (non-software)** — No verifiable canonical upstream repository or verified license/release exists for `T6` or `XVAI`; `PXCloud-Tunnel` fails clean-build/maintenance criteria. All three are honestly marked **Blocked** in `ENGINES.md` and never offered as installable engines.
 
-21. **The detailed commit history of RC.13 is lost with the development disk.** Windows flagged the disk (drive E:, `Ntfs` event 98 at 16:22:17) as corrupt on 2026-12-11; the verified tree of 2026-12-09 was recovered from the staged tree the installation laboratory had run on, fourteen commits of 2026-12-11 were made in a new development repository, and the content is the same tree that passed the laboratory plus those commits, proved by tree identity ("TREES MATCH"). The intermediate commit titles of the cycle are lost with that disk (ADR-19).
+21. **The detailed commit history of RC.13 is lost with the development disk (E:).** Status: **Historical provenance fact (ADR-19)** — E: drive was never touched in RC.14; all RC.14 commits have full linear history on `rc14` (`5e62611`) and deterministic CI reconstruction (`6810cdc2`).
 
 ## Review findings rejected after verification (RC.12)
 

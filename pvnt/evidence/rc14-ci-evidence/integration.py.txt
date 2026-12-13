@@ -1,0 +1,36 @@
+PKI created; keep ca.key offline; copy only ca.crt and the node-specific cert/key.
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/13 22:13:04 gateway listening on 127.0.0.1:33509
+configuration and TLS files OK
+not checked: peer certificate validity and route health; run: pvnt probe -config /tmp/tmp4kx_5law/edge.json
+2026/12/13 22:13:04 gateway listening on 127.0.0.1:52137
+2026/12/13 22:13:04 edge listening on 127.0.0.1:46027
+2026/12/13 22:13:04 edge listening on 127.0.0.1:48889
+2026/12/13 22:13:04 route=auto active=de previous=none reason=initial/recovered
+2026/12/13 22:13:04 route=de active=de previous=none reason=initial/recovered
+PASS primary, unavailable endpoint, binary payload, half-close, separate country route
+PASS per-route admission limit, other country still serves
+2026/12/13 22:13:04 panel: runtime policy changed route=auto actor=panel_token role=admin
+PASS dashboard, live counters before close, resource API and authenticated runtime policy
+PASS graceful drain preserves existing TCP stream within deadline
+PASS failover to backup
+2026/12/13 22:13:06 route=auto active=tr previous=de reason=active-down
+2026/12/13 22:13:06 route=de active=none previous=de reason=active-down
+PASS status and country isolation during outage
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/13 22:13:07 gateway listening on 127.0.0.1:33509
+2026/12/13 22:13:08 route=de active=de previous=none reason=initial/recovered
+2026/12/13 22:13:09 route=auto active=de previous=tr reason=sustained-quality-improvement
+PASS recovery to primary
+PASS hard-crash new connections use backup; broken existing stream not migrated
+configuration and TLS files OK
+not checked: peer certificate validity and route health
+2026/12/13 22:13:09 gateway listening on 127.0.0.1:33509
+PASS recovery after abrupt crash
+PASS no client certificate rejected
+PASS unlisted service rejected
+PASS wrong gateway identity rejected
