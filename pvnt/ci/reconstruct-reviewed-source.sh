@@ -145,19 +145,19 @@ echo "8860999202923615347272b4c5b6aeaf865a5af065a9aa50b34060ecd110f23c  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/d-documents.patch"
 gzip -dc pvnt/patches/rc14-a-controller.patch.gz > "$RUNNER_TEMP/rc14-a-controller.patch"
-echo "74a45ab20799cebcd770be5cbcdf02464fa57ee7f4ca69a8a357b5c4880dcb51  $RUNNER_TEMP/rc14-a-controller.patch" | sha256sum -c -
+echo "76c8f142357c38fc16ceecb4d11049243257382eed9444576fbe0edf01c10dd2  $RUNNER_TEMP/rc14-a-controller.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-a-controller.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-a-controller.patch"
 gzip -dc pvnt/patches/rc14-b-manager-installer.patch.gz > "$RUNNER_TEMP/rc14-b-manager-installer.patch"
-echo "5863024e43e62bcb213464dc31758f8d076d517e47311c0cf77a33e03aeb1640  $RUNNER_TEMP/rc14-b-manager-installer.patch" | sha256sum -c -
+echo "ea80f85d2d96edb00142d55223a61e41a32308934d20ea070aea97187ea8d823  $RUNNER_TEMP/rc14-b-manager-installer.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 gzip -dc pvnt/patches/rc14-c-tools-labs.patch.gz > "$RUNNER_TEMP/rc14-c-tools-labs.patch"
-echo "d20eb062125382b4fe8851125b7453f52b18f4d632b95249032b2827e3c8392b  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
+echo "8dec65d87afc90b04cd75054439ecaac850cfcb07c700ec3de85287deb17eb74  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 gzip -dc pvnt/patches/rc14-d-documents.patch.gz > "$RUNNER_TEMP/rc14-d-documents.patch"
-echo "f842f998cb41400a9983bedf69f5a558149975b0652307335e7d8f7ab9ae5ea2  $RUNNER_TEMP/rc14-d-documents.patch" | sha256sum -c -
+echo "d8a9b25f8f10759a5291ee4040298a968e7b6554c40ce66fa4f475f0f1315973  $RUNNER_TEMP/rc14-d-documents.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A

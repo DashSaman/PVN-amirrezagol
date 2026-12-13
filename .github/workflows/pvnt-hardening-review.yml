@@ -821,3 +821,65 @@ jobs:
           path: ${{ runner.temp }}/python310-evidence/
           retention-days: 7
           if-no-files-found: warn
+  quic:
+    if: github.ref == 'refs/heads/pvnt-review-rc11-hardening'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify original source and all overlays
+        run: bash pvnt/ci/reconstruct-reviewed-source.sh
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        with:
+          go-version: '1.27.x'
+          check-latest: true
+          cache: false
+      - name: Optional QUIC module — vet, race, amd64/arm64 build, vuln scan, SBOM, manager tests and 14-experiment laboratory
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/quic-evidence"
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          cd "$RUNNER_TEMP/pvnt-source"
+          CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/quic-evidence/pvnt-linux-amd64" .
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/quic-evidence/pvnt-linux-arm64" .
+          (
+            cd quic
+            test -z "$(gofmt -l .)"
+            go vet ./...
+            go test -race -count=1 -v ./... 2>&1 | tee "$RUNNER_TEMP/quic-evidence/go-test-race.txt"
+            "$(go env GOPATH)/bin/govulncheck" ./... 2>&1 | tee "$RUNNER_TEMP/quic-evidence/govulncheck.txt"
+            CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-amd64" .
+            GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-arm64" .
+          )
+          "$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-amd64" version | tee "$RUNNER_TEMP/quic-evidence/version.txt"
+          for arch in amd64 arm64; do
+            python3 scripts/release-sbom.py --arch "$arch" --version 1.0.0-rc.14 \
+              --out "$RUNNER_TEMP/quic-evidence/sbom-linux-$arch.json" \
+              "pvnt=$RUNNER_TEMP/quic-evidence/pvnt-linux-$arch" \
+              "pvnt-quic=$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-$arch"
+          done
+          (
+            cd manager
+            PVNT_TEST_BINARY="$RUNNER_TEMP/quic-evidence/pvnt-linux-amd64" \
+            PVNT_TEST_QUIC_BINARY="$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-amd64" \
+              python3 -m unittest tests.test_quic tests.test_quic_lifecycle -v \
+              2>&1 | tee "$RUNNER_TEMP/quic-evidence/manager-quic.txt"
+          )
+          PVNT_CONTROLLER="$RUNNER_TEMP/quic-evidence/pvnt-linux-amd64" \
+          PVNT_QUIC="$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-amd64" \
+            python3 scripts/quic_lab.py --megabytes 64 --exchanges 100 \
+              --json "$RUNNER_TEMP/quic-evidence/quic-lab.json" \
+              2>&1 | tee "$RUNNER_TEMP/quic-evidence/quic-lab.txt"
+          grep -q '^PASS: 14 of 14 experiments' "$RUNNER_TEMP/quic-evidence/quic-lab.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pvnt-quic-evidence
+          path: ${{ runner.temp }}/quic-evidence/
+          retention-days: 7
+          if-no-files-found: warn
+
