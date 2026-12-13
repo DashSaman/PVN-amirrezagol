@@ -145,7 +145,7 @@ echo "8860999202923615347272b4c5b6aeaf865a5af065a9aa50b34060ecd110f23c  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/d-documents.patch"
 gzip -dc pvnt/patches/rc14-a-controller.patch.gz > "$RUNNER_TEMP/rc14-a-controller.patch"
-echo "af94676c115ab1f5c9e5539ee11b3e716d34e21c8038ff5ffec6e0faad030424  $RUNNER_TEMP/rc14-a-controller.patch" | sha256sum -c -
+echo "74a45ab20799cebcd770be5cbcdf02464fa57ee7f4ca69a8a357b5c4880dcb51  $RUNNER_TEMP/rc14-a-controller.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-a-controller.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-a-controller.patch"
 gzip -dc pvnt/patches/rc14-b-manager-installer.patch.gz > "$RUNNER_TEMP/rc14-b-manager-installer.patch"
@@ -153,11 +153,11 @@ echo "5863024e43e62bcb213464dc31758f8d076d517e47311c0cf77a33e03aeb1640  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-b-manager-installer.patch"
 gzip -dc pvnt/patches/rc14-c-tools-labs.patch.gz > "$RUNNER_TEMP/rc14-c-tools-labs.patch"
-echo "85392a738e15ef471f431c8de660ae8237a741b9c47a4be58b62c06a0ff908d1  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
+echo "d20eb062125382b4fe8851125b7453f52b18f4d632b95249032b2827e3c8392b  $RUNNER_TEMP/rc14-c-tools-labs.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-c-tools-labs.patch"
 gzip -dc pvnt/patches/rc14-d-documents.patch.gz > "$RUNNER_TEMP/rc14-d-documents.patch"
-echo "82ffdccdb783546d7205fc3277a2b09efdfe6133730c931cdc049811a8b2c518  $RUNNER_TEMP/rc14-d-documents.patch" | sha256sum -c -
+echo "f842f998cb41400a9983bedf69f5a558149975b0652307335e7d8f7ab9ae5ea2  $RUNNER_TEMP/rc14-d-documents.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
