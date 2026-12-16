@@ -6,7 +6,7 @@
 
 > **وضعیت نسخهٔ ۱۵ آزمایشی** · در زمان نگارش، `v1.0.0-rc.15` پیش‌نویس و منتظر امضای مالک است. تا زمانی که فایل‌های امضاشدهٔ همین نسخه در بخش Releases منتشر نشده‌اند، می‌توانید راهنما را بخوانید و پیش‌نیازها را آماده کنید.
 >
-> [صفحهٔ انتشارهای رسمی](https://github.com/DashSaman/PVN-amirrezagol/releases) · [نتایج آزمون‌های RC.15](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/49794801930)
+> [صفحهٔ انتشارهای رسمی](https://github.com/DashSaman/PVN-amirrezagol/releases) · [اثر انگشت کلید رسمی انتشار](RELEASE-KEY.md) · [نتایج آزمون‌های RC.15](https://github.com/DashSaman/PVN-amirrezagol/actions/runs/49794801930)
 
 ## قبل از شروع
 
