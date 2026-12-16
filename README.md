@@ -2,6 +2,8 @@
 
 > **AI agents and new chats: read `AI_START_HERE.md` first.**
 
+**PVNetwork Tunnel** · [راهنمای فارسی نصب و استفاده، از اولین ورود به سرور](pvnt/QUICKSTART-FA.md)
+
 ## 🔴 Official Live Project Control Center
 
 ### **[🚀 OPEN THE ONLY OFFICIAL LIVE DASHBOARD](https://html-preview.github.io/?url=https://github.com/DashSaman/PVN-amirrezagol/blob/main/site/index.html)**
