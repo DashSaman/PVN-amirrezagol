@@ -856,8 +856,10 @@ jobs:
             GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-arm64" .
           )
           "$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-amd64" version | tee "$RUNNER_TEMP/quic-evidence/version.txt"
+          version=$(sed -n 's/^const version = "\([^"]*\)"$/\1/p' main.go)
+          test -n "$version"
           for arch in amd64 arm64; do
-            python3 scripts/release-sbom.py --arch "$arch" --version 1.0.0-rc.14 \
+            python3 scripts/release-sbom.py --arch "$arch" --version "$version" \
               --out "$RUNNER_TEMP/quic-evidence/sbom-linux-$arch.json" \
               "pvnt=$RUNNER_TEMP/quic-evidence/pvnt-linux-$arch" \
               "pvnt-quic=$RUNNER_TEMP/quic-evidence/pvnt-quic-linux-$arch"
