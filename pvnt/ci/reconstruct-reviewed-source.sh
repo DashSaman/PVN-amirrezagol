@@ -161,11 +161,11 @@ echo "7885fac40c9be0b1d94ae618811bfc7834d7237ce3b7523b52232aa21d6041db  $RUNNER_
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc14-d-documents.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc14-d-documents.patch"
 gzip -dc pvnt/patches/rc15-delivery.patch.gz > "$RUNNER_TEMP/rc15-delivery.patch"
-echo "5baaf7243243c2652e926bf416a85edf5475d3b8f653e446b0009365a6c843be  $RUNNER_TEMP/rc15-delivery.patch" | sha256sum -c -
+echo "708a78317bb06400f414e6107e550fc7096a53a5d26cb7d44249cab006f06e2a  $RUNNER_TEMP/rc15-delivery.patch" | sha256sum -c -
 git -C "$RUNNER_TEMP/pvnt-source" apply --check "$RUNNER_TEMP/rc15-delivery.patch"
 git -C "$RUNNER_TEMP/pvnt-source" apply "$RUNNER_TEMP/rc15-delivery.patch"
 git -C "$RUNNER_TEMP/pvnt-source" add -A
-test "$(git -C "$RUNNER_TEMP/pvnt-source" write-tree)" = 'a4c02c800ef623add0dd0d4d87e0c3998268ab54'
+test "$(git -C "$RUNNER_TEMP/pvnt-source" write-tree)" = 'b2dea8064afa99668f8da92359aabbbe8d085d1e'
 git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-16T00:00:00Z GIT_COMMITTER_DATE=2026-12-16T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 to RC.15 review overlays'
 git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
