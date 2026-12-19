@@ -1,0 +1,1465 @@
+diff --git a/drain.go b/drain.go
+index 38ddc81c520344be36cdcccf7bfba6b02b68a955..056f1cbad59b6bf31fa0e4f0d4a158bdf0f626e2 100644
+--- a/drain.go
++++ b/drain.go
+@@ -72,9 +72,16 @@ func (d *drainSet) reset() {
+ // withoutDraining leaves the draining gateways out of a dial order — unless
+ // that would leave none (the caller holds the route mutex or owns the order).
+ func (g *routeState) withoutDraining(order []int) []int {
+-	kept := make([]int, 0, len(order))
++	edgeDrain.mu.RLock()
++	defer edgeDrain.mu.RUnlock()
++	if len(edgeDrain.ids) == 0 {
++		return order
++	}
++	// The caller owns a private dial snapshot. If all gateways drain,
++	// no append takes place and the original order is still intact.
++	kept := order[:0]
+ 	for _, i := range order {
+-		if !edgeDrain.is(g.endpoints[i].ID) {
++		if !edgeDrain.ids[g.endpoints[i].ID] {
+ 			kept = append(kept, i)
+ 		}
+ 	}
+diff --git a/endpoint_capacity.go b/endpoint_capacity.go
+index 71e9bfd66c75c4cfc2eab7e1823b59b79013369d..10b095daac63286b83a4caa329b19553add80603 100644
+--- a/endpoint_capacity.go
++++ b/endpoint_capacity.go
+@@ -40,10 +40,28 @@ func (g *routeState) endpointSlot(i int) *endpointSlot {
+ 	}
+ 	return g.endpointSlots[i]
+ }
++func (g *routeState) serverSlot(i int) *endpointSlot {
++	if len(g.serverSlots) == 0 {
++		return nil
++	}
++	return g.serverSlots[i]
++}
+ func shareEndpointSlots(groups []*routeState) {
+ 	slots := make(map[string]*endpointSlot)
++	servers := make(map[string]*endpointSlot)
+ 	for _, g := range groups {
+ 		for i, p := range g.endpoints {
++			if p.MaxServerConnections > 0 && p.ServerID != "" {
++				if len(g.serverSlots) == 0 {
++					g.serverSlots = make([]*endpointSlot, len(g.endpoints))
++				}
++				s := servers[p.ServerID]
++				if s == nil {
++					s = &endpointSlot{limit: int64(p.MaxServerConnections)}
++					servers[p.ServerID] = s
++				}
++				g.serverSlots[i] = s
++			}
+ 			if p.MaxActiveConnections == 0 {
+ 				continue
+ 			}
+diff --git a/link_quality.go b/link_quality.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae90e77d91fca2cf6d8d4a79e977ed339b004b20
+--- /dev/null
++++ b/link_quality.go
+@@ -0,0 +1,129 @@
++package main
++
++import (
++	"crypto/tls"
++	"math"
++	"net"
++	"time"
++)
++
++// A server may have multiple links. Prefer another failure domain for the
++// second attempt, without racing connections or moving established streams.
++func (g *routeState) independentOf(from, i int, now time.Time) bool {
++	a, b := &g.endpoints[from], &g.endpoints[i]
++	p := &g.paths[i]
++	return a.ServerID != "" && b.ServerID != "" && a.ServerID != b.ServerID &&
++		a.Country == b.Country && !p.down && p.sampled && p.bad == 0 &&
++		!now.Before(p.retryAfter) && g.probeFreshness > 0 && p.freshAt(now, g.probeFreshness)
++}
++func (g *routeState) independentBackup(order []int, now time.Time) {
++	if len(order) < 3 || g.route.Country == "AUTO" || g.endpoints[order[0]].ServerID == "" {
++		return
++	}
++	for j := 1; j < len(order); j++ {
++		i := order[j]
++		if g.independentOf(order[0], i, now) {
++			copy(order[2:j+1], order[1:j])
++			order[1] = i
++			return
++		}
++	}
++}
++
++// Bound only the initial handshake when an independent backup is ready.
++// Neither the deadline nor its cancellation applies to the returned stream.
++func (g *routeState) hasBackup(primary, other int, now time.Time) bool {
++	g.mu.Lock()
++	defer g.mu.Unlock()
++	if !g.independentOf(primary, other, now) || edgeDrain.is(g.endpoints[other].ID) {
++		return false
++	}
++	if slot := g.serverSlot(other); slot != nil && slot.used.Load() >= slot.limit {
++		return false
++	}
++	if slot := g.endpointSlot(other); slot != nil && slot.used.Load() >= slot.limit {
++		return false
++	}
++	return true
++}
++
++// Only hard failure bypasses normal quality hysteresis. Never use a group
++// as evidence that another link on the same server is itself unhealthy.
++func (g *routeState) emergencyChoice(best int, now time.Time) int {
++	if best < 0 || g.active < 0 || g.route.Country == "AUTO" || g.route.Multipath == multipathActiveActive || g.endpoints[g.active].ServerID == "" {
++		return best
++	}
++	pick := -1
++	score := math.Inf(1)
++	for i := range g.paths {
++		if !g.independentOf(g.active, i, now) || edgeDrain.is(g.endpoints[i].ID) {
++			continue
++		}
++		if s := g.paths[i].score(g.endpoints[i].Priority); s < score {
++			score = s
++			pick = i
++		}
++	}
++	if pick >= 0 {
++		return pick
++	}
++	return best
++}
++
++// TCP_INFO measures the edge-to-gateway leg. The existing probe_rtt_ms
++// covers the complete probe. Neither metric measures UDP packet loss.
++type LinkMetrics struct {
++	TCPRTTMS       float64 `json:"tcp_rtt_ms,omitempty"`
++	TCPJitterMS    float64 `json:"tcp_jitter_ms,omitempty"`
++	TCPSamples     uint64  `json:"tcp_samples,omitempty"`
++	TunnelSetupMS  float64 `json:"tunnel_setup_ms,omitempty"`
++	EgressMS       float64 `json:"egress_ms,omitempty"`
++	EgressChecks   uint64  `json:"egress_checks,omitempty"`
++	EgressFailures uint64  `json:"egress_failures,omitempty"`
++	EgressRescues  uint64  `json:"egress_rescues,omitempty"`
++}
++type linkQuality struct {
++	LinkMetrics
++	lastTCP float64
++}
++type linkSample struct {
++	micros            uint32
++	setupMS, egressMS float64
++	checks, failures  uint64
++	rescued           bool
++}
++
++func (q *linkQuality) observe(s linkSample) {
++	q.EgressChecks += s.checks
++	q.EgressFailures += s.failures
++	if s.rescued {
++		q.EgressRescues++
++	}
++	q.TunnelSetupMS = s.setupMS
++	q.EgressMS = s.egressMS
++	if s.micros == 0 {
++		q.TCPRTTMS = 0
++		q.TCPJitterMS = 0
++		q.lastTCP = 0
++		q.TCPSamples = 0
++		return
++	}
++	ms := float64(s.micros) / 1000
++	if q.TCPSamples == 0 {
++		q.TCPRTTMS = ms
++	} else {
++		q.TCPRTTMS += .2 * (ms - q.TCPRTTMS)
++		q.TCPJitterMS += .2 * (math.Abs(ms-q.lastTCP) - q.TCPJitterMS)
++	}
++	q.TCPSamples++
++	q.lastTCP = ms
++}
++func probeTCPInfo(s net.Conn) uint32 {
++	if secure, ok := s.(*tls.Conn); ok {
++		s = secure.NetConn()
++	}
++	if tcp, ok := s.(*net.TCPConn); ok {
++		return socketRTT(tcp)
++	}
++	return 0
++}
+diff --git a/link_quality_test.go b/link_quality_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b7804b71ba5c1f9e1227881731467c2a73afcc2
+--- /dev/null
++++ b/link_quality_test.go
+@@ -0,0 +1,318 @@
++package main
++
++import (
++	"bufio"
++	"context"
++	"crypto/tls"
++	"io"
++	"net"
++	"slices"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++func groupedPaths(now time.Time) *routeState {
++	g := decisionFixture(now)
++	g.route.Country = "DE"
++	g.route.Service = "echo"
++	for i := range g.endpoints {
++		g.endpoints[i].ServerID = "node-a"
++		g.endpoints[i].MaxServerConnections = 2
++		g.endpoints[i].MaxActiveConnections = 2
++	}
++	g.endpoints[3].ServerID = "node-b"
++	shareEndpointSlots([]*routeState{g})
++	return g
++}
++func BenchmarkFourPathOrderStack(b *testing.B) {
++	n := time.Now()
++	g := decisionFixture(n)
++	b.ReportAllocs()
++	b.ResetTimer()
++	for i := 0; i < b.N; i++ {
++		var scratch [8]int
++		if a := g.orderInto(n, scratch[:0]); len(a) != 4 || a[0] != 0 {
++			b.Fatal("incorrect dial order")
++		}
++	}
++}
++func BenchmarkGroupedPathOrderStack(b *testing.B) {
++	n := time.Now()
++	g := groupedPaths(n)
++	b.ReportAllocs()
++	b.ResetTimer()
++	for i := 0; i < b.N; i++ {
++		var scratch [8]int
++		if a := g.orderInto(n, scratch[:0]); len(a) != 4 || a[1] != 3 {
++			b.Fatal("incorrect backup")
++		}
++	}
++}
++func TestOrderPrivateScratchAndOverflow(t *testing.T) {
++	n := time.Now()
++	g := decisionFixture(n)
++	var small [2]int
++	first := g.orderInto(n, small[:0])
++	first[0] = 99
++	if len(first) != 4 || g.order(n)[0] != 0 {
++		t.Fatal("scratch aliases rank")
++	}
++	if got := testing.AllocsPerRun(100, func() {
++		var buf [8]int
++		if len(g.orderInto(n, buf[:0])) != 4 {
++			panic("unexpected path count")
++		}
++	}); got != 0 {
++		t.Fatalf("dial order allocs=%v", got)
++	}
++}
++func TestIndependentBackupAndRecovery(t *testing.T) {
++	n := time.Now()
++	g := groupedPaths(n)
++	if got := g.order(n); !slices.Equal(got, []int{0, 3, 1, 2}) {
++		t.Fatal(got)
++	}
++	g.paths[3].observedAt = n.Add(-7 * time.Second)
++	if got := g.order(n); !slices.Equal(got, []int{0, 1, 2, 3}) {
++		t.Fatal(got)
++	}
++	g.paths[3].observedAt = n
++	g.paths[3].bad = 1
++	if got := g.order(n); got[1] != 1 {
++		t.Fatal(got)
++	}
++	g.paths[3].bad = 0
++	g.route.Country = "AUTO"
++	if got := g.order(n); got[1] != 1 {
++		t.Fatal(got)
++	}
++	g.route.Country = "DE"
++	g.paths[0].down = true
++	g.selectPath(n)
++	if g.active != 3 {
++		t.Fatal(g.active)
++	}
++	for i := range g.paths {
++		g.paths[i].down = true
++	}
++	g.selectPath(n)
++	if g.active != -1 || len(g.order(n)) != 0 {
++		t.Fatal("all down")
++	}
++	for j := 0; j < g.policy.RecoveryThreshold; j++ {
++		g.paths[1].observeAt(12, true, "", g.policy, n)
++		g.selectPath(n)
++	}
++	if g.active != 1 {
++		t.Fatal("did not recover")
++	}
++}
++func TestSharedServerQuotaAndConfiguration(t *testing.T) {
++	g := groupedPaths(time.Now())
++	a := &routeState{endpoints: []Endpoint{g.endpoints[2]}, paths: make([]pathState, 1), active: -1, route: Route{Country: "AUTO"}}
++	shareEndpointSlots([]*routeState{g, a})
++	if !g.serverSlot(0).acquire() || !g.serverSlot(1).acquire() || a.serverSlot(0).acquire() {
++		t.Fatal("quota per link")
++	}
++	if p := a.snapshot().Paths[0]; p.ServerConnections != 2 || p.ServerQuotaRefusals != 1 || p.ServerID != "node-a" {
++		t.Fatal(p)
++	}
++	g.serverSlot(0).release()
++	g.serverSlot(1).release()
++	base := Endpoint{ID: "a", Address: "192.0.2.1:7733", ServerName: "a", Country: "DE", ServerID: "n", MaxServerConnections: 2}
++	other := base
++	other.ID = "b"
++	c := Config{MaxConnections: 3, Endpoints: []Endpoint{base, other}}
++	if e := validateEdge(&c); e != nil {
++		t.Fatal(e)
++	}
++	for _, change := range []func(*Endpoint){
++		func(e *Endpoint) { e.ServerID = "" }, func(e *Endpoint) { e.ServerID = "bad name" }, func(e *Endpoint) { e.MaxServerConnections = 1 }, func(e *Endpoint) { e.Country = "TR" }, func(e *Endpoint) { e.MaxServerConnections = 4 },
++	} {
++		e := other
++		change(&e)
++		c.Endpoints[1] = e
++		if validateEdge(&c) == nil {
++			t.Fatal("invalid group accepted")
++		}
++	}
++}
++
++// A loopback, mutually authenticated gateway. It can stop accepting new
++// streams while an established stream continues to echo data.
++func qualityGateway(t *testing.T, server *tls.Config, reply string) (net.Listener, *atomic.Int32) {
++	t.Helper()
++	l, e := tls.Listen("tcp", "127.0.0.1:0", server)
++	if e != nil {
++		t.Fatal(e)
++	}
++	t.Cleanup(func() { l.Close() })
++	count := new(atomic.Int32)
++	go func() {
++		for {
++			s, e := l.Accept()
++			if e != nil {
++				return
++			}
++			count.Add(1)
++			go func() {
++				defer s.Close()
++				s.SetDeadline(time.Now().Add(5 * time.Second))
++				b := bufio.NewReader(s)
++				if _, e := readLine(b); e != nil {
++					return
++				}
++				if reply == "" {
++					return
++				}
++				io.WriteString(s, reply+"\n")
++				if reply == "OK" {
++					io.Copy(s, b)
++				}
++			}()
++		}
++	}()
++	return l, count
++}
++func TestGroupedMTLSFailoverPreservesOpenStream(t *testing.T) {
++	server, client := egressTestTLS(t)
++	g := groupedPaths(time.Now())
++	c := Config{TimeoutSeconds: 2, HealthSeconds: 2}
++	var listeners [4]net.Listener
++	var hits [4]*atomic.Int32
++	for i := range g.endpoints {
++		listeners[i], hits[i] = qualityGateway(t, server, "OK")
++		p := &g.endpoints[i]
++		p.Mode = "mtls"
++		p.ServerName = "localhost"
++		p.Address = listeners[i].Addr().String()
++	}
++	check := func(s net.Conn, r io.Reader) {
++		t.Helper()
++		s.SetDeadline(time.Now().Add(time.Second))
++		if _, e := s.Write([]byte("X")); e != nil {
++			t.Fatal(e)
++		}
++		var buf [1]byte
++		if _, e := io.ReadFull(r, buf[:]); e != nil || buf[0] != 'X' {
++			t.Fatal(e, buf)
++		}
++	}
++	first, a, closeA, e := g.dialTunnel(c, client, "OPEN echo")
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer closeA()
++	check(first, a)
++	for i := 0; i < 3; i++ {
++		listeners[i].Close()
++	}
++	start := time.Now()
++	second, b, closeB, e := g.dialTunnel(c, client, "OPEN echo")
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer closeB()
++	check(second, b)
++	t.Logf("local new connection + echo after refusal: %v", time.Since(start))
++	check(first, a)
++	if g.active != 3 || hits[3].Load() != 1 || !g.paths[1].passiveAt.IsZero() || !g.paths[2].passiveAt.IsZero() {
++		t.Fatal("did not go directly to second server")
++	}
++	if g.serverSlot(0).used.Load() != 1 || g.serverSlot(3).used.Load() != 1 {
++		t.Fatal("failed dial leaked slot")
++	}
++}
++func TestSilentGatewayBoundedWithIndependentBackup(t *testing.T) {
++	server, client := egressTestTLS(t)
++	silent, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer silent.Close()
++	go func() {
++		s, e := silent.Accept()
++		if e != nil {
++			return
++		}
++		defer s.Close()
++		s.SetDeadline(time.Now().Add(4 * time.Second))
++		io.Copy(io.Discard, s)
++	}()
++	other, _ := qualityGateway(t, server, "OK")
++	g := groupedPaths(time.Now())
++	g.route.FirstDialTimeoutMS = 300
++	for i := range g.endpoints {
++		p := &g.endpoints[i]
++		p.Mode = "mtls"
++		p.ServerName = "localhost"
++		p.Address = silent.Addr().String()
++	}
++	g.endpoints[3].Address = other.Addr().String()
++	if g.hasBackup(0, 1, time.Now()) || !g.hasBackup(0, 3, time.Now()) {
++		t.Fatal("incorrect failure domain")
++	}
++	g.serverSlot(3).acquire()
++	g.serverSlot(3).acquire()
++	if g.hasBackup(0, 3, time.Now()) {
++		t.Fatal("full backup was considered available")
++	}
++	g.serverSlot(3).release()
++	g.serverSlot(3).release()
++	start := time.Now()
++	s, r, closeIt, e := g.dialTunnel(Config{TimeoutSeconds: 3, HealthSeconds: 2}, client, "OPEN echo")
++	if e != nil {
++		t.Fatal(e)
++	}
++	defer closeIt()
++	s.SetDeadline(time.Now().Add(time.Second))
++	if _, e := io.WriteString(s, "ok"); e != nil {
++		t.Fatal(e)
++	}
++	var b [2]byte
++	if _, e := io.ReadFull(r, b[:]); e != nil || string(b[:]) != "ok" {
++		t.Fatal(e, b)
++	}
++	elapsed := time.Since(start)
++	t.Logf("silent primary, 300ms first dial budget, new TLS stream + echo: %v", elapsed)
++	if elapsed < 250*time.Millisecond || elapsed > 2*time.Second || g.active != 3 {
++		t.Fatal(elapsed, g.active)
++	}
++}
++
++func TestExplicitRejectionVersusLostGateway(t *testing.T) {
++	server, client := egressTestTLS(t)
++	for _, reply := range []string{"ERR", "", "malformed"} {
++		l, _ := qualityGateway(t, server, reply)
++		g := groupedPaths(time.Now())
++		for i := range g.paths {
++			g.paths[i].down = i != 0
++		}
++		g.endpoints[0].Mode = "mtls"
++		g.endpoints[0].ServerName = "localhost"
++		g.endpoints[0].Address = l.Addr().String()
++		_, _, _, e := g.dialTunnel(Config{TimeoutSeconds: 1, HealthSeconds: 2}, client, "OPEN echo")
++		if e == nil || g.paths[0].passiveAt.IsZero() != (reply == "ERR") || g.serverSlot(0).used.Load() != 0 || g.endpointSlot(0).used.Load() != 0 {
++			t.Fatalf("reply=%q failed accounting", reply)
++		}
++	}
++}
++func TestQualityReadsRealSocketAndResets(t *testing.T) {
++	server, client := egressTestTLS(t)
++	l, _ := qualityGateway(t, server, "OK")
++	m := probeMeasurements{}
++	if err := measuredProbe(context.Background(), Config{TimeoutSeconds: 2}, client, Route{Service: "echo"}, Endpoint{Address: l.Addr().String(), Mode: "mtls", ServerName: "localhost"}, &m); err != nil || m.sample.micros == 0 || m.sample.setupMS <= 0 || m.sample.checks != 0 {
++		t.Fatal(err, m)
++	}
++	var q linkQuality
++	q.observe(linkSample{micros: 10000})
++	q.observe(linkSample{micros: 20000})
++	if q.TCPRTTMS != 12 || q.TCPJitterMS != 2 || q.TCPSamples != 2 {
++		t.Fatal(q)
++	}
++	q.observe(linkSample{})
++	if q.TCPSamples != 0 || q.TCPRTTMS != 0 || q.TCPJitterMS != 0 {
++		t.Fatal("stale TCP metrics")
++	}
++}
+diff --git a/live.go b/live.go
+index 262b25b9d4b801a62f9b0069672f56dd96bf5617..9a72c25be01fedd01e56093a488d601d99bd8c18 100644
+--- a/live.go
++++ b/live.go
+@@ -40,6 +40,6 @@ func relayLive(a, b net.Conn, ar, br io.Reader, up, down, doneUp, doneDown *atom
+ 		finishRelayWrite(a, b, dst)
+ 	}
+ 	go cp(a, br, down, doneDown)
+-	go cp(b, ar, up, doneUp)
++	cp(b, ar, up, doneUp)
+ 	wg.Wait()
+ }
+diff --git a/main.go b/main.go
+index 93ff5215dea73d73caf061168f92c7d2c70f5a1d..71e34650f873fd43538eab6dcc7bcb6285522222 100644
+--- a/main.go
++++ b/main.go
+@@ -23,11 +23,13 @@ import (
+ 	"time"
+ )
+ 
+-const version = "1.0.0-rc.15"
++const version = "1.0.0-rc.15+quality.dev1"
+ 
+ var idPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
+ 
+ type Endpoint struct {
++	ServerID             string `json:"server_id,omitempty"`
++	MaxServerConnections int    `json:"max_server_connections,omitempty"`
+ 	MaxActiveConnections int    `json:"max_active_connections,omitempty"`
+ 	AdaptiveSendMbps     int    `json:"adaptive_send_mbps,omitempty"`
+ 	AdaptiveSendMaxKiB   int    `json:"adaptive_send_max_kib,omitempty"`
+@@ -42,6 +44,7 @@ type Endpoint struct {
+ 	MultipathWeight      int    `json:"multipath_weight,omitempty"`
+ }
+ type Route struct {
++	FirstDialTimeoutMS   int      `json:"first_dial_timeout_ms,omitempty"`
+ 	CapacityReportFile   string   `json:"capacity_report_file,omitempty"`
+ 	CapacityRequiredMbps float64  `json:"capacity_required_mbps,omitempty"`
+ 	MaxConnections       int      `json:"max_connections,omitempty"`
+@@ -51,6 +54,7 @@ type Route struct {
+ 	Country              string   `json:"country"`
+ 	EndpointIDs          []string `json:"endpoint_ids"`
+ 	ProbeTarget          string   `json:"probe_target,omitempty"`
++	ProbeTargetBackup    string   `json:"probe_target_backup,omitempty"`
+ 	Listen               string   `json:"listen"`
+ 	Service              string   `json:"service"`
+ 	Multipath            string   `json:"multipath,omitempty"`
+@@ -259,6 +263,8 @@ func connect(c Config, t *tls.Config, p Endpoint, req string) (*tls.Conn, *bufio
+ 	return connectContext(context.Background(), c, t, p, req)
+ }
+ 
++var errGatewayRejected = errors.New("gateway rejected request")
++
+ func connectContext(parent context.Context, c Config, t *tls.Config, p Endpoint, req string) (*tls.Conn, *bufio.Reader, error) {
+ 	ctx, cancel := context.WithTimeout(parent, c.timeout())
+ 	defer cancel()
+@@ -292,7 +298,13 @@ func connectContext(parent context.Context, c Config, t *tls.Config, p Endpoint,
+ 	line, e := readLine(r)
+ 	if e != nil || line != "OK" {
+ 		s.Close()
+-		return nil, nil, fmt.Errorf("gateway rejected request: %q (%v)", line, e)
++		if e != nil {
++			return nil, nil, fmt.Errorf("read gateway response: %w", e)
++		}
++		if line == "ERR" {
++			return nil, nil, fmt.Errorf("%w: %q", errGatewayRejected, line)
++		}
++		return nil, nil, errors.New("gateway protocol mismatch")
+ 	}
+ 	if !stop() || ctx.Err() != nil {
+ 		s.Close()
+@@ -318,7 +330,7 @@ func relay(a, b net.Conn, ar, br io.Reader) {
+ 		finishRelayWrite(a, b, dst)
+ 	}
+ 	go cp(a, br)
+-	go cp(b, ar)
++	cp(b, ar)
+ 	wg.Wait()
+ }
+ func gatewayConn(c Config, t *tls.Config, raw net.Conn, udp *udpEgressState) {
+diff --git a/multipath_test.go b/multipath_test.go
+index 07e5ca41676623257f5292b5bac82398b1176bef..5ca5e43fc0670a7acb6849e50a9c77d654129313 100644
+--- a/multipath_test.go
++++ b/multipath_test.go
+@@ -1146,7 +1146,12 @@ func multipathEcho(t testing.TB, edgeAddr string, n int) {
+ func TestMultipathStatusDefault(t *testing.T) {
+ 	edge, _, panel, _, stop := udpStartChain(t, udpChainOpts{plainEcho: true})
+ 	defer stop()
+-	multipathWait(t, panel, func(r routeSnapshot) bool { return r.Paths[0].State == "healthy" })
++	// udpStartChain verifies the listener by opening and closing a real
++	// connection. Wait for its admission and teardown before asserting the
++	// initial counters. A successful health probe alone is not a barrier.
++	multipathWait(t, panel, func(r routeSnapshot) bool {
++		return r.Paths[0].State == "healthy" && r.Opened+r.Failed > 0 && r.Connections == 0
++	})
+ 	raw := multipathStatusRaw(t, panel)[0]
+ 	if raw["multipath_mode"] != multipathBestPath {
+ 		t.Fatalf("multipath_mode %v", raw["multipath_mode"])
+diff --git a/perf19_test.go b/perf19_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..d3eeef3cc63d7f9e51b56b0c5ee2a5beffdc2eed
+--- /dev/null
++++ b/perf19_test.go
+@@ -0,0 +1,74 @@
++package main
++
++import (
++	"fmt"
++	"testing"
++	"time"
++)
++
++// A decision for four healthy paths, including filtering and lock acquisition.
++// No network I/O is included. Keep this usable on both sides of the comparison.
++func decisionFixture(t time.Time) *routeState {
++	g := testGroup()
++	g.probeFreshness = 6 * time.Second
++	g.endpoints = make([]Endpoint, 4)
++	g.paths = make([]pathState, 4)
++	for i := range g.paths {
++		g.endpoints[i] = Endpoint{ID: fmt.Sprintf("cmp-%d", i), Country: "DE"}
++		g.paths[i].observeAt(12+float64(i), true, "", g.policy, t)
++	}
++	g.active = 0
++	g.switched = t
++	g.rank()
++	return g
++}
++func BenchmarkFourPathOrder(b *testing.B) {
++	n := time.Now()
++	g := decisionFixture(n)
++	b.ReportAllocs()
++	b.ResetTimer()
++	for i := 0; i < b.N; i++ {
++		if a := g.order(n); len(a) != 4 || a[0] != 0 {
++			b.Fatal(a)
++		}
++	}
++}
++func BenchmarkFourPathSelect(b *testing.B) {
++	n := time.Now()
++	g := decisionFixture(n)
++	b.ReportAllocs()
++	b.ResetTimer()
++	for i := 0; i < b.N; i++ {
++		g.selectPath(n)
++	}
++}
++func TestFreshPathReplacesExpiredActiveDuringHold(t *testing.T) {
++	n := time.Now()
++	g := decisionFixture(n)
++	g.paths[0].observedAt = n.Add(-7 * time.Second)
++	g.selectPath(n)
++	if g.active != 1 || g.order(n)[0] != g.active {
++		t.Fatalf("selected=%d first dial=%d", g.active, g.order(n)[0])
++	}
++}
++func TestCooldownCannotWinEmergencySelection(t *testing.T) {
++	n := time.Now()
++	g := decisionFixture(n)
++	g.paths[0].down = true
++	g.paths[1].retryAfter = n.Add(1200 * time.Millisecond)
++	g.selectPath(n)
++	if g.active != 2 || g.order(n)[0] != g.active {
++		t.Fatalf("selected=%d first dial=%d", g.active, g.order(n)[0])
++	}
++}
++func TestFreshProbeRequiredWhenAllHaveExpired(t *testing.T) {
++	n := time.Now()
++	g := decisionFixture(n)
++	g.selectPath(n.Add(7 * time.Second))
++	if g.active != -1 {
++		t.Fatalf("stale path advertised active: %d", g.active)
++	}
++	if len(g.order(n.Add(7*time.Second))) != 4 {
++		t.Fatal("emergency dials should remain possible")
++	}
++}
+diff --git a/probe_targets.go b/probe_targets.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..84bab79f5842f7440c16d8d1953be16756b985d1
+--- /dev/null
++++ b/probe_targets.go
+@@ -0,0 +1,66 @@
++package main
++
++import (
++	"context"
++	"crypto/tls"
++	"time"
++)
++
++// Owned by one deduplicated task. The next round starts only after all
++// readers of the previous round have finished.
++type probeMeasurements struct {
++	sample      linkSample
++	backupFirst bool
++}
++
++// With two explicitly configured egress targets, alternate which one is
++// checked. Open a second stream only if the first SOCKS check fails. The
++// original probe timeout covers BOTH attempts. No payload is replayed.
++func measuredProbe(parent context.Context, c Config, t *tls.Config, r Route, p Endpoint, m *probeMeasurements) error {
++	m.sample = linkSample{}
++	ctx, cancel := context.WithTimeout(parent, c.timeout())
++	defer cancel()
++	first, other := r.ProbeTarget, r.ProbeTargetBackup
++	if other != "" && m.backupFirst {
++		first, other = other, first
++	}
++	deadline, _ := ctx.Deadline()
++	if other != "" {
++		m.backupFirst = !m.backupFirst
++		deadline = time.Now().Add(time.Until(deadline) / 2)
++	}
++	err := probeAttempt(ctx, c, t, r, p, first, deadline, &m.sample)
++	if err == nil || other == "" || ctx.Err() != nil || m.sample.failures == 0 {
++		return err
++	}
++	deadline, _ = ctx.Deadline()
++	err = probeAttempt(ctx, c, t, r, p, other, deadline, &m.sample)
++	m.sample.rescued = err == nil
++	return err
++}
++func probeAttempt(ctx context.Context, c Config, t *tls.Config, r Route, p Endpoint, target string, deadline time.Time, sample *linkSample) error {
++	start := time.Now()
++	s, sr, err := openPathContext(ctx, c, t, r, p)
++	if err != nil {
++		return err
++	}
++	defer s.Close()
++	sample.setupMS = float64(time.Since(start)) / float64(time.Millisecond)
++	sample.micros = probeTCPInfo(s)
++	if target == "" {
++		return nil
++	}
++	if err = s.SetDeadline(deadline); err != nil {
++		return err
++	}
++	stop := context.AfterFunc(ctx, func() { s.SetDeadline(time.Now()) })
++	defer stop()
++	start = time.Now()
++	sample.checks++
++	err = socksProbe(s, sr, target)
++	sample.egressMS = float64(time.Since(start)) / float64(time.Millisecond)
++	if err != nil {
++		sample.failures++
++	}
++	return err
++}
+diff --git a/probe_targets_test.go b/probe_targets_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..34d79d2f91a9980e1c95ac11d9afe9d7a8027712
+--- /dev/null
++++ b/probe_targets_test.go
+@@ -0,0 +1,111 @@
++package main
++
++import (
++	"context"
++	"io"
++	"net"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++// Local fake SOCKS5 listener. The numeric addresses are parsed in memory.
++// It never connects to a target outside this test.
++func testProbeSOCKS(t *testing.T, good byte) (Endpoint, *atomic.Int32) {
++	t.Helper()
++	l, e := net.Listen("tcp", "127.0.0.1:0")
++	if e != nil {
++		t.Fatal(e)
++	}
++	t.Cleanup(func() { l.Close() })
++	count := new(atomic.Int32)
++	go func() {
++		for {
++			s, e := l.Accept()
++			if e != nil {
++				return
++			}
++			count.Add(1)
++			go func() {
++				defer s.Close()
++				s.SetDeadline(time.Now().Add(2 * time.Second))
++				var b [10]byte
++				if _, e := io.ReadFull(s, b[:3]); e != nil {
++					return
++				}
++				s.Write([]byte{5, 0})
++				if _, e := io.ReadFull(s, b[:]); e != nil {
++					return
++				}
++				if b[7] == good || good == 255 {
++					s.Write([]byte{5, 0, 0, 1, 127, 0, 0, 1, 0, 1})
++					return
++				}
++				if good == 254 {
++					io.ReadFull(s, b[:1])
++					return
++				}
++				s.Write([]byte{5, 5, 0, 1, 0, 0, 0, 0, 0, 0})
++			}()
++		}
++	}()
++	return Endpoint{ID: "one", Mode: "private_tcp", Address: l.Addr().String(), SourceIP: "127.0.0.1"}, count
++}
++func TestProbeTwoTargetsAlternateAndRescue(t *testing.T) {
++	c := Config{TimeoutSeconds: 1}
++	r := Route{ProbeTarget: "192.0.2.1:443", ProbeTargetBackup: "192.0.2.2:443"}
++	for _, good := range []byte{255, 2, 0} {
++		p, hits := testProbeSOCKS(t, good)
++		var m probeMeasurements
++		var q linkQuality
++		for i := 0; i < 2; i++ {
++			e := measuredProbe(context.Background(), c, nil, r, p, &m)
++			if (e == nil) != (good != 0) {
++				t.Fatal(good, e)
++			}
++			q.observe(m.sample)
++		}
++		want := map[byte]int32{255: 2, 2: 3, 0: 4}[good]
++		if hits.Load() != want || q.EgressChecks != uint64(want) || q.EgressRescues != map[byte]uint64{2: 1}[good] || q.EgressFailures != map[byte]uint64{2: 1, 0: 4}[good] {
++			t.Fatal(good, hits.Load(), q)
++		}
++	}
++}
++func TestProbeTargetsShareDeadlineAndCancel(t *testing.T) {
++	p, hits := testProbeSOCKS(t, 254)
++	c := Config{TimeoutSeconds: 3}
++	r := Route{ProbeTarget: "192.0.2.1:443", ProbeTargetBackup: "192.0.2.2:443"}
++	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
++	defer cancel()
++	start := time.Now()
++	if e := probePathContext(ctx, c, nil, r, p); e == nil || time.Since(start) > time.Second || hits.Load() != 2 {
++		t.Fatal(e, hits.Load(), time.Since(start))
++	}
++	cancel()
++	if probePathContext(ctx, c, nil, r, p) == nil || hits.Load() != 2 {
++		t.Fatal("canceled probe contacted gateway")
++	}
++}
++func TestBackupProbeValidationAndDedup(t *testing.T) {
++	p := Endpoint{ID: "a", Address: "192.0.2.4:443", Country: "DE", ServerName: "localhost"}
++	r := Route{ID: "de", Country: "DE", EndpointIDs: []string{"a"}, Listen: "127.0.0.1:19999", Service: "socks", ProbeTarget: "192.0.2.1:443", ProbeTargetBackup: "192.0.2.2:443"}
++	c := Config{Endpoints: []Endpoint{p}, Routes: []Route{r}}
++	if err := validateEdge(&c); err != nil {
++		t.Fatal(err)
++	}
++	a := newRouteState(c, r)
++	r.ProbeTargetBackup = "192.0.2.3:443"
++	b := newRouteState(c, r)
++	plan := makeEdgeProbePlan([]*routeState{a, b, a})
++	if len(plan.tasks) != 2 || plan.refs[0][0] != plan.refs[2][0] {
++		t.Fatal("incorrect deduplication")
++	}
++	c.Routes[0].ProbeTargetBackup = c.Routes[0].ProbeTarget
++	if validateEdge(&c) == nil {
++		t.Fatal("duplicate target")
++	}
++	c.Routes[0].ProbeTarget = ""
++	if validateEdge(&c) == nil {
++		t.Fatal("missing primary")
++	}
++}
+diff --git a/quality_lab_test.go b/quality_lab_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5e44c4eade6ee5483bad41b7f70a8a00af0d3f7
+--- /dev/null
++++ b/quality_lab_test.go
+@@ -0,0 +1,120 @@
++package main
++
++import (
++	"bytes"
++	"crypto/rand"
++	"encoding/binary"
++	"math"
++	"net"
++	"slices"
++	"testing"
++	"time"
++)
++
++// Standalone comparison fixture for the base and candidate trees. Uses
++// loopback, mTLS and SOCKS5 only. No user endpoints or external traffic.
++func BenchmarkQualityRandomRelay(b *testing.B) {
++	cert, pool := benchCertificate(b)
++	payload := make([]byte, 4<<20)
++	if _, err := rand.Read(payload); err != nil {
++		b.Fatal(err)
++	}
++	b.SetBytes(2 * int64(len(payload)))
++	b.ReportAllocs()
++	b.ResetTimer()
++	for i := 0; i < b.N; i++ {
++		p := benchStream(b, cert, pool, 256)
++		up, down := benchRelay(b, p, payload)
++		p.close()
++		if up != uint64(len(payload)) || down != up {
++			b.Fatal(up, down)
++		}
++	}
++}
++
++// Send numbered UDP frames through the edge and gateway. The test echo
++// deliberately omits every tenth response during the second phase.
++func TestQualityDatagrams(t *testing.T) {
++	edge, _, _, _, stop := udpStartChain(t, udpChainOpts{routeSocks5: true, gatewayUDP: true})
++	defer stop()
++	echo, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		var buf [1200]byte
++		for {
++			n, src, e := echo.ReadFromUDP(buf[:])
++			if e != nil {
++				return
++			}
++			if n < 4 {
++				continue
++			}
++			seq := binary.BigEndian.Uint32(buf[:])
++			if seq >= 100 && (seq+1)%10 == 0 {
++				continue
++			}
++			if _, e := echo.WriteToUDP(buf[:n], src); e != nil {
++				return
++			}
++		}
++	}()
++	defer func() { echo.Close(); <-done }()
++	dst := echo.LocalAddr().(*net.UDPAddr)
++	sock, ctrl, relay := udpSocksAssociate(t, edge)
++	defer ctrl.Close()
++	var sent [200]time.Time
++	var bodies [200][]byte
++	var received [200]bool
++	for phase := 0; phase < 2; phase++ {
++		var rtts []float64
++		var variation float64
++		for batch := 0; batch < 10; batch++ {
++			start := phase*100 + batch*10
++			for i := start; i < start+10; i++ {
++				data := make([]byte, []int{64, 256, 512, 1000}[i%4])
++				if _, e := rand.Read(data); e != nil {
++					t.Fatal(e)
++				}
++				binary.BigEndian.PutUint32(data, uint32(i))
++				bodies[i] = data
++				sent[i] = time.Now()
++				udpSendDatagram(t, sock, relay, dst, data)
++			}
++			for j := 0; j < 10-phase; j++ {
++				data, src, ok := udpRecvDatagram(t, sock)
++				at := time.Now()
++				if !ok || len(data) < 4 || !dst.IP.Equal(src.IP) || dst.Port != src.Port {
++					t.Fatal("missing or foreign response")
++				}
++				i := int(binary.BigEndian.Uint32(data))
++				if i < start || i >= start+10 || received[i] || !bytes.Equal(bodies[i], data) {
++					t.Fatal("unexpected, repeated or corrupt payload", i)
++				}
++				received[i] = true
++				ms := float64(at.Sub(sent[i])) / float64(time.Millisecond)
++				if n := len(rtts); n > 0 {
++					variation += math.Abs(ms - rtts[n-1])
++				}
++				rtts = append(rtts, ms)
++			}
++		}
++		sock.SetReadDeadline(time.Now().Add(100 * time.Millisecond))
++		var tail [1400]byte
++		if _, _, e := sock.ReadFromUDP(tail[:]); e == nil {
++			t.Fatal("extra datagram")
++		} else if ne, ok := e.(net.Error); !ok || !ne.Timeout() {
++			t.Fatal(e)
++		}
++		for i := phase * 100; i < (phase+1)*100; i++ {
++			if received[i] != (phase == 0 || (i+1)%10 != 0) {
++				t.Fatal("wrong missing sequence", i)
++			}
++		}
++		slices.Sort(rtts)
++		t.Logf("phase=%d sent=100 received=%d missing=%d p95_ms=%.3f mean_abs_rtt_step_ms=%.3f", phase, len(rtts), 100-len(rtts), rtts[int(math.Ceil(float64(len(rtts))*.95))-1], variation/float64(len(rtts)-1))
++	}
++}
+diff --git a/relay_idle_test.go b/relay_idle_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc0f319946dcca58c839090d9e5dd4414d4fa4ef
+--- /dev/null
++++ b/relay_idle_test.go
+@@ -0,0 +1,60 @@
++package main
++
++import (
++	"io"
++	"net"
++	"runtime"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++// Keep 64 in-process duplex streams idle after a bidirectional round trip.
++// No external connections or kernel changes. The count excludes clients.
++func TestIdleRelayWorkers(t *testing.T) {
++	const count = 64
++	before := runtime.NumGoroutine()
++	var wg sync.WaitGroup
++	var up, down atomic.Uint64
++	var peers []net.Conn
++	defer func() {
++		for _, p := range peers {
++			p.Close()
++		}
++	}()
++	for i := 0; i < count; i++ {
++		a, x := net.Pipe()
++		b, y := net.Pipe()
++		peers = append(peers, x, y)
++		wg.Add(1)
++		go func() { defer wg.Done(); defer a.Close(); defer b.Close(); relayCount(a, b, a, b, &up, &down) }()
++		for _, p := range [][2]net.Conn{{x, y}, {y, x}} {
++			p[0].SetDeadline(time.Now().Add(4 * time.Second))
++			p[1].SetDeadline(time.Now().Add(4 * time.Second))
++			if _, err := p[0].Write([]byte("X")); err != nil {
++				t.Fatal(err)
++			}
++			var data [1]byte
++			if _, err := io.ReadFull(p[1], data[:]); err != nil || data[0] != 'X' {
++				t.Fatal(err, data)
++			}
++			p[0].SetDeadline(time.Time{})
++			p[1].SetDeadline(time.Time{})
++		}
++	}
++	t.Logf("idle streams=%d additional goroutines=%d", count, runtime.NumGoroutine()-before)
++	for _, p := range peers {
++		p.Close()
++	}
++	done := make(chan struct{})
++	go func() { wg.Wait(); close(done) }()
++	select {
++	case <-done:
++	case <-time.After(4 * time.Second):
++		t.Fatal("relay cleanup timed out")
++	}
++	if up.Load() != count || down.Load() != count {
++		t.Fatal(up.Load(), down.Load())
++	}
++}
+diff --git a/routing.go b/routing.go
+index 5e02b53d58af856d4e6260eba3e99b6b0af62c73..9a1e01b0e86311d42ce9e63f67d1b626a2f70b63 100644
+--- a/routing.go
++++ b/routing.go
+@@ -13,7 +13,6 @@ import (
+ 	"slices"
+ 	"sort"
+ 	"strconv"
+-	"strings"
+ 	"sync"
+ 	"sync/atomic"
+ 	"time"
+@@ -68,6 +67,7 @@ func validateEdge(c *Config) error {
+ 		return errors.New("status_listen must be a loopback TCP address")
+ 	}
+ 	es := map[string]Endpoint{}
++	servers := make(map[string]Endpoint)
+ 	for i := range c.Endpoints {
+ 		p := &c.Endpoints[i]
+ 		if p.Mode == "" {
+@@ -82,6 +82,18 @@ func validateEdge(c *Config) error {
+ 		if p.MaxActiveConnections < 0 || p.MaxActiveConnections > c.MaxConnections {
+ 			return fmt.Errorf("invalid endpoint connection limit: %s", p.ID)
+ 		}
++		if p.MaxServerConnections < 0 || p.MaxServerConnections > c.MaxConnections || (p.MaxServerConnections > 0 && p.ServerID == "") {
++			return fmt.Errorf("invalid server connection limit: %s", p.ID)
++		}
++		if p.ServerID != "" {
++			if !idPattern.MatchString(p.ServerID) {
++				return fmt.Errorf("invalid server_id on %s", p.ID)
++			}
++			if other, ok := servers[p.ServerID]; ok && (other.Country != p.Country || other.MaxServerConnections != p.MaxServerConnections) {
++				return fmt.Errorf("inconsistent country or limit for server %s", p.ServerID)
++			}
++			servers[p.ServerID] = *p
++		}
+ 		if p.MultipathWeight < 0 || p.MultipathWeight > multipathMaxWeight {
+ 			return fmt.Errorf("invalid multipath_weight on endpoint %s: 1-%d (0 is the default)", p.ID, multipathMaxWeight)
+ 		}
+@@ -114,6 +126,9 @@ func validateEdge(c *Config) error {
+ 		if r.MaxConnections < 0 || r.MaxConnections > c.MaxConnections {
+ 			return fmt.Errorf("invalid route connection limit: %s", r.ID)
+ 		}
++		if r.FirstDialTimeoutMS != 0 && (r.FirstDialTimeoutMS < 250 || r.FirstDialTimeoutMS > c.TimeoutSeconds*1000 || r.Country == "AUTO" || (r.Multipath != "" && r.Multipath != multipathBestPath)) {
++			return fmt.Errorf("first_dial_timeout_ms requires a fixed-country best-path route and 250ms through timeout_seconds: %s", r.ID)
++		}
+ 		if r.Policy != nil {
+ 			if err := r.Policy.defaults(); err != nil {
+ 				return fmt.Errorf("route %s: %w", r.ID, err)
+@@ -130,6 +145,9 @@ func validateEdge(c *Config) error {
+ 		if r.ProbeTarget != "" && !addrOK(r.ProbeTarget) {
+ 			return fmt.Errorf("invalid probe_target on %s", r.ID)
+ 		}
++		if r.ProbeTargetBackup != "" && (r.ProbeTarget == "" || !addrOK(r.ProbeTargetBackup) || r.ProbeTargetBackup == r.ProbeTarget) {
++			return fmt.Errorf("probe_target_backup requires two distinct targets on %s", r.ID)
++		}
+ 		used := map[string]bool{}
+ 		for _, id := range r.EndpointIDs {
+ 			p, ok := es[id]
+@@ -146,6 +164,7 @@ func validateEdge(c *Config) error {
+ }
+ 
+ type pathState struct {
++	quality                   linkQuality
+ 	sampled, down             bool
+ 	good, bad                 int
+ 	rtt, jitter, last         float64
+@@ -267,6 +286,7 @@ type routeState struct {
+ 	endpoints                                       []Endpoint
+ 	paths                                           []pathState
+ 	endpointSlots                                   []*endpointSlot
++	serverSlots                                     []*endpointSlot
+ 	adaptiveApplied, adaptiveSkipped, adaptiveGrown atomic.Uint64
+ 	ranked                                          []int
+ 	probeFreshness                                  time.Duration
+@@ -322,8 +342,9 @@ func newRouteState(c Config, r Route) *routeState {
+ func (g *routeState) bestAt(now time.Time) int {
+ 	idx := -1
+ 	score := math.Inf(1)
+-	for i, p := range g.paths {
+-		if p.down || !p.sampled || p.bad > 0 || (g.probeFreshness > 0 && !p.freshAt(now, g.probeFreshness)) {
++	for i := range g.paths {
++		p := &g.paths[i]
++		if p.down || !p.sampled || p.bad > 0 || now.Before(p.retryAfter) || (g.probeFreshness > 0 && !p.freshAt(now, g.probeFreshness)) {
+ 			continue
+ 		}
+ 		s := p.score(g.endpoints[i].Priority)
+@@ -370,10 +391,19 @@ func (g *routeState) selectPath(now time.Time) {
+ 		return
+ 	}
+ 	if g.paths[g.active].down {
+-		g.switchTo(best, now, "active-down")
++		g.switchTo(g.emergencyChoice(best, now), now, "active-down")
++		return
++	}
++	curPath := &g.paths[g.active]
++	if now.Before(curPath.retryAfter) {
++		g.switchTo(g.emergencyChoice(best, now), now, "dial-cooldown")
+ 		return
+ 	}
+-	if best < 0 || best == g.active || (g.probeFreshness > 0 && !g.paths[g.active].freshAt(now, g.probeFreshness)) || now.Sub(g.switched) < time.Duration(g.policy.HoldSeconds)*time.Second {
++	if g.probeFreshness > 0 && !curPath.freshAt(now, g.probeFreshness) {
++		g.switchTo(best, now, "active-stale")
++		return
++	}
++	if best < 0 || best == g.active || now.Sub(g.switched) < time.Duration(g.policy.HoldSeconds)*time.Second {
+ 		g.candidate = -1
+ 		g.better = 0
+ 		return
+@@ -402,8 +432,8 @@ func (g *routeState) rank() {
+ 	if cap(a) < len(g.paths) {
+ 		a = make([]int, 0, len(g.paths))
+ 	}
+-	for i, p := range g.paths {
+-		if !p.down {
++	for i := range g.paths {
++		if !g.paths[i].down {
+ 			a = append(a, i)
+ 		}
+ 	}
+@@ -429,9 +459,12 @@ func (g *routeState) rank() {
+ 	g.ranked = a
+ }
+ func (g *routeState) order(now time.Time) []int {
++	return g.orderInto(now, nil)
++}
++func (g *routeState) orderInto(now time.Time, dst []int) []int {
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
+-	return g.dialOrder(now)
++	return g.dialOrderInto(now, dst)
+ }
+ 
+ // dialOrder is the order in which dialTunnel tries the endpoints: not down,
+@@ -439,10 +472,16 @@ func (g *routeState) order(now time.Time) []int {
+ // mutex. best-path keeps this order; the other multipath modes reorder it
+ // (multipath.go).
+ func (g *routeState) dialOrder(now time.Time) []int {
++	return g.dialOrderInto(now, nil)
++}
++func (g *routeState) dialOrderInto(now time.Time, dst []int) []int {
+ 	if g.ranked == nil {
+ 		g.rank()
+ 	}
+-	a := make([]int, 0, len(g.ranked))
++	a := dst[:0]
++	if cap(a) < len(g.ranked) {
++		a = make([]int, 0, len(g.ranked))
++	}
+ 	// Keep the cached ranking within each class. A stale or degraded path
+ 	// remains a connection-tested fallback, but must not precede a fresh
+ 	// healthy path. No active stream or kernel route is changed here.
+@@ -474,6 +513,7 @@ func (g *routeState) dialOrder(now time.Time) []int {
+ 	case multipathActiveActive:
+ 		return g.spreadOrder(a, g.multipath(), now)
+ 	}
++	g.independentBackup(a, now)
+ 	return a
+ }
+ func (g *routeState) passive(i int) {
+@@ -482,6 +522,9 @@ func (g *routeState) passive(i int) {
+ 	now := time.Now()
+ 	g.paths[i].passiveAt = now
+ 	g.paths[i].retryAfter = now.Add(time.Duration(g.policy.PassiveCooldownMS) * time.Millisecond)
++	if g.active == i && (g.route.Multipath == "" || g.route.Multipath == multipathBestPath) && g.probeFreshness > 0 {
++		g.selectPath(now)
++	}
+ 	// active-standby: a dial failure breaks the healthy run of the primary
+ 	// like a failed probe does. It is left from here, whether or not a dial
+ 	// or a probe round looks at it before the cooldown ends.
+@@ -587,27 +630,11 @@ func probePath(c Config, t *tls.Config, r Route, p Endpoint) error {
+ 	return probePathContext(context.Background(), c, t, r, p)
+ }
+ func probePathContext(parent context.Context, c Config, t *tls.Config, r Route, p Endpoint) error {
+-	ctx, cancel := context.WithTimeout(parent, c.timeout())
+-	defer cancel()
+-	s, sr, e := openPathContext(ctx, c, t, r, p)
+-	if e != nil {
+-		return e
+-	}
+-	defer s.Close()
+-	if r.ProbeTarget == "" {
+-		return nil
+-	}
+-	deadline, _ := ctx.Deadline()
+-	if e = s.SetDeadline(deadline); e != nil {
+-		return e
+-	}
+-	stop := context.AfterFunc(ctx, func() { s.SetDeadline(time.Now()) })
+-	defer stop()
+-	return socksProbe(s, sr, r.ProbeTarget)
++	return measuredProbe(parent, c, t, r, p, &probeMeasurements{})
+ }
+ 
+ // Same endpoint/service/target is probed once per cycle across country and AUTO.
+-type probeKey struct{ EndpointID, Service, Target string }
++type probeKey struct{ EndpointID, Service, Target, Backup string }
+ type probeResult struct {
+ 	ms  float64
+ 	ok  bool
+@@ -617,9 +644,10 @@ type probeResult struct {
+ // A deduplicated immutable plan and reusable result slots avoid one goroutine
+ // and map insertion per probe. Each worker owns a distinct result index.
+ type edgeProbeTask struct {
+-	key      probeKey
+-	route    Route
+-	endpoint Endpoint
++	measurements *probeMeasurements
++	key          probeKey
++	route        Route
++	endpoint     Endpoint
+ }
+ type edgeProbePlan struct {
+ 	tasks    []edgeProbeTask
+@@ -634,12 +662,12 @@ func makeEdgeProbePlan(groups []*routeState) edgeProbePlan {
+ 	for _, g := range groups {
+ 		refs := make([]int, len(g.endpoints))
+ 		for i, p := range g.endpoints {
+-			k := probeKey{p.ID, g.route.Service, g.route.ProbeTarget}
++			k := probeKey{p.ID, g.route.Service, g.route.ProbeTarget, g.route.ProbeTargetBackup}
+ 			index, ok := seen[k]
+ 			if !ok {
+ 				index = len(plan.tasks)
+ 				seen[k] = index
+-				plan.tasks = append(plan.tasks, edgeProbeTask{k, g.route, p})
++				plan.tasks = append(plan.tasks, edgeProbeTask{key: k, route: g.route, endpoint: p, measurements: &probeMeasurements{}})
+ 			}
+ 			refs[i] = index
+ 		}
+@@ -656,22 +684,33 @@ func (p *edgeProbePlan) run(ctx context.Context, probe func(edgeProbeTask) probe
+ 	if len(p.observed) != len(p.tasks) {
+ 		p.observed = make([]time.Time, len(p.tasks))
+ 	}
++	if len(p.tasks) == 1 {
++		p.results[0] = probe(p.tasks[0])
++		p.observed[0] = time.Now()
++		return ctx.Err() == nil
++	}
+ 	var next atomic.Int64
+ 	var wg sync.WaitGroup
+-	for i := 0; i < min(8, len(p.tasks)); i++ {
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			for ctx.Err() == nil {
+-				j := int(next.Add(1) - 1)
+-				if j >= len(p.tasks) {
+-					return
+-				}
+-				p.results[j] = probe(p.tasks[j])
+-				p.observed[j] = time.Now()
++	worker := func() {
++		defer wg.Done()
++		for ctx.Err() == nil {
++			j := int(next.Add(1) - 1)
++			if j >= len(p.tasks) {
++				return
+ 			}
+-		}()
++			p.results[j] = probe(p.tasks[j])
++			p.observed[j] = time.Now()
++		}
++	}
++	workers := min(8, len(p.tasks))
++	if workers == 0 {
++		return ctx.Err() == nil
+ 	}
++	wg.Add(workers)
++	for i := 1; i < workers; i++ {
++		go worker()
++	}
++	worker()
+ 	wg.Wait()
+ 	return ctx.Err() == nil
+ }
+@@ -681,7 +720,7 @@ func probeAll(ctx context.Context, c Config, t *tls.Config, groups []*routeState
+ 	plan := makeEdgeProbePlan(groups)
+ 	probe := func(v edgeProbeTask) probeResult {
+ 		start := time.Now()
+-		err := probePathContext(ctx, c, t, v.route, v.endpoint)
++		err := measuredProbe(ctx, c, t, v.route, v.endpoint, v.measurements)
+ 		return probeResult{float64(time.Since(start).Microseconds()) / 1000, err == nil, classifyProbeError(err)}
+ 	}
+ 	for {
+@@ -696,6 +735,7 @@ func probeAll(ctx context.Context, c Config, t *tls.Config, groups []*routeState
+ 			g.mu.Lock()
+ 			for i, index := range plan.refs[j] {
+ 				r := plan.results[index]
++				g.paths[i].quality.observe(plan.tasks[index].measurements.sample)
+ 				g.paths[i].observeAt(r.ms, r.ok, r.cat, g.policy, plan.observed[index])
+ 				g.paths[i].clearPassiveAfterProbe(r.ok, time.Now(), g.probeFreshness)
+ 			}
+@@ -747,7 +787,9 @@ func edgeConn(c Config, t *tls.Config, g *routeState, client net.Conn) {
+ // caller keeps the stream for its whole life.
+ func (g *routeState) dialTunnel(c Config, t *tls.Config, req string) (net.Conn, io.Reader, func(), error) {
+ 	overflow := false
+-	for _, i := range g.order(time.Now()) {
++	var scratch [8]int
++	order := g.orderInto(time.Now(), scratch[:0])
++	for pos, i := range order {
+ 		p := g.endpoints[i]
+ 		// A quota refusal is not a network failure. Only overflow to a
+ 		// path with a fresh healthy observation, never force a route switch.
+@@ -761,13 +803,28 @@ func (g *routeState) dialTunnel(c Config, t *tls.Config, req string) (net.Conn,
+ 			overflow = true
+ 			continue
+ 		}
+-		s, sr, e := openPathRequest(context.Background(), c, t, p, req)
++		server := g.serverSlot(i)
++		if !server.acquire() {
++			slot.release()
++			overflow = true
++			continue
++		}
++		ctx := context.Background()
++		var cancel context.CancelFunc
++		if pos == 0 && g.route.FirstDialTimeoutMS > 0 && len(order) > 1 && g.hasBackup(i, order[1], time.Now()) {
++			ctx, cancel = context.WithTimeout(ctx, time.Duration(g.route.FirstDialTimeoutMS)*time.Millisecond)
++		}
++		s, sr, e := openPathRequest(ctx, c, t, p, req)
++		if cancel != nil {
++			cancel()
++		}
+ 		if e != nil {
++			server.release()
+ 			slot.release()
+ 			// An explicit ERR from the gateway is a request-level rejection
+ 			// (for example UDPRELAY on an older gateway): the path itself is
+ 			// alive, so it must not go into passive cooldown.
+-			if !strings.Contains(e.Error(), "gateway rejected request") {
++			if !errors.Is(e, errGatewayRejected) {
+ 				g.passive(i)
+ 			}
+ 			continue
+@@ -812,6 +869,7 @@ func (g *routeState) dialTunnel(c Config, t *tls.Config, req string) (net.Conn,
+ 				f()
+ 			}
+ 			slot.release()
++			server.release()
+ 			m.live[i].Add(-1)
+ 		}
+ 		return &endpointStream{Conn: s, up: &m.up[i], down: &m.down[i]}, &endpointReader{r: sr, down: &m.down[i]}, release, nil
+@@ -849,11 +907,16 @@ func relayCount(a, b net.Conn, ar, br io.Reader, up, down *atomic.Uint64) {
+ 		finishRelayWrite(a, b, dst)
+ 	}
+ 	go cp(a, br, down)
+-	go cp(b, ar, up)
++	cp(b, ar, up)
+ 	wg.Wait()
+ }
+ 
+ type pathSnapshot struct {
++	ServerID              string `json:"server_id,omitempty"`
++	ServerConnectionLimit int    `json:"server_connection_limit,omitempty"`
++	ServerConnections     int64  `json:"server_connections,omitempty"`
++	ServerQuotaRefusals   uint64 `json:"server_quota_refusals,omitempty"`
++	LinkMetrics
+ 	EndpointConnectionLimit int           `json:"endpoint_connection_limit,omitempty"`
+ 	EndpointConnections     int64         `json:"endpoint_connections,omitempty"`
+ 	EndpointQuotaRefusals   uint64        `json:"endpoint_quota_refusals,omitempty"`
+@@ -974,11 +1037,14 @@ func (g *routeState) snapshot() routeSnapshot {
+ 		r.RetryAt = g.routeRetry.UnixMilli()
+ 	}
+ 	r.Events = g.eventSnapshot()
+-	if g.active >= 0 {
++	now := time.Now()
++	if g.active >= 0 && (g.probeFreshness <= 0 || (g.paths[g.active].freshAt(now, g.probeFreshness) && !now.Before(g.paths[g.active].retryAfter))) {
+ 		r.Active = g.endpoints[g.active].ID
+ 	}
+-	now := time.Now()
+ 	r.CapacityPreferred = g.capacityPreferred(now)
++	if len(g.paths) != 0 {
++		r.Paths = make([]pathSnapshot, 0, len(g.paths))
++	}
+ 	for i := range g.paths {
+ 		p := &g.paths[i]
+ 		st := "unknown"
+@@ -1009,6 +1075,13 @@ func (g *routeState) snapshot() routeSnapshot {
+ 		r.Paths = append(r.Paths, pathSnapshot{ID: e.ID, Country: e.Country, Mode: e.Mode, Draining: edgeDrain.is(e.ID), State: st, ProbeRTTMS: p.rtt, ProbeJitterMS: p.jitter, ProbeFailureRatio: p.loss(), ConsecutiveFailures: p.bad, ConsecutiveSuccesses: p.good, ProbeP50MS: p50, ProbeP95MS: p95, ProbeP99MS: p99, ProbeSamples: p.samples, ProbeObservedAt: observed, TotalProbes: p.totalProbes, FailedProbes: p.failedProbes, LastFailureCategory: string(p.lastFailCat), LastFailureAtMS: lastFailAt, FailureEpisodeSinceMS: failSince})
+ 		v := &r.Paths[len(r.Paths)-1]
+ 		v.MultipathWeight = e.MultipathWeight
++		v.ServerID = e.ServerID
++		v.LinkMetrics = p.quality.LinkMetrics
++		if slot := g.serverSlot(i); slot != nil {
++			v.ServerConnectionLimit = int(slot.limit)
++			v.ServerConnections = slot.used.Load()
++			v.ServerQuotaRefusals = slot.refused.Load()
++		}
+ 		if slot := g.endpointSlot(i); slot != nil {
+ 			v.EndpointConnectionLimit = int(slot.limit)
+ 			v.EndpointConnections = slot.used.Load()

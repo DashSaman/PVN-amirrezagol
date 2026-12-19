@@ -1,0 +1,54 @@
+{
+  "before": {
+    "ns": 149.8,
+    "allocs": 2,
+    "bytes": 64,
+    "workers": 192,
+    "relay_MBps": 727.55,
+    "select_ns": 113.5,
+    "random_relay_MBps": 676.22,
+    "random_samples_MBps": [
+      656.92,
+      561.66,
+      709.0,
+      676.22,
+      690.51
+    ]
+  },
+  "after": {
+    "ns": 101.8,
+    "allocs": 0,
+    "bytes": 0,
+    "workers": 128,
+    "relay_MBps": 739.77,
+    "select_ns": 93.43,
+    "random_relay_MBps": 692.26,
+    "random_samples_MBps": [
+      696.21,
+      667.52,
+      692.26,
+      698.17,
+      677.92
+    ]
+  },
+  "core": {
+    "pass": 325,
+    "skip": 10
+  },
+  "quic": {
+    "pass": 41
+  },
+  "grouped_ns": 131.5,
+  "silent_ms": 303.494,
+  "refused_ms": 2.185,
+  "separate_namespace_pass": 9,
+  "helper_only": 1,
+  "udp_loopback": {
+    "rounds": 3,
+    "normal_sent_per_round": 100,
+    "normal_received_per_round": 100,
+    "controlled_sent_per_round": 100,
+    "controlled_drop_per_round": 10,
+    "controlled_received_per_round": 90
+  }
+}

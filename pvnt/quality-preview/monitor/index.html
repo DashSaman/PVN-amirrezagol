@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کیفیت مسیرها | PVNT</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38"><rect width="42" height="42" rx="13" fill="#006657"/><path d="M10 28L21 12L32 28M10 28H32" fill="none" stroke="#88ead4" stroke-width="2"/><g fill="#fff"><circle cx="10" cy="28" r="3.7"/><circle cx="21" cy="12" r="3.7"/><circle cx="32" cy="28" r="3.7"/></g></svg><strong dir="ltr">PVNT</strong><span>پایش مسیرها</span></div>
+<nav><a href="http://127.0.0.1:32103/">کشورها</a><a href="http://127.0.0.1:32112/">مدیریت آلمان</a><a class="action" href="http://127.0.0.1:32113/">＋ افزودن سرور</a></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>کیفیت و پایداری اتصال</h1><p>نمای فقط‌خواندنی از پنل‌های خصوصی شما</p></div><div class="refresh"><span id="time" role="status">در حال دریافت داده…</span><button id="refresh" type="button">↻ به‌روزرسانی</button></div></div>
+<aside id="warn" hidden></aside>
+<div id="tabs" role="group" aria-label="انتخاب گروه"></div>
+<section id="live" hidden>
+<div class="hero"><div><div id="kicker"></div><h2 id="name"></h2><p id="description"></p></div><a id="manage">باز کردن پنل گروه ←</a></div>
+<div id="cards"></div>
+<section class="box"><div class="heading"><h2>وضعیت لینک‌ها</h2><span>زمان‌ها به میلی‌ثانیه</span></div>
+<div class="scroll"><table><thead><tr><th>سرور و لینک</th><th>وضعیت</th><th>زمان برقراری</th><th>جیتر برقراری</th><th>صدک ۹۵</th><th>شکست آزمون</th><th>سن داده</th></tr></thead><tbody id="paths"></tbody></table></div>
+<p class="hint" id="advice"></p></section>
+<div class="lower"><section class="box"><h2>مصرف منابع</h2><div id="load"></div><p>مصرف پردازندهٔ سرویس بر حسب یک هسته است. مصرف میزبان همهٔ سرویس‌ها را در بر می‌گیرد.</p></section>
+<section class="box"><h2>این اعداد چه می‌گویند؟</h2><p>زمان برقراری، کل آزمون اتصال است. جیتر نشان می‌دهد این زمان چقدر بالا و پایین می‌رود. ۹۵ درصد آزمون‌های موفق حداکثر به اندازهٔ صدک ۹۵ طول کشیده‌اند.</p><p id="transport">برای سنجش افت بستهٔ UDP به آزمون جداگانه نیاز است.</p></section></div>
+</section>
+<section id="offline" class="box" hidden><h2>دادهٔ زنده در دسترس نیست</h2><p>ارتباط خصوصی پنل‌ها را روی همین رایانه باز کنید و «به‌روزرسانی» را بزنید. قطع دسترسی به پنل به‌تنهایی نشانهٔ قطع تونل نیست.</p></section>
+<details class="box" id="lab"><summary>نتایج آزمایش محلی نسخهٔ جدید</summary><div id="results"></div></details>
+<footer>این صفحه فقط هنگام مشاهده، هر ۵ ثانیه وضعیت را می‌خواند. انتخاب یک گروه در این صفحه، مسیر کاربران را تغییر نمی‌دهد.</footer>
+</main></body></html>
