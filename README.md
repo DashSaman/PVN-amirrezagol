@@ -4,6 +4,8 @@
 
 **PVNetwork Tunnel** · [راهنمای فارسی نصب و استفاده، از اولین ورود به سرور](pvnt/QUICKSTART-FA.md)
 
+[نسخهٔ آزمایشی امضاشدهٔ RC.16](https://github.com/DashSaman/PVN-amirrezagol/releases/tag/v1.0.0-rc.16) · [دانلود نصاب لینوکس](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/pvnt-install.sh) · [بررسی کلید انتشار](pvnt/RELEASE-KEY.md)
+
 ## 🔴 Official Live Project Control Center
 
 ### **[🚀 OPEN THE ONLY OFFICIAL LIVE DASHBOARD](https://html-preview.github.io/?url=https://github.com/DashSaman/PVN-amirrezagol/blob/main/site/index.html)**

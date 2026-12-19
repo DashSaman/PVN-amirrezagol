@@ -1,6 +1,8 @@
 # PVNetwork Tunnel (PVNT)
 
-**Engineering preview — latest archived version: v1.0.0-rc.10-candidate (approval blocked).**
+**[Signed pre-release v1.0.0-rc.16](https://github.com/DashSaman/PVN-amirrezagol/releases/tag/v1.0.0-rc.16)** · [Linux installer](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/pvnt-install.sh) · [راهنمای نصب فارسی](QUICKSTART-FA.md) · [Verify the release key](RELEASE-KEY.md)
+
+RC.16 reports TCP latency separately from tunnel setup time and can group links by physical server for failover. Established sessions can still drop if a link fails. Commercial acceptance is pending. The archive below ends at RC.10.
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
