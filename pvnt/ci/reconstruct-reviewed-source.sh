@@ -170,3 +170,14 @@ git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
 GIT_AUTHOR_DATE=2026-12-16T00:00:00Z GIT_COMMITTER_DATE=2026-12-16T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.10 to RC.15 review overlays'
 git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
 test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
+
+# Keep the verified RC.15 source commit as the parent of the quality update.
+gzip -dc pvnt/patches/rc16-quality.patch.gz > "$RUNNER_TEMP/rc16-quality.patch"
+echo "6ee10ba911a9c272a497cda3c3ad0108b2d1d866790f90de8ee4a62aae3cf9a1  $RUNNER_TEMP/rc16-quality.patch" | sha256sum -c -
+git -C "$RUNNER_TEMP/pvnt-source" apply --index --check "$RUNNER_TEMP/rc16-quality.patch"
+git -C "$RUNNER_TEMP/pvnt-source" apply --index "$RUNNER_TEMP/rc16-quality.patch"
+git -C "$RUNNER_TEMP/pvnt-source" diff --cached --check
+test "$(git -C "$RUNNER_TEMP/pvnt-source" write-tree)" = '08a625a9874e5e5d843ca607f3e06e506e7120c8'
+GIT_AUTHOR_DATE=2026-12-19T00:00:00Z GIT_COMMITTER_DATE=2026-12-19T00:00:00Z git -C "$RUNNER_TEMP/pvnt-source" -c user.name='PVNT isolated CI' -c user.email='pvnt-ci@example.invalid' -c commit.gpgsign=false commit -m 'Verified RC.16 link quality and failover'
+git -C "$RUNNER_TEMP/pvnt-source" rev-parse HEAD
+test -z "$(git -C "$RUNNER_TEMP/pvnt-source" status --porcelain)"
