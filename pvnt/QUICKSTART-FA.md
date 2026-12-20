@@ -2,6 +2,11 @@
 
 # راهنمای فارسی نصب و استفاده از PVNetwork Tunnel
 
+## نصب ساده با پنل Studio
+
+برای نصب تازه با چند کلیک، [راهنمای مخصوص کاربران تازه‌کار](QUICKSTART-BEGINNER-FA.md) را باز کنید. [دانلود بستهٔ مشتری](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/PVNT-Studio-TehranNetwork-RC16.zip) و [آموزش ۱۳ صفحه‌ای تصویری PDF](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/PVNT-TehranNetwork-Guide-FA.pdf) آماده‌اند. کد معرفی **TEHNET-FREE1M** برای درخواست نخستین مجوز مدیریتی یک‌ماههٔ رایگان از [تهران نتورک](https://tehnet.ir) است. نسخهٔ هسته RC.16 پیش‌انتشار امضاشده است.
+
+
 این راهنما از اولین ورود به سرور شروع می‌کند. در پایان، می‌توانید سرور ایران و سرور خارج را به هم وصل کنید، سلامت اتصال را ببینید و از منوی فارسی استفاده کنید.
 
 > **نسخهٔ آزمایشی امضاشده** · فایل‌های `v1.0.0-rc.16` در بخش **Assets** آمادهٔ دریافت هستند. [صفحهٔ نسخه و فایل‌های دانلود](https://github.com/DashSaman/PVN-amirrezagol/releases/tag/v1.0.0-rc.16)
