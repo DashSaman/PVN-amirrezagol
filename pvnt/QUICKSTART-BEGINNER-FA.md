@@ -1,4 +1,6 @@
-# راهنمای نصب آسان PVNT Studio
+# راهنمای نصب آسان PVNT Studio (بستهٔ قبلی)
+
+> برای نسخهٔ به‌روز با فعال‌سازی خودکار هدیهٔ یک‌ماهه، [راهنمای جدید تهران نتورک استدیو](TEHRAN-NETWORK-STUDIO-FA.md) را باز کنید و [بستهٔ جدید](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/Tehran-Network-Studio-RC16.zip) را بگیرید. این صفحه آموزش بستهٔ قبلی است.
 
 **تهران نتورک | نسخهٔ آزمایشی عمومی با هستهٔ امضاشدهٔ RC.16**
 
