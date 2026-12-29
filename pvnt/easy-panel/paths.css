@@ -44,7 +44,8 @@
 .pvOrigin strong,.pvEnd span{display:flex;align-items:center;gap:9px}
 .pvOrigin span,.pvOrigin small,.pvEnd small,.pvCaption{font-size:12px;color:var(--sub)}
 .pvOrigin small{color:var(--accent);direction:ltr;text-align:right}
-.pvFlow>svg{width:100%;height:100%;min-width:0;display:block;direction:ltr;stroke:none;fill:none;overflow:visible}
+.pvFlow>svg{width:100%;height:0;min-height:100%;min-width:0;display:block;direction:ltr;stroke:none;fill:none;overflow:visible}
+.pvEnds{display:grid;grid-auto-rows:54px}
 .pvTone0{--route:var(--blue)}.pvTone1{--route:var(--orange)}.pvTone2{--route:var(--aqua)}.pvTone3{--route:var(--purple)}.pvTone4{--route:var(--pink)}
 .pvFlow .pvCable,.pvFlow .pvDashes{fill:none;stroke:var(--route);stroke-width:6;vector-effect:non-scaling-stroke;opacity:.72}
 .pvFlow .pvDashes{stroke:var(--input);stroke-width:1.6;stroke-dasharray:6 9;opacity:.85}
