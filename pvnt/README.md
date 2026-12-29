@@ -6,6 +6,10 @@ RC.16 reports TCP latency separately from tunnel setup time and can group links 
 
 Independent project documentation, separate from the existing PVNetwork client. This directory contains public documentation and a downloadable Git source history bundle. Original ZIP archives and binaries are separately retained. Bundle refs are not GitHub Release or tag refs.
 
+## Linux management console
+
+[راهنمای فارسی فهرست تونل‌ها و انتخاب مسیر](easy-panel/README.md) · [Read-only inventory and wizard integration](easy-panel/). This optional Linux v1 console update is separate from signed core releases.
+
 ## Goal
 
 Minimize CPU and RAM overhead while maintaining high throughput, low latency, low jitter and reliable recovery. The target environment is Linux VPS nodes with two shared vCPUs and 4 GiB RAM. Target aggregate continuous traffic: 300–1000 Mbps, subject to network and host capacity.
