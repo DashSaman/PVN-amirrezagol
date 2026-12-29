@@ -1,0 +1,46 @@
+# PV Network Community · Linux panel
+
+[راهنمای فارسی و منوی لینوکس](README-FA.md) · [55-project review, Persian](../ECOSYSTEM-FA.md) · [Hashem and Pro coverage, Persian](../HASHEM-FA.md)
+
+Install **one management console** and provision a dedicated connection between Linux servers from the browser. The console is a free preview. The current web interface is in Persian. The shell menu includes English action labels.
+
+## One-line setup
+
+Use an interactive SSH terminal on a dedicated management host. Read [install.sh](install.sh) and [deploy.py](deploy.py) before running them with administrator privileges.
+
+```sh
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/install.sh | sudo bash
+```
+
+Choose a unique 12–128 character password for `admin`. There is no default password. On the local computer, replace the placeholders and keep this connection open while using the browser.
+
+```sh
+ssh -N -L 127.0.0.1:32128:127.0.0.1:32128 USER@SERVER
+```
+
+Open [the console](http://127.0.0.1:32128/). The server binds to loopback only. No router changes or public HTTP port are required.
+
+![First run on desktop](../examples/community-1440.png)
+
+## First connection
+
+1. Choose **ساخت تونل** for a pair, or **ساخت کلاستر خروجی** for two to four same-country gateways. Select saved host metadata or enter the IPv4 address, SSH account and port for each machine.
+2. Check the SSH fingerprints against a trusted console before entering credentials. Each endpoint needs a distinct Linux machine with systemd, Python, curl, ss and root or passwordless sudo. The ingress needs OpenSSL. Gateway addresses must exist on their hosts.
+3. Review the proposed ports, country, capacity and ownership before applying. Only newly managed units are eligible. No SSH password is saved. The separate multi-ingress controller needs to be outside the failure domain of the servers it protects.
+4. Use **ورودی‌های مستقل** to assign a primary and same-country backups to a new local TCP SOCKS5 CONNECT listener. A new connection can use a surviving route. Existing sessions can still drop if their peer fails. There is no automatic production cutover.
+
+## Operate
+
+Run `pvnetwork`, `pvnetwork status`, `pvnetwork access` or `pvnetwork guide`. Use `sudo pvnetwork mfa enable` in a private terminal to pair an authenticator with a six-digit TOTP, and `sudo pvnetwork mfa disable` for explicit local root recovery. Use `sudo pvnetwork backup` to export encrypted plans and `sudo pvnetwork verify FILE` to check the backup. Protect the passphrase separately. No live restore, central billing, third-party engine installation or public web gateway is included.
+
+## Trust and runtime
+
+- Tested in a disposable Ubuntu 24.04 x86_64 systemd environment. Requires glibc 2.34+, Python 3.10+, cgroup v2 and systemd 249+. The bootstrap needs curl, CA roots and HTTPS access to GitHub and Python package hosting. Missing Python system dependencies can be installed from apt without a planned upgrade or removal. Paramiko and PyNaCl wheels are pinned by SHA-256 and unpacked into the application directory.
+- The panel ZIP checksum is pinned in the bootstrap. This bootstrap and ZIP do not have a separate release signature. The original signed RC.16 core is downloaded from its existing release. The pinned release key, signature and binary digest are checked before activation. No private deployment connector or Studio license grant is included.
+- Configuration lives in `/opt/pvnetwork-panel` and systemd manages `/var/lib/pvnetwork-panel`. The service uses a dynamic account, 20% of one CPU as a ceiling, a 160 MiB memory high watermark and a 256 MiB hard limit. Avoid placing the controller on a saturated data plane.
+- Rerunning the same installer validates the existing bundle and service. It refuses to overwrite an older or changed installation. A port collision must be resolved separately. Old Xray services, routes, firewall rules and existing listeners are outside the installer’s scope.
+- `edition.py` defines server-side product capabilities. It does not enroll a paid account or stop established connections. Commercial entitlements and billing are future integrations.
+- `panel.zip` contains inspectable Python, JavaScript and CSS sources, the OFL font and its notice, and public RC.16 verification metadata. `package.py` builds this distribution from an approved original Linux archive. The private legacy archive is not required for **installation**. The prebuilt ZIP can be inspected with `unzip -l panel.zip`. Keep its file list restricted. Owner-specific bootstrap files, host lists, deployment receipts and credentials must remain private.
+- To run the included unit checks on a **disposable installed test host**, use `python3 -I -B test_community.py /opt/pvnetwork-panel`. Tests exercise local temporary plans and never provision a server. Real WAN acceptance and independent multi-datacenter failover remain unverified.
+
+[Mobile first run](../examples/community-390.png)

@@ -62,6 +62,8 @@ def rebuild(raw,expected):
     linux=once(linux,'    result=[]\n    for tag in SITES:',
                "    result=inventory.collect(stamps.get('edges',[]),None,status)\n    for tag in SITES:")
     put('linux_support.py',linux)
+    import onboarding
+    onboarding.apply(files)
     files['manifest.json']=json.dumps({n:digest(b) for n,b in files.items()},sort_keys=True).encode()
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:

@@ -8,6 +8,14 @@ Independent project documentation, separate from the existing PVNetwork client. 
 
 ## Linux management console
 
+**[نصب تک‌خطی پنل رایگان پیوی نتورک](easy-panel/portable/README-FA.md)** · [English setup](easy-panel/portable/) · [مقایسهٔ ۵۵ پروژه](easy-panel/ECOSYSTEM-FA.md) · [امکانات هاشم Pro](easy-panel/HASHEM-FA.md)
+
+```bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/install.sh | sudo bash
+```
+
+این پنل Community پیش‌نمایش مستقل است و به‌صورت پیش‌فرض فقط روی میزبان مدیریت در دسترس است. از SSH برای باز کردن پنل استفاده کنید. هستهٔ امضاشدهٔ RC.16 بدون تغییر باقی می‌ماند.
+
 [راهنمای فارسی فهرست تونل‌ها و انتخاب مسیر](easy-panel/README.md) · [Read-only inventory and wizard integration](easy-panel/). This optional Linux v1 console update is separate from signed core releases.
 
 ## Goal

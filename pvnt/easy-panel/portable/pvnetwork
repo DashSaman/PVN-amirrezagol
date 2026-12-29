@@ -1,0 +1,52 @@
+#!/bin/bash
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export LC_ALL=C.UTF-8
+unit=pvnetwork-panel.service
+url=http://127.0.0.1:32128/
+title(){
+    printf '\n  ──────────────────────────────────────\n'
+    printf '    پیوی نتورک     ·     PV NETWORK\n'
+    printf '  ──────────────────────────────────────\n'
+}
+access(){
+    printf '\n  پنل محلی   %s\n' "$url"
+    printf '  روی رایانهٔ خود، آدرس و نام کاربر SSH را جایگزین کنید.\n'
+    printf '  ssh -N -L 127.0.0.1:32128:127.0.0.1:32128 USER@SERVER\n'
+    printf '  مرورگر را روی همان رایانه باز کنید و پنجرهٔ SSH را باز نگه دارید.\n'
+    printf '  حساب پنل   admin\n'
+}
+health(){
+    systemctl show "$unit" -p ActiveState -p SubState -p NRestarts -p TasksCurrent -p MemoryCurrent -p CPUUsageNSec |
+      awk -F= '/^MemoryCurrent=[0-9]+$/ {printf "  RAM             %.1f MiB\n",$2/1048576;next}
+               /^CPUUsageNSec=[0-9]+$/ {printf "  CPU total       %.2f s\n",$2/1000000000;next}
+               {printf "  %-15s %s\n",$1,$2}'
+    if systemctl is-active --quiet "$unit" && curl --noproxy '*' -fsS --max-time 3 "$url" | grep -q 'id="signinTitle"'; then
+        printf '  Web             OK ✓\n'
+    else printf '  Web             در دسترس نیست\n'; return 1; fi
+}
+guide(){
+    printf '\n  ۱  در پنل، «ساخت تونل» یا «ساخت کلاستر خروجی» را بزنید.\n'
+    printf '  ۲  سرور ایران و خروجی‌ها را اضافه کنید. اثر انگشت SSH را تطبیق دهید.\n'
+    printf '  ۳  پورت‌ها و ظرفیت را بررسی و نصب را تأیید کنید.\n'
+    printf '  ۴  برای هر ورودی مستقل، مسیر اصلی و پشتیبان هم‌کشور را انتخاب کنید.\n'
+    printf '  این منو هیچ سرویس یا مسیر فعالی را تغییر نمی‌دهد.\n'
+}
+title
+if [[ ${1:-} == mfa ]]; then
+    shift
+    exec /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/second_factor.py "$@"
+fi
+if [[ ${1:-} == backup || ${1:-} == verify ]]; then
+    exec /usr/bin/python3 -I -B /opt/pvnetwork-panel/recovery.py "$@"
+fi
+case "$#" in
+0) if ! test -t 0; then health; exit; fi;;
+1) case "$1" in status) health;; access) access;; guide) guide;; *) printf '  pvnetwork [status|access|guide|backup|verify FILE|mfa enable|mfa disable]\n'; exit 2;; esac; exit;;
+*) exit 2;;
+esac
+while true; do
+    printf '\n  1   دسترسی به پنل                 Access\n  2   وضعیت و مصرف منابع            Status\n  3   راهنمای اتصال سرورها          Guide\n  4   پشتیبان رمزگذاری‌شده          Backup\n  5   ورود دومرحله‌ای               2FA\n  0   خروج                          Exit\n\n  > '
+    read -r choice || exit 0
+    case "$choice" in 1|۱) access;; 2|۲) health || :;; 3|۳) guide;; 4|۴) /usr/bin/python3 -I -B /opt/pvnetwork-panel/recovery.py backup || :;; 5|۵) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/second_factor.py || :;; 0|۰|q|Q) exit;; *) printf '  عدد بین ۰ تا ۵ را وارد کنید.\n';; esac
+done

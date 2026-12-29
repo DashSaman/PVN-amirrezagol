@@ -1,5 +1,13 @@
 # پنل لینوکس PVNT، فهرست تونل‌ها و راهنمای انتخاب مسیر
 
+**[نصب تک‌خطی پنل رایگان پیوی نتورک](portable/README-FA.md)** · [English setup](portable/) · [مقایسهٔ ۵۵ پروژه](ECOSYSTEM-FA.md) · [امکانات هاشم Pro](HASHEM-FA.md)
+
+```bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/install.sh | sudo bash
+```
+
+این پنل Community پیش‌نمایش مستقل است و به‌صورت پیش‌فرض فقط روی میزبان مدیریت در دسترس است. از SSH برای باز کردن پنل استفاده کنید. هستهٔ امضاشدهٔ RC.16 بدون تغییر باقی می‌ماند.
+
 این افزونه برای **PVNT Easy Linux v1** است. نسخهٔ هسته، امضای انتشار و تنظیمات تونل‌های قبلی را تغییر نمی‌دهد. نصب‌کنندهٔ مستقل هسته در [راهنمای اصلی](../QUICKSTART-FA.md) توضیح داده شده است.
 
 [مقایسهٔ امکانات و طراحی با هاشم و معرفی سراب](COMPARISON-FA.md)
