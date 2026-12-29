@@ -45,14 +45,17 @@ def test_bundle(bundle,binary=None,shots=None):
                 assert payload['confirmed'] and payload['port']==23000
                 assert payload['revision']==('one' if ha['inputs'] else 'new')
                 opts=payload['options']
-                assert opts['strategy']=='latency' and opts['fast'] and opts['customer']=='آزمایش'
+                assert opts['strategy']=='latency' and opts['customer']=='آزمایش'
+                assert opts['mirror']==opts['protected']==(width in (390,1440))
+                assert opts['fast']!=opts['protected']
                 assert opts['hold']==45 and opts['limitMiB']==2048 and opts['budget']==24
                 assert opts['quietFrom']==opts['quietTo']==-1 and not opts['expires']
                 keys=payload['targets']
                 ha['inputs']=[dict(port=23000,country='DE',streams={keys[1]:2},open=2,
                                    targets=keys,revision='one',options=opts,selected=keys[1],
+                                   protected=opts['protected'],duplicates=24,migrations=2,readyStreams=2,interrupted=0,recoveryMs=34.5,
                                    lanes={k:dict(up=True,observed=1,ms=12+16*(1-i),bad=0) for i,k in enumerate(keys)},
-                                   changes=1,bytes=10485760,kernelBytes=8388608,
+                                   changes=1,bytes=10485760,kernelBytes=0 if opts['protected'] else 8388608,
                                    events=[dict(reason='faster',before=keys[0],after=keys[1],at=1797897600)])]
                 return route.fulfill(status=200,json=ha)
             if op=='ha-reorder':
@@ -69,7 +72,7 @@ def test_bundle(bundle,binary=None,shots=None):
         browser=tool.chromium.launch(headless=True,executable_path=binary,
                     args=['--no-proxy-server','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'])
         for width in (360,390,768,1440):
-            ha=dict(running=False,inputApi=1,laneApi=1,inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
+            ha=dict(running=False,inputApi=1,laneApi=1,protectCountry='DE',inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
                     targets={'port-'+str(r['port']):{k:r[k] for k in ('port','country','fresh','mode')} for r in example()['items'][0]['routes']})
             p=browser.new_page(viewport=dict(width=width,height=920),service_workers='block',reduced_motion='reduce')
             p.route('**/*',intercept)
@@ -95,7 +98,10 @@ def test_bundle(bundle,binary=None,shots=None):
             p.click('#closeDetail')
             switch_page(p,'links')
             p.click('[data-bind-new]')
-            assert p.locator('#pvStrategy option').count()==4
+            assert p.locator('#pvStrategy option').count()==5
+            p.select_option('#pvStrategy','sticky')
+            assert p.locator('[name=customer]').is_visible() and p.locator('[name=customer]').evaluate('el=>el.required')
+            p.click('#pvLimits summary')
             p.select_option('#pvStrategy','least')
             assert not p.locator('#pvRecovery').is_visible()
             p.select_option('#pvStrategy','latency')
@@ -108,6 +114,10 @@ def test_bundle(bundle,binary=None,shots=None):
             p.click('#pvLimits summary')
             p.click('#pvMore')
             p.select_option('[data-route-index="1"]','port-21002')
+            if width in (390,1440):
+                p.check('#pvProtect')
+                p.check('#pvMirror')
+                assert not p.locator('[name=fast]').is_visible()
             assert p.locator('#detail').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
             if shots and width in (390,1440):p.locator('#detail').screenshot(path=shots/f'input-{width}.png')
             p.check('#pvAgree');p.click('#pvInputForm [type=submit]')
@@ -116,6 +126,13 @@ def test_bundle(bundle,binary=None,shots=None):
             if shots and width in (390,1440):
                 p.wait_for_selector('#toast',state='hidden')
                 p.locator('.pvBindings').screenshot(path=shots/f'lanes-{width}.png')
+            p.click('[data-pv-clients]')
+            with p.expect_download() as save:p.click('[data-pv-config]')
+            import json
+            cfg=json.loads(save.value.path().read_text(encoding='utf-8'))
+            assert cfg==dict(format='pvnetwork-local-v1',host='127.0.0.1',port=23000,
+                             protocol='tcp' if width in (390,1440) else 'socks5',scope='panel-host',expires=None)
+            p.click('#closeDetail')
             p.click('[data-pv-history]')
             assert p.locator('.pvEvent strong').last.inner_text()=='تأخیر کمتر'
             with p.expect_download() as save:p.click('[data-pv-download]')
@@ -126,6 +143,7 @@ def test_bundle(bundle,binary=None,shots=None):
             p.click('#closeDetail')
             p.click('[data-bind-edit="23000"]')
             assert p.locator('#pvStrategy').input_value()=='latency'
+            assert p.locator('#pvProtect').is_checked()==p.locator('#pvMirror').is_checked()==(width in (390,1440))
             assert ha['inputs'][0]['targets']==['port-21001','port-21002']
             p.click('[data-swap="1"]')
             assert p.locator('[data-route-index="0"]').input_value()=='port-21002'

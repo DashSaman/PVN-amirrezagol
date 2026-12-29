@@ -57,7 +57,7 @@ class RoutingTests(unittest.TestCase):
         self.manager.catalog=Peers(self.items)
         self.sockets=[]
         self.free=[]
-        for port in range(23000,24000):
+        for port in range(23000,23400):
             with socket.socket() as test:
                 try:test.bind(('127.0.0.1',port))
                 except OSError:continue
@@ -244,10 +244,43 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(newer.metrics('a')['samples'],60)
         self.assertEqual(newer.metrics('a')['failed'],0)
 
+    def test_renew_does_not_rebind_reset_quota_or_duplicate_a_request(self):
+        row=self.assign(customer='Unit',expires=1,limitMiB=1)
+        b=self.manager.bindings[self.port]
+        b.account(7654,False)
+        self.connect(code=2)
+        args=dict(port=self.port,revision=row['revision'],days=30)
+        status=self.cmd('renew',**args)['inputs'][0]
+        self.assertAlmostEqual(status['options']['expires'],time.time()+30*86400,delta=2)
+        self.assertEqual(status['bytes'],7654)
+        self.assertIs(b,self.manager.bindings[self.port])
+        self.echo(self.connect(),b'a')
+        with self.assertRaises(engine.SetupError):self.cmd('renew',**args)
+        with self.assertRaises(engine.SetupError):self.cmd('renew',port=self.port,revision=status['revision'],days=366)
+
+    def test_customer_affinity_survives_reordering_and_recovers_after_hold(self):
+        with self.assertRaises(ingress.Refused):lanes.validate(dict(strategy='sticky'))
+        now=[0]
+        opts=lanes.validate(dict(strategy='sticky',customer='Lab',hold=5))
+        initial=lanes.Policy(('a','b','c'),opts,lambda:now[0])
+        alternate=lanes.Policy(('c','a','b'),opts)
+        order=initial.order({})
+        self.assertEqual(order,alternate.order({'a':2,'b':1}))
+        first=order[0]
+        initial.observe(first,None,True)
+        initial.choose()
+        self.assertEqual(initial.order({}),order[1:])
+        initial.observe(first,20)
+        initial.observe(first,20)
+        initial.choose()
+        self.assertEqual(initial.active,order[1])
+        now[0]+=6
+        initial.choose()
+        self.assertEqual(initial.active,first)
     def test_invalid_options(self):
         for opt in [dict(strategy='pro'),dict(quietTo=22),dict(quietFrom=0,quietTo=0),
                     dict(maxOpen=True),dict(hold=-1),dict(fast=1),dict(customer='<html>'),
-                    dict(limitMiB=-1),dict(role='owner'),dict(rateKiB=2**31)]:
+                    dict(limitMiB=-1),dict(mirror=True),dict(protected='on'),dict(role='owner'),dict(rateKiB=2**31)]:
             with self.assertRaises(engine.SetupError):self.assign(**opt)
 
     def test_plan_enrollment_needs_review_country_and_no_dependents_on_removal(self):

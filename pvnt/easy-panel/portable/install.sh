@@ -15,9 +15,9 @@ main() {
     trap 'rm -f -- "$work/panel.zip" "$work/apt-plan"; rmdir -- "$work"' EXIT
     curl -q --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location \
         --max-time 90 --max-filesize 1048576 \
-        'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/panel.zip' \
+        'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/continuity-20261230/pvnt/easy-panel/portable/panel.zip' \
         -o "$work/panel.zip"
-    printf '%s  %s\n' '2399765f387164a88ad08aba013dec3b23fbc6028d6bd0d408978e81e7054cf7' "$work/panel.zip" | sha256sum --check --status || {
+    printf '%s  %s\n' 'fc290234bfd8d3e592f555aeada67a229e85a5bda3575e0dfe8cb05b99fca3b2' "$work/panel.zip" | sha256sum --check --status || {
         printf 'Package checksum mismatch. Installation stopped.\n' >&2; return 1;
     }
     if ! /usr/bin/python3 -I -B -c 'import cryptography,bcrypt,_cffi_backend' 2>/dev/null || ! command -v ss >/dev/null || ! command -v ip >/dev/null; then

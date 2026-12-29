@@ -1,4 +1,5 @@
 """Independent loopback SOCKS5 inputs. No route, systemd or firewall mutations."""
+import asyncio
 import contextlib
 import hashlib
 import json
@@ -70,9 +71,21 @@ def handshake(port,verify):
         sock.close()
         raise
 
+def protected_profile():
+    try:
+        import resume
+    except ModuleNotFoundError as e:
+        if e.name=='resume':return None
+        raise
+    return resume.current()
+
 class Forward(socketserver.BaseRequestHandler):
     def handle(self):
         local=self.request
+        owner=self.server.owner
+        if owner.profile is not None:
+            self.protect(owner,local)
+            return
         local.settimeout(8)
         version,n=exact(local,2)
         if version!=5 or not n or 0 not in exact(local,n):
@@ -95,6 +108,53 @@ class Forward(socketserver.BaseRequestHandler):
             self.forward(local,owner,policy,cc,keys,head)
         finally:
             with owner.admission:owner.admitted-=1
+
+    def protect(self,owner,local):
+        import resume
+        with owner.admission:
+            if owner.blocked() or not owner.manager.protected_limit.acquire(False):return
+            policy=owner.policy
+            cc=owner.country
+            keys=policy.order(owner.opened)
+            keys+= [k for k in policy.keys if k not in keys]
+            owner.admitted+=1
+            for key in keys:owner.reserved[key]=owner.reserved.get(key,0)+1
+        active=None
+        ready=False
+        def count(key,step):
+            owner.opened[key]=owner.opened.get(key,0)+step
+            if not owner.opened[key]:del owner.opened[key]
+        def event(kind,value,other=None):
+            nonlocal active,ready
+            with owner.admission:
+                if kind=='bytes':owner.total+=value
+                elif kind=='duplicate':owner.duplicates+=1
+                elif kind=='ready':
+                    owner.redundant+=int(value>=2)-int(ready)
+                    ready=value>=2
+                elif kind=='recovery':
+                    owner.last_recovery=value
+                elif kind in ('active','switch'):
+                    if active is not None:count(active,-1)
+                    if kind=='switch':
+                        owner.migrations+=1
+                        owner.recent.appendleft(dict(at=int(time.time()),before=value,after=other,reason='resume'))
+                    active=other if kind=='switch' else value
+                    count(active,1)
+        try:
+            client=resume.Client(owner.profile,lambda k:owner.manager.open_target(k,cc),keys,event,policy.options['rateKiB'],policy.options['mirror'])
+            asyncio.run(client.run(local.dup()))
+        except Exception:
+            with owner.admission:owner.interrupted+=1
+        finally:
+            with owner.admission:
+                if active is not None:count(active,-1)
+                if ready:owner.redundant-=1
+                owner.admitted-=1
+                for key in keys:
+                    owner.reserved[key]-=1
+                    if not owner.reserved[key]:del owner.reserved[key]
+                owner.manager.protected_limit.release()
 
     def forward(self,local,owner,policy,cc,keys,head):
         for key in keys:
@@ -123,8 +183,14 @@ class Forward(socketserver.BaseRequestHandler):
         local.sendall(b'\x05\x03\x00\x01'+bytes(6))
 
 class Binding:
-    def __init__(self,manager,port,keys,country,options):
+    def __init__(self,manager,port,keys,country,options,profile=None):
+        from collections import deque
         self.manager=manager
+        self.profile=profile
+        self.recent=deque(maxlen=32)
+        self.reserved={}
+        self.redundant=self.migrations=self.duplicates=self.interrupted=0
+        self.last_recovery=None
         self.draining=False
         self.limit=manager.limit
         self.handling=self.admitted=0
@@ -170,9 +236,14 @@ class Binding:
 
     def snapshot(self):
         with self.admission:
+            report=self.policy.report()
+            report['events']=sorted(report['events']+list(self.recent),key=lambda e:-e['at'])[:32]
             return dict(port=self.port,targets=list(self.keys),country=self.country,revision=self.rev,
+                        protected=self.profile is not None,readyStreams=self.redundant,
+                        migrations=self.migrations,duplicates=self.duplicates,interrupted=self.interrupted,
+                        recoveryMs=self.last_recovery,
                         streams=dict(self.opened),open=self.handling,bytes=self.total,kernelBytes=self.fast_bytes,
-                        blocked=self.blocked(),**self.policy.report())
+                        blocked=self.blocked(),**report)
 
     def remove(self):
         with self.admission:
@@ -192,11 +263,17 @@ class Manager(hubs.Manager):
         self.poller=None
         self.stop_sampling=threading.Event()
         self.limit=threading.BoundedSemaphore(20)
+        self.protected_limit=threading.BoundedSemaphore(6)
 
     def available(self,force=False):
         result={}
         for key,row in self.catalog.read(force).items():
             result[key]={k:row[k] for k in ('port','country','mode','fresh')}
+        try:profile=protected_profile()
+        except Exception:profile=None
+        if profile:
+            for key,port in profile.forwards.items():
+                result[key]=dict(port=port,country=profile.country,mode='forward',fresh=True,label=profile.labels.get(key,''))
         for key,member in list(self.sources.items()):
             link=member.client.get_transport()
             result[key]=dict(port=member.port,country=member.country,mode='plan',fresh=bool(link and link.is_active()))
@@ -239,7 +316,7 @@ class Manager(hubs.Manager):
                     'طرح قبلی هنوز فعال است یا هویت میزبان تغییر کرده است.')
             for b in self.bindings.values():
                 with b.admission:
-                    require(not b.opened.get(key),'برای اتصال مجدد منتظر پایان نشست‌های این مسیر بمانید.')
+                    require(not b.opened.get(key) and not b.reserved.get(key),'برای اتصال مجدد منتظر پایان نشست‌های این مسیر بمانید.')
         else:
             require(len(self.sources)<8,'ظرفیت مسیرهای ثبت‌شده تکمیل است.')
         country=pair.test_existing()['country']
@@ -259,14 +336,19 @@ class Manager(hubs.Manager):
                 'طرح در دسترس نیست.')
         for b in self.bindings.values():
             with b.admission:
-                require(key not in b.keys and not b.opened.get(key),'ابتدا وابستگی ورودی را بردارید و منتظر پایان نشست‌های باز بمانید.')
+                require(key not in b.keys and not b.opened.get(key) and not b.reserved.get(key),'ابتدا وابستگی ورودی را بردارید و منتظر پایان نشست‌های باز بمانید.')
         self.sources.pop(key).close()
         return self.status()
 
     def measure(self,key,country):
         start=time.monotonic()
         try:
-            if key.startswith('plan-'):
+            if key.startswith('forward-'):
+                import resume
+                profile=protected_profile()
+                if not profile or profile.country!=country or key not in profile.forwards:return None
+                if not all(asyncio.run(resume.Client(profile,None,[key]).check())):return None
+            elif key.startswith('plan-'):
                 member=self.sources[key]
                 if member.country!=country or not member.probe():return None
             else:
@@ -296,6 +378,13 @@ class Manager(hubs.Manager):
                         self.poller=None
                         return
                 self.sample(pool)
+                # The optional outbound adapter cannot block data or path monitoring.
+                try:
+                    import alerts
+                    if alerts.status()!='off':
+                        with self.sampling:current=self.sample_set
+                        alerts.watch.poll([b.snapshot() for b,_ in current if not b.draining])
+                except Exception:pass
 
     def sync_sampling(self):
         with self.sampling:
@@ -319,7 +408,27 @@ class Manager(hubs.Manager):
         result['inputs']=[self.bindings[p].snapshot() for p in sorted(self.bindings)]
         result['inputApi']=1
         result['laneApi']=1
+        try:
+            profile=protected_profile()
+            result['protectCountry']=profile.country if profile else ''
+        except Exception:result['protectError']=True
         return result
+
+    def renew(self,data):
+        port,days=data.get('port'),data.get('days')
+        require(data.get('confirmed') is True and type(port) is int and
+                type(days) is int and 1<=days<=365,'مدت تمدید بین یک تا ۳۶۵ روز است.')
+        entry=self.bindings.get(port)
+        require(entry is not None,'این ورودی فعال نیست.')
+        with entry.admission:
+            require(data.get('revision')==entry.rev,'این ورودی تغییر کرده است. وضعیت را بازخوانی کنید.')
+            policy=entry.policy
+            require(bool(policy.options['customer']) and policy.options['expires']>0,
+                    'تمدید فقط برای مشتری دارای تاریخ انقضا فعال است.')
+            expiry=max(int(time.time()),policy.options['expires'])+days*86400
+            policy.options=lanes.validate(dict(policy.options,expires=expiry))
+            entry.rev=secrets.token_hex(12)
+        return self.status()
 
     def assign(self,data,remove=False):
         port=data.get('port')
@@ -344,13 +453,26 @@ class Manager(hubs.Manager):
         require(all(allowed[k]['country']==cc for k in keys) and (not entry or entry.country==cc),
                 'کشور ورودی و همهٔ مسیرهای پشتیبان باید یکسان بماند.')
         options=lanes.validate(data.get('options',entry.policy.options if entry else {}))
+        require(options['protected'] or not any(k.startswith('forward-') for k in keys),
+                'پورت رله فقط برای ورودی دارای حفظ نشست مجاز است.')
         for key in keys:
             if key.startswith('plan-'):
                 require(self.measure(key,cc) is not None,'سلامت طرح تأیید نشد. هیچ ورودی تغییر نکرد.')
+        require(not entry or options['protected']==bool(entry.profile),
+                'نوع ورودی فعال قابل تغییر نیست. یک ورودی مستقل دیگر بسازید.')
+        profile=None
+        if options['protected']:
+            import resume
+            profile=entry.profile if entry else protected_profile()
+            require(profile and profile.country==cc and len(keys)>=2,
+                    'پروفایل رلهٔ هم‌کشور و دست‌کم دو تونل مستقل لازم است.')
+            client=resume.Client(profile,lambda k:self.open_target(k,cc),keys)
+            require(all(asyncio.run(client.check())),
+                    'هر مسیر باید با هویت دوطرفه به همان رله برسد. ورودی تغییر نکرد.')
         if entry:entry.change(keys,cc,options)
         else:
             require(len(self.bindings)<LIMIT,'سقف ورودی‌های این پنل پر است.')
-            self.bindings[port]=Binding(self,port,keys,cc,options)
+            self.bindings[port]=Binding(self,port,keys,cc,options,profile)
         self.sync_sampling()
         return self.status()
 
@@ -375,6 +497,7 @@ class Manager(hubs.Manager):
     def handle(self,op,data,wizard):
         import engine
         try:
+            if op=='ha-renew':return self.renew(data)
             if op=='ha-attach':return self.attach(wizard,data)
             if op=='ha-detach':return self.detach(data)
             if op in ('ha-bind','ha-unbind'):
@@ -388,7 +511,7 @@ class Manager(hubs.Manager):
                 self.waiting[:]=[self.waiting[old.index(host)] for host in requested]
                 return self.status()
             if op=='ha-stop':
-                require(not any('iran-auto' in x.keys for x in self.bindings.values()),
+                require(not any('iran-auto' in x.keys or x.reserved.get('iran-auto') for x in self.bindings.values()),
                         'ابتدا وابستگی ورودی‌های مستقل به این کلاستر را بردارید.')
                 require(data.get('confirmed') is True,'توقف را تأیید کنید.')
                 if self.runtime:

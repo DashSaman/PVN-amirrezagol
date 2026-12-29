@@ -86,3 +86,16 @@
 .pvLane span,.pvLane bdi{min-width:0}
 #detail:has(.pvLanePolicy){width:min(580px,96vw)}
 @media(max-width:560px){.pvTarget{display:grid;grid-template-columns:minmax(0,1fr) 42px 42px;gap:7px}.pvTarget:has(button) label{grid-column:1/-1}.pvTarget:not(:has(button)) label{grid-column:1/-1}.pvTarget [data-swap]{grid-column:2}.pvTarget button{height:40px;width:40px}.pvTarget select{font-size:14px}}
+
+.pvProtectBox,.pvStreamState{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;line-height:1.9}
+.pvProtectBox:has(input:checked){border-color:var(--accent)}
+.pvProtectBox .pvFine,.pvProtectBox details{margin-top:6px;font-size:12px}.pvProtectBox summary{cursor:pointer;color:var(--accent)}
+.pvStreamState{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}.pvStreamState strong{color:var(--accent)}
+.pvLanePolicy label.check[hidden]{display:none}
+
+.pvProtectBox [hidden]{display:none!important}.pvProtectBox .check{align-items:flex-start}.pvProtectBox .check input{flex-shrink:0;margin-top:4px}#pvMirrorBox{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+
+.pvAlerts,.pvCustomersBar{display:flex;align-items:center;gap:8px 18px;font-size:13px;flex-wrap:wrap;margin:12px 0}
+.pvAlerts{padding:10px 12px;border:1px solid var(--line);border-inline-start:3px solid #e8a153;border-radius:10px}
+.pvCustomer{font-size:13px;line-height:2;overflow-wrap:anywhere;min-width:0}.pvCustomer progress{display:block;width:100%;accent-color:var(--accent)}
+.pvCustomer .pvEditorActions{justify-content:flex-start;align-items:end;margin-top:12px}.pvCustomer label{width:88px}.pvCustomer button{min-height:44px}

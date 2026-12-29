@@ -8,18 +8,19 @@ function bindingLink(row){
   return `<button type="button" class="secondary pvLink" data-bind-target="${key}">${icon('link')}استفاده در ورودی جدید</button>`;
 }
 function targetName(t){
-  return !t?'خارج از دسترس':(t.mode==='iran-auto'?'کلاستر ایران':labelCountry(t.country)+' · '+(t.mode==='plan'?'طرح تأییدشده':choiceTitle(t.mode)))+' · '+t.port;
+  return t?.mode==='forward'?(t.label||'پورت رله')+' · '+t.port:!t?'خارج از دسترس':(t.mode==='iran-auto'?'کلاستر ایران':labelCountry(t.country)+' · '+(t.mode==='plan'?'طرح تأییدشده':choiceTitle(t.mode)))+' · '+t.port;
 }
 const pvModes={
   priority:['اولویت و پشتیبان','تا وقتی مسیر اصلی سالم است، اتصال تازه از آن می‌گذرد.'],
   latency:['کمترین تأخیر','وقتی مسیر دیگری به‌اندازهٔ کافی سریع‌تر و پایدار باشد، انتخاب می‌شود.'],
   least:['کمترین اتصال','مسیر سالمی که در این ورودی اتصال باز کمتری دارد انتخاب می‌شود.'],
+  sticky:['مسیر ثابت مشتری','با نام یکسان و مجموعهٔ تونل‌های یکسان، یک مسیر ثابت انتخاب می‌شود. در خرابی به پشتیبان می‌رویم و پس از پایداری برمی‌گردیم.'],
   spread:['توزیع نوبتی','هر اتصال تازه به نوبت از یکی از مسیرهای سالم می‌گذرد.']
 };
 const pvNum=x=>Number(x).toLocaleString('fa-IR',{maximumFractionDigits:2});
 const pvVolume=x=>x>=1048576?pvNum(x/1048576)+' MiB':x>=1024?pvNum(x/1024)+' KiB':pvNum(x)+' B';
 const pvAt=ts=>new Date(ts*1000).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-const pvReason={outage:'اختلال مسیر',available:'بازگشت ارتباط',preferred:'بازگشت به اولویت بالاتر',faster:'تأخیر کمتر'};
+const pvReason={resume:'انتقال نشست باز',outage:'اختلال مسیر',available:'بازگشت ارتباط',preferred:'بازگشت به اولویت بالاتر',faster:'تأخیر کمتر'};
 const pvBlock={volume:'پایان حجم',concurrency:'تکمیل ظرفیت',expired:'پایان اعتبار'};
 function pvRouteTitle(k){
   return k?targetName(hubState.targets[k])+(k.startsWith('plan-')?' · '+k.slice(5):''):'بدون مسیر';
@@ -46,7 +47,9 @@ function pvRouteOptions(row){
 }
 function pvInputOptions(form){
   const out=Object.fromEntries(new FormData(form));
-  out.fast=form.elements.fast.checked;
+  out.protected=!!$('pvProtect')?.checked;
+  out.mirror=out.protected&&!!$('pvMirror')?.checked;
+  out.fast=!out.protected&&form.elements.fast.checked;
   out.expires=out.expiry?Math.floor(new Date(out.expiry).getTime()/1000):0;
   delete out.expiry;
   for(const key of ['maxOpen','limitMiB','rateKiB','hold','margin','budget','quietFrom','quietTo'])out[key]=Number(out[key]);
@@ -60,6 +63,9 @@ function pvLaneReport(row){
     <div class="pvLaneTitle"><bdi>127.0.0.1:${row.port}</bdi>${o.customer?`<strong>${esc(o.customer)}</strong>`:''}
     <span>${pvModes[o.strategy][0]}</span><span class="${row.blocked?'uncertain':'ok'}">${desc}</span>
     <button class="secondary" type="button" data-bind-edit="${row.port}">انتخاب تونل</button></div>
+    ${row.protected?`<div class="pvStreamState"><strong>${o.mirror?'دو مسیر هم‌زمان':'پشتیبان گرم'} · TCP / mTLS</strong><span>${fa(row.readyStreams)} از ${fa(row.open)} با پشتیبان آماده</span>
+      <span>${fa(row.migrations)} انتقال نشست</span><span>${fa(row.interrupted)} وقفهٔ ناموفق</span>
+      ${row.recoveryMs==null?'':`<span>تأیید پس از تغییر · <bdi>${pvNum(row.recoveryMs)} ms</bdi></span>`}</div>`:''}
     ${row.targets.map((k,i)=>{
       const r=row.lanes[k],n=row.streams[k]||0;
       const state=!r.observed?'در انتظار سنجش':!r.up?'خارج از دسترس':r.bad?'در حال بررسی':row.selected===k?'منتخب':'سالم';
@@ -69,7 +75,7 @@ function pvLaneReport(row){
         <bdi title="زمان بررسی سلامت مسیر">${r.ms==null?'—':pvNum(r.ms)+' ms'}</bdi><span>${fa(n)} اتصال</span></div>`;
     }).join('')}
     <div class="pvLaneFoot"><span>ترافیک <bdi>${pvVolume(row.bytes)}</bdi>${o.limitMiB?' از '+pvNum(o.limitMiB)+' MiB':''}</span>
-    <span>سهم هسته <bdi>${pvVolume(row.kernelBytes)}</bdi></span><span>${fa(row.changes)} جابه‌جایی</span>
+    <span>${row.protected?'قطعهٔ تکراری حذف‌شده '+fa(row.duplicates||0):'سهم هسته <bdi>'+pvVolume(row.kernelBytes)+'</bdi>'}</span><span>${fa(row.changes)} تغییر مسیر ورودی</span>
     ${o.expires?`<span>اعتبار تا ${new Date(o.expires*1000).toLocaleString('fa-IR')}</span>`:''}
     <button class="plain" type="button" data-pv-history="${row.port}">${event?pvReason[event.reason]+' · '+pvAt(event.at)+' · ':''}سنجش و تاریخچه</button></div>
     </article>`;
@@ -84,12 +90,43 @@ $('pvAttach').onclick=()=>run('در حال بررسی تونل و کشور خر�
   hubState=await direct('ha-attach',{confirmed:true,confirmation:reviewData.confirmation});
   reviewData=null;ticket='';$('setup').close();page='links';render();
 });
+function pvWatch(items){
+  const flags=[];
+  for(const row of items){
+    const paths=Object.values(row.lanes||{});
+    let warning='';
+    if(row.blocked)warning=pvBlock[row.blocked];
+    else if(paths.length&&!paths.some(p=>p.up))warning='همهٔ مسیرها قطع‌اند';
+    else if(row.protected&&row.open>row.readyStreams)warning='بعضی نشست‌ها پشتیبان آماده ندارند';
+    else if(paths.some(p=>!p.up))warning='برخی مسیرها از دسترس خارج‌اند';
+    else if(row.options?.expires&&row.options.expires-Date.now()/1000<259200)warning='کمتر از سه روز تا انقضا';
+    else if(row.options?.limitMiB&&row.bytes>=.9*row.options.limitMiB*1048576)warning='مصرف بالای ۹۰ درصد';
+    if(warning)flags.push(`<span>ورودی ${fa(row.port)} · ${warning}</span>`);
+  }
+  return flags.length?`<div class="pvAlerts" role="status"><strong>نیاز به بررسی</strong>${flags.join('')}</div>`:'';
+}
+function pvClientRows(){
+  const rows=hubState.inputs.filter(x=>x.options?.customer).sort((a,b)=>(a.options.expires||Infinity)-(b.options.expires||Infinity));
+  modal('مشتریان و اعتبار ورودی‌ها',`<div class="pvEditor"><p class="pvFine">هر ردیف یک ورودی است. تمدید، مصرف را صفر نمی‌کند. فایل اتصال فقط روی میزبان پنل قابل استفاده است.</p>
+    ${rows.map(row=>{
+      const o=row.options;
+      return `<div class="pvEvent pvCustomer"><strong>${esc(o.customer)}</strong> · <bdi>127.0.0.1:${row.port}</bdi>
+        <p>${o.expires?new Date(o.expires*1000).toLocaleString('fa-IR'):'بدون انقضا'} · ${row.blocked?pvBlock[row.blocked]:'مجاز'}</p>
+        <span>مصرف <bdi>${pvVolume(row.bytes)}</bdi> ${o.limitMiB?' از '+pvNum(o.limitMiB)+' MiB':''} · ${fa(row.open)} اتصال</span>
+        ${o.limitMiB?`<progress max="100" value="${Math.min(100,row.bytes/1048576/o.limitMiB*100)}" aria-label="درصد مصرف"></progress>`:''}
+        <div class="pvEditorActions">${o.expires?`<label>روز تمدید<input type="number" id="pvDays${row.port}" dir="ltr" min="1" max="365" value="30"></label><button class="secondary" data-pv-renew="${row.port}" data-revision="${esc(row.revision)}">تمدید</button>`:''}
+        <button class="plain" data-pv-config="${row.port}">فایل اتصال محلی</button></div></div>`;
+    }).join('')||'<p>هنگام ویرایش ورودی، در بخش «مشتری، حجم و سرعت» نام مشتری را ثبت کنید.</p>'}
+    </div>`);
+}
 function bindingList(){
   if(!session||!flowAvailable())return '';
   const items=hubState.inputs||[];
   const enabled=flowTargets().some(([,x])=>x.fresh);
   return `<section class="block pvBindings"><div class="blockHead"><h2>${icon('link')} ورودی‌های مستقل</h2>
     <button class="primary push" type="button" data-bind-new ${enabled?'':'disabled'}>${icon('plus')}افزودن ورودی</button></div>
+    ${items.length?`<div class="pvCustomersBar"><button type="button" class="secondary" data-pv-clients>مشتریان و تمدید</button><small>${fa(items.reduce((sum,row)=>sum+row.open,0))} اتصال باز</small></div>`:''}
+    ${pvWatch(items)}
     ${pvSources()}
     ${items.map(row=>row.options?pvLaneReport(row):`<div class="pvBinding"><div><small>پورت ورودی · SOCKS5</small><bdi>127.0.0.1:${row.port}</bdi></div>
       <div class="pvBindingPath">${row.targets.map((k,i)=>`<span class="${hubState.targets[k]?.fresh?'ok':'uncertain'}">${i?'پشتیبان '+fa(i):'اصلی'} · <bdi>${esc(targetName(hubState.targets[k]))}</bdi>${row.streams[k]?' · '+fa(row.streams[k])+' اتصال':''}</span>`).join('')}</div>
@@ -103,26 +140,53 @@ function bindingEditor(row,first){
   while(busy.has(port)&&port<23999)port++;
   let keys=row?[...row.targets]:[first||targets.find(([,t])=>t.fresh)?.[0]||''];
   const version=row?row.revision:'new';
+  const protectDefault=!!row?.protected||(!row&&hubState.targets[keys[0]]?.mode==='forward');
+  const permitted=t=>$('pvProtect')?.checked?t.country===hubState.protectCountry:t.mode!=='forward';
   const choices=(i,keep)=>{
     const cc=row?.country||hubState.targets[keys[0]]?.country;
-    const available=targets.filter(([key,t])=>t.fresh&&(!i&&!row||t.country===cc)&&(!keep||key===keys[i]||!keys.includes(key)));
+    const available=targets.filter(([key,t])=>permitted(t)&&t.fresh&&(!i&&!row||t.country===cc)&&(!keep||key===keys[i]||!keys.includes(key)));
     return `<option value="">${i?'انتخاب پشتیبان':'انتخاب مسیر اصلی'}</option>`+available.map(([key,t])=>`<option value="${esc(key)}" ${key===keys[i]?'selected':''}>${esc(pvRouteTitle(key))}</option>`).join('');
   };
   modal(row?'انتخاب تونل ورودی '+row.port:'افزودن ورودی مستقل',`<form id="pvInputForm" class="pvEditor">
     <label>پورت محلی جدید · ۲۳۰۰۰ تا ۲۳۹۹۹<input dir="ltr" id="pvListen" inputmode="numeric" required value="${row?.port||port}" ${row?'readonly':''}></label>
+    <section class="pvProtectBox"><label class="check"><input type="checkbox" id="pvProtect" ${protectDefault?'checked':''} ${row||!hubState.protectCountry?'disabled':''}>حفظ نشست باز هنگام قطع تونل</label>
+      <p class="pvFine" id="pvProtectNote"></p>
+      <label id="pvMirrorBox" class="check" hidden><input type="checkbox" id="pvMirror" ${row?.options?.mirror?'checked':''}>ارسال هم‌زمان از دو مسیر برای کاهش مکث</label>
+      <p id="pvMirrorHint" class="pvFine" hidden>هر دو مسیر دادهٔ کامل را می‌فرستند. رله تکرار را حذف می‌کند. مصرف شبکه می‌تواند دو برابر شود. فقط برای اتصال‌های جدید.</p>
+      ${hubState.protectCountry?'':`<details><summary>آماده‌سازی رلهٔ مشترک</summary><p class="pvFine">روی میزبان مدیریت، راهنمای <bdi>pvnetwork protect --help</bdi> را ببینید. دو تونل مستقل باید به یک رلهٔ دارای هویت معتبر برسند. این قابلیت روی اتصال‌های قبلی اعمال نمی‌شود.</p></details>`}
+    </section>
     <div id="pvTargets"></div>
     <button id="pvMore" type="button" class="plain">${icon('plus')}افزودن پشتیبان</button>
     ${pvRouteOptions(row)}
-    <p class="pvFine">فقط SOCKS5 روی خود میزبان پنل. تعویض مسیر برای اتصال‌های تازه است. هیچ پورت قبلی یا قاعدهٔ Xray تغییر نمی‌کند.</p>
+    <p class="pvFine">این پورت فقط روی میزبان پنل است. هیچ پورت قبلی یا قاعدهٔ Xray تغییر نمی‌کند.</p>
     <label class="check"><input id="pvAgree" type="checkbox" required>انتخاب تونل برای اتصال‌های جدید این ورودی را تأیید می‌کنم.</label>
     <p id="pvInputError" role="alert" hidden></p>
     <div class="pvEditorActions"><button type="submit" class="primary">${row?'اعمال انتخاب':'ساخت ورودی'}</button>
     ${row?`<button type="button" class="plain" id="pvRemoveInput" ${row.open?'disabled':''}>حذف همین ورودی</button>`:''}</div></form>`);
   const form=$('pvInputForm'),alert=$('pvInputError');
+  function protectNote(){
+    const active=$('pvProtect').checked;
+    $('pvProtectNote').textContent=active?
+      'ورودی TCP برای یک سرویس ثابت در رلهٔ '+labelCountry(hubState.protectCountry||row.country)+' است. دو مسیر هم‌کشور لازم است. خرابی خود رله می‌تواند اتصال را قطع کند.':
+      (hubState.protectError?'پروفایل رله نامعتبر است. ':!hubState.protectCountry?'هنوز رله‌ای ثبت نشده است. ':'')+'حالت عادی SOCKS5 فقط مسیر اتصال‌های جدید را عوض می‌کند.';
+    $('pvMirrorBox').hidden=$('pvMirrorHint').hidden=!active;
+    if(form.elements.fast){
+      form.elements.fast.disabled=active;
+      form.elements.fast.closest('label').hidden=active;
+      form.elements.fast.closest('label').nextElementSibling.hidden=active;
+    }
+  }
+  $('pvProtect').onchange=()=>{
+    protectNote();
+    keys=keys.filter(k=>hubState.targets[k]&&permitted(hubState.targets[k]));
+    if(!keys.length)keys=[targets.find(([,t])=>t.fresh&&permitted(t))?.[0]||''];
+    draw();
+  };
+  protectNote();
   function draw(){
     $('pvTargets').innerHTML=keys.map((key,i)=>`<div class="pvTarget"><label>${i?'پشتیبان '+fa(i):'تونل اصلی'}<select data-route-index="${i}" required>${choices(i,true)}</select></label>
       ${i?`<button type="button" class="square" title="انتخاب به عنوان اصلی" aria-label="اصلی کردن پشتیبان ${fa(i)}" data-swap="${i}" ${key?'':'disabled'}>↑</button><button type="button" class="square" aria-label="حذف پشتیبان ${fa(i)}" data-drop="${i}">×</button>`:''}</div>`).join('');
-    $('pvMore').hidden=keys.length>=(hubState.laneApi?8:4)||!keys[0]||keys.some(k=>!k)||!targets.some(([k,t])=>t.fresh&&!keys.includes(k)&&t.country===hubState.targets[keys[0]]?.country);
+    $('pvMore').hidden=keys.length>=(hubState.laneApi?8:4)||!keys[0]||keys.some(k=>!k)||!targets.some(([k,t])=>permitted(t)&&t.fresh&&!keys.includes(k)&&t.country===hubState.targets[keys[0]]?.country);
     $('pvAgree').checked=false;
   }
   draw();
@@ -130,6 +194,8 @@ function bindingEditor(row,first){
     const update=()=>{
       const mode=$('pvStrategy').value;
       $('pvHint').textContent=pvModes[mode][1];
+      form.elements.customer.required=mode==='sticky';
+      if(mode==='sticky'&&!form.elements.customer.value)$('pvLimits').open=true;
       $('pvRecovery').hidden=['least','spread'].includes(mode);
       form.elements.margin.closest('label').hidden=mode!=='latency';
     };
@@ -160,7 +226,12 @@ function bindingEditor(row,first){
     const n=Number(value);
     if(!/^23[0-9]{3}$/.test(value)){alert.hidden=false;alert.textContent='پورت بین ۲۳۰۰۰ و ۲۳۹۹۹ لازم است.';return}
     const data={port:n,targets:keys.slice(),revision:version,confirmed:true};
-    if(!remove&&hubState.laneApi)data.options=pvInputOptions(form);
+    if(!remove&&hubState.laneApi){
+      data.options=pvInputOptions(form);
+      if(data.options.protected&&(keys.length<2||keys.some(k=>hubState.targets[k]?.country!==hubState.protectCountry))){
+        alert.textContent='دو مسیر یا بیشتر از کشور رله انتخاب کنید.';alert.hidden=false;return;
+      }
+    }
     saving=true;hubBusy=true;form.setAttribute('inert','');
     try{
       const answer=await direct(remove?'ha-unbind':'ha-bind',data);
@@ -212,6 +283,24 @@ document.addEventListener('click',e=>{
     hosts.unshift(...hosts.splice(Number(b.dataset.promote),1));
     hubAction('ha-reorder',{before,hosts,confirmed:true});
   }
+  if(b.hasAttribute('data-pv-clients'))pvClientRows();
+  if(b.dataset.pvRenew){
+    const port=Number(b.dataset.pvRenew),field=$('pvDays'+port);
+    if(!field.reportValidity()||!field.value)return;
+    const days=field.valueAsNumber;
+    if(confirm('اعتبار ورودی '+fa(port)+' به مدت '+fa(days)+' روز تمدید شود؟')){
+      $('detail').close();
+      hubAction('ha-renew',{port,days,revision:b.dataset.revision,confirmed:true});
+    }
+  }
+  if(b.dataset.pvConfig){
+    const row=hubState.inputs.find(x=>x.port===Number(b.dataset.pvConfig));
+    if(!row)return;
+    const item={format:'pvnetwork-local-v1',host:'127.0.0.1',port:row.port,protocol:row.protected?'tcp':'socks5',scope:'panel-host',expires:row.options.expires||null};
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(item,null,2)],{type:'application/json'}));
+    link.download='pvnetwork-local-'+row.port+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  }
   if(b.hasAttribute('data-pv-plans')){
     modal('انتخاب طرح تونل',`<div class="pvEditor"><p>یک طرح فعال را باز کنید. پس از تأیید هویت، گزینهٔ «افزودن به مسیرهای قابل انتخاب» را بزنید.</p>
     ${plans.map(p=>`<button class="secondary" data-pv-resume="${esc(p.id)}"><bdi>${esc(p.topology.sites.edge.host)} · ${esc(p.id)}</bdi> بررسی طرح</button>`).join('')}
@@ -236,7 +325,7 @@ document.addEventListener('click',e=>{
     const row=hubState.inputs.find(x=>x.port===Number(b.dataset.pvDownload));
     if(!row)return;
     const index=k=>row.targets.includes(k)?row.targets.indexOf(k)+1:null;
-    const report={at:new Date().toISOString(),strategy:row.options.strategy,country:row.country,bytes:row.bytes,kernelBytes:row.kernelBytes,open:row.open,changes:row.changes,
+    const report={at:new Date().toISOString(),protected:!!row.protected,migrations:row.migrations,ready:row.readyStreams,interrupted:row.interrupted,recoveryMs:row.recoveryMs,strategy:row.options.strategy,country:row.country,bytes:row.bytes,kernelBytes:row.kernelBytes,open:row.open,changes:row.changes,
       paths:row.targets.map(k=>({index:index(k),...row.lanes[k]})),
       events:row.events.map(e=>({at:e.at,reason:e.reason,from:index(e.before),to:index(e.after)}))};
     const link=document.createElement('a');

@@ -46,7 +46,10 @@ class CommunityTests(unittest.TestCase):
             result=continuity.run()
             self.assertTrue(result['verified'])
             self.assertEqual(result['scope'],'loopback')
-            self.assertEqual(result['eachWay'],49152)
+            self.assertEqual(result['eachWay'],196608)
+            self.assertEqual(result['backendConnections'],1)
+            self.assertEqual(result['ackTestBytes'],49152)
+            self.assertTrue(result['mutualTLS'])
             self.assertEqual(result['switches'],2)
             self.assertEqual(result['duplicatesSuppressed'],2)
             self.assertIsNone(continuity.run())
@@ -108,6 +111,50 @@ class CommunityTests(unittest.TestCase):
         finally:
             if old is None:del os.environ['STATE_DIRECTORY']
             else:os.environ['STATE_DIRECTORY']=old
+    def test_aggregate_alerts_off_until_enrolled_and_rate_limited(self):
+        from unittest.mock import patch
+        import alerts,linux_support
+        cfg=self.root/'alerts.sealed'
+        row=dict(lanes={'a':dict(up=False),'b':dict(up=True)},protected=True,
+                 open=1,readyStreams=0,blocked='expired',customer='Never send this',port=23123)
+        sample=alerts.totals([row])
+        self.assertEqual(sample,(0,1,1,1))
+        (self.root/'.vault').write_text(json.dumps({'seal':self.key.hex()}))
+        watch=alerts.Watch()
+        auth={'chat':'12345','token':'123456:'+secrets.token_urlsafe(27)}
+        with patch.object(alerts,'ROOT',self.root),patch.object(alerts,'CONFIG',cfg),patch.object(
+                linux_support,'seal',return_value=self.cipher),patch.object(alerts.http.client,'HTTPSConnection') as transport:
+            watch.process(sample,10)
+            transport.assert_not_called()
+            self.assertEqual(alerts.status(),'off')
+            alerts.enable(auth)
+            self.assertNotIn(auth['token'].encode(),cfg.read_bytes())
+            with self.assertRaises(FileExistsError):alerts.enable(auth)
+            response=transport.return_value.getresponse.return_value
+            response.status=200
+            response.read.return_value=b'{"ok":true}'
+            watch.process(sample,11)
+            transport.assert_not_called()
+            watch.process(sample,16)
+            watch.process(sample,96)
+            self.assertEqual(transport.call_count,1)
+            message=json.loads(transport.return_value.request.call_args.args[2])
+            self.assertEqual(message['chat_id'],auth['chat'])
+            for word in (auth['token'],row['customer'],str(row['port'])):
+                self.assertNotIn(word,message['text'])
+            self.assertEqual(watch.status,'ok')
+            for n in (97,102):watch.process((0,0,0,0),n)
+            self.assertEqual(transport.call_count,2)
+            transport.return_value.request.side_effect=OSError()
+            for n in (104,105):watch.process(sample,n)
+            self.assertEqual(transport.call_count,2)
+            watch.process(sample,170)
+            self.assertEqual(watch.status,'failed')
+            self.assertEqual(watch.sent,(0,0,0,0))
+            cfg.unlink()
+            watch.process(sample,250)
+            self.assertEqual(watch.status,'idle')
+            self.assertEqual(transport.call_count,3)
     def test_release(self):
         self.assertTrue(engine.verify_binary())
         self.assertFalse((ROOT/'Studio').exists())

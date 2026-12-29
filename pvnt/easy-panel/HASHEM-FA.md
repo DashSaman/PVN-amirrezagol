@@ -2,7 +2,7 @@
 
 مبنای مقایسه، [راهنمای اصلی هاشم](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/README.md#hashem-pro)، [نصب‌کننده](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/install.sh)، راهنمای عملیات و ۲۰ راهنمای دیگر در بازبینی `9a7cd6702ffd` است. در [فهرست API](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/API.md) تعداد ۱۸۵ سطر عملیات با روش درخواست ثبت شده که شامل ۱۸ مورد کلاستر و ۲۶ مورد peer است. تعداد سطر، معیار کیفیت نیست. مستندات و مواد عمومی بررسی شدند. کد داخلی منتشرنشده، سرویس مجوز فروشنده و عملکرد میدانی نسخه پولی قابل تأیید نبودند.
 
-[گزارش تکمیلی ۶۸ پروژهٔ پرستاره و تخصصی](STARS-FA.md) · [آزمون‌ها و محدودیت‌های سوییچ مسیر](LANES-FA.md)
+[راهنمای تداوم اتصال روی دو مسیر](CONTINUITY-FA.md) · [گزارش تکمیلی ۶۸ پروژهٔ پرستاره و تخصصی](STARS-FA.md) · [آزمون‌ها و محدودیت‌های سوییچ مسیر](LANES-FA.md)
 
 ## تصمیم محصول
 
@@ -17,21 +17,21 @@
 |[Xray](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/XRAY_TUNNEL.md)|ارائه نشده|هیچ سرویس، پورت یا تنظیمات قبلی Xray بازنویسی نمی‌شود.|
 |[Bagher](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/ENGINES.md)|ارائه نشده|سازگاری با قالب همتاها و موتور هاشم پیاده‌سازی نشده است.|
 |[Raket](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/RAKET.md)|ارائه نشده|اجرای موتور جداگانه یا انتقال تنظیمات آن در دسترس نیست.|
-|[Sarab یا سراب](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/SARAB.md)|بخشی و مستقل|برای هر ورودی تا هشت مسیر و در TCP محلی انتقال با splice داریم. آزمون دو مسیرهٔ محلی روی یک جریان باز اجرا می‌شود. پروتکل سراب، حفظ IP مبدأ و مهاجرت جریان موجود روی WAN پیاده نشده‌اند.|
+|[Sarab یا سراب](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/SARAB.md)|بخشی و مستقل|ورودی TCP جدید با رلهٔ مشترک، دو مسیر mTLS، ارسال هم‌زمان اختیاری و حذف تکرار روی Linux آزمایش شد. پروتکل هاشم، حفظ IP مبدأ و پذیرش WAN در این دامنه تأیید نشده‌اند.|
 |[Spoof](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/ENGINES.md)|خارج از دامنه|جعل مبدأ در این نسخه عرضه نمی‌شود.|
-|[پیوند GRE و خانواده IPv6](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/IPV6_GRE_FORWARD.md)|ارائه نشده|راه‌اندازی کنونی از IPv4 استفاده می‌کند و پیکربندی شبکه میزبان را عوض نمی‌کند.|
+|[پیوند GRE و خانواده IPv6](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/IPV6_GRE_FORWARD.md)|بخشی|رلهٔ TCP روی IPv4 و IPv6 تأیید شده است. ساخت GRE، تغییر فایروال و تنظیم IPv6 سیستم انجام نمی‌شود.|
 |[حد سرعت و حجم](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|حد سرعت برای هر جهت هر اتصال، حجم و سقف هم‌زمانی برای هر ورودی مستقل وجود دارد. مصرف در حافظه است و سقف حجم ورود بعدی را می‌بندد.|
 |[مشتری و تمدید پلن](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/CUSTOMERS.md)|بخشی|نام مشتری، انقضا و تمدید مهلت هر ورودی با حفظ شمارنده و تاریخچه وجود دارد. چند ورودی مشتری حساب مشترک ندارند. صورتحساب و پرداخت پیاده نشده‌اند.|
-|[کلاستر چند خروجی](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/CLUSTER.md)|بخشی|اولویت و تقسیم وزنی در کلاستر خروجی، کمترین اتصال و انتخاب نوبتی در ورودی محلی فعال‌اند. چسبندگی بر پایهٔ هویت مشتری وجود ندارد.|
+|[کلاستر چند خروجی](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/CLUSTER.md)|بخشی|اولویت و تقسیم وزنی در کلاستر خروجی، کمترین اتصال و انتخاب نوبتی در ورودی محلی فعال‌اند. انتخاب ثابت بر اساس نام مشتری و شناسهٔ مسیر اضافه شده است. نام به‌تنهایی احراز هویت نیست.|
 |[کلاستر چند ایران](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/CLUSTER_TUTORIAL.md)|بخشی|درگاه مستقل، آزمون پشتیبان و اولویت عضو وجود دارد. نیازمند کنترل‌کننده بیرونی و مسیر دسترسی سالم است. قطع فیزیکی ممکن است نشست موجود را قطع کند.|
-|[Autopilot](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/AUTOPILOT.md)|بخشی|انتخاب خودکار میان تونل‌های تأییدشده برای اتصال بعدی، زمان سکوت UTC، سقف جابه‌جایی اختیاری در ۲۴ ساعت و تاریخچه وجود دارد. نصب یا تغییر دوطرفهٔ موتور در زمان خرابی انجام نمی‌شود.|
+|[Autopilot](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/AUTOPILOT.md)|بخشی|جابه‌جایی زنده در ورودی محافظت‌شده، انتخاب خودکار میان تونل‌های تأییدشده برای اتصال بعدی، زمان سکوت UTC، سقف جابه‌جایی اختیاری در ۲۴ ساعت و تاریخچه وجود دارد. نصب یا تغییر دوطرفهٔ موتور در زمان خرابی انجام نمی‌شود.|
 |[آزمون مسیر](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/TROUBLESHOOTING.md)|بخشی|سلامت، RTT، جیتر و آزمون سبک مسیر پشتیبانی می‌شود. کل ماتریس حامل‌های دیگر اجرا نمی‌شود.|
-|[عیب‌یابی](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/ERROR_CODES.md)|بخشی|سلامت فرایند، ۶۰ بررسی اخیر به‌صورت آماری، ۳۲ تغییر مسیر و خروجی تشخیصی JSON موجودند. MTU و هشدار بیرونی همهٔ نودها نداریم.|
+|[عیب‌یابی](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/ERROR_CODES.md)|بخشی|سلامت فرایند، ۶۰ بررسی اخیر به‌صورت آماری، ۳۲ تغییر مسیر و خروجی تشخیصی JSON موجودند. هشدار تعداد اختلال‌ها اختیاری است. عیب‌یابی MTU همهٔ میزبان‌ها وجود ندارد.|
 |[تنظیم عملکرد](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|محدودیت CPU و RAM در سطح سرویس است. تنظیم سراسری کرنل و تغییر پورت‌های دیگر انجام نمی‌شود.|
-|[Watchdog](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|بازیابی خود سرویس پنل هنگام خطا، خروجی پشتیبان رمزگذاری‌شده و بررسی صحت آن. هشدار بیرونی و تعمیر خودکار کل ناوگان در دسترس نیست.|
-|[Benchmark](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|سنجش سبک مسیر وجود دارد. آزمایش اشباع، رتبه‌بندی همهٔ موتورها و ادعای سرعت تضمینی نداریم.|
-|[ربات تلگرام](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/TELEGRAM_BOT.md)|ارائه نشده|اختیار مدیریت سرور از طریق پیام‌رسان فعال نیست.|
-|[ساخت کانفیگ و دانلود مستقیم، مادام‌العمر](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/DIRECT_DOWNLOAD.md)|ارائه نشده|محصول فعلی اشتراک یا فایل مشتری عمومی صادر نمی‌کند.|
+|[Watchdog](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|بازیابی خود سرویس پنل هنگام خطا، خروجی پشتیبان رمزگذاری‌شده و بررسی صحت آن. هشدار اختیاری تجمیعی و بازیابی مسیر فراهم است. تعمیر کل ناوگان خودکار نیست.|
+|[Benchmark](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/OPERATIONS.md)|بخشی|در منوی ۶، سنجش چهار حالت قطع صریح و بی‌صدا روی دو شیوهٔ انتقال محلی وجود دارد. آزمایش اشباع، رتبه‌بندی همهٔ موتورها و ادعای سرعت تضمینی نداریم.|
+|[ربات تلگرام](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/TELEGRAM_BOT.md)|بخشی|هشدار خروجی برای تعداد اختلال‌ها و بازیابی با رضایت مدیر فراهم است. آزمون محلی با گیرندهٔ ساختگی انجام شد. دریافت فرمان غیرفعال است.|
+|[ساخت کانفیگ و دانلود مستقیم، مادام‌العمر](https://github.com/pdnczone/hashem-panel/blob/9a7cd6702ffd6629d009e0546cca67277db77a9a/docs/DIRECT_DOWNLOAD.md)|بخشی|مدیر می‌تواند فایل JSON اتصال محلی همان ورودی را دریافت کند. اشتراک عمومی و لینک عمومی تولید نمی‌شود.|
 
 ## بررسی پنل، بهره‌برداری و عرضه
 

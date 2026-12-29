@@ -12,7 +12,8 @@ def assemble(data):
             raise ValueError(f'Unexpected source in {key}: {old[:34]}')
         data[key]=data[key].replace(old.encode(),new.encode())
 
-    data['Setup/continuity.py']=read('continuity.py')
+    for name in ('continuity.py','resume.py','protect.py','stream_lab.py','alerts.py'):
+        data['Setup/'+name]=read(name)
     data['Setup/edition.py']=read('edition.py')
     data['Setup/operations.py']=read('operations.py')
     data['Setup/second_factor.py']=read('second_factor.py')

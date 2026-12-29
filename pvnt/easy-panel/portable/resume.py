@@ -1,0 +1,489 @@
+"""PV Network continuity for opt-in fixed-service TCP inputs.
+
+Each authenticated link carries both directions of one stream. Only the original
+OPEN creates a backend socket. JOIN cannot create a session or change its target.
+"""
+import asyncio as aio
+from collections import OrderedDict
+from contextlib import suppress
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import socket
+import ssl
+import struct
+import tempfile
+import threading
+import time
+
+HEADER=struct.Struct('!cQH')
+MAX_BLOCK=16384
+WINDOW=16
+BEAT=.35
+DEAD=1.6
+GRACE=8
+SETUP=5
+HELLO=b'PVN2'
+EMPTY=bytes(32)
+NAME='protected-input.sealed'
+LABEL=b'PVNetwork/Community/protected-input/v1'
+ROOT=Path(__file__).resolve().parents[1]
+SESSION_LIMIT=6
+
+def stop(w):
+    if w is not None:
+        with suppress(Exception):w.transport.abort()
+
+def valid_port(value):
+    return type(value) is int and 1024<=value<=65535
+
+class Profile:
+    def __init__(self,data,server):
+        self.server=server
+        if data['role']!=('relay' if server else 'panel'):raise ValueError('role')
+        self.country=data['country']
+        if not re.fullmatch('[A-Z]{2}',self.country) or self.country in ('IR','XX','ZZ'):
+            raise ValueError('country')
+        self.port=data['port']
+        address=ipaddress.ip_address(data['host'])
+        if address.is_multicast or address.is_unspecified or getattr(address,'scope_id',None):
+            raise ValueError('single relay address required')
+        self.host=str(address)
+        self.backend=data.get('backend') if server else None
+        ports=data.get('forwards',[]) if not server else []
+        if not isinstance(ports,list) or len(ports)>8 or any(not valid_port(n) for n in ports) or len(set(ports))!=len(ports):
+            raise ValueError('forward ports')
+        self.forwards={'forward-'+str(n):n for n in ports}
+        self.labels=data.get('labels',{})
+        if not isinstance(self.labels,dict) or not set(self.labels)<=self.forwards.keys() or any(
+            not isinstance(v,str) or not re.fullmatch(r'[\w .+\-\u200c]{1,28}',v) or not v.strip()
+            for v in self.labels.values()):
+            raise ValueError('invalid forward label')
+        if not valid_port(self.port) or server and (not valid_port(self.backend) or self.backend==self.port):
+            raise ValueError('port')
+        ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if server else ssl.PROTOCOL_TLS_CLIENT)
+        ctx.minimum_version=ssl.TLSVersion.TLSv1_3
+        ctx.verify_mode=ssl.CERT_REQUIRED
+        ctx.load_verify_locations(cadata=data['ca'])
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/'id.pem'
+            with open(f,'x') as out:out.write(data['cert']+data['key'])
+            ctx.load_cert_chain(f)
+        self.ctx=ctx
+
+def current():
+    try:blob=(ROOT/NAME).read_bytes()
+    except FileNotFoundError:return None
+    import linux_support
+    return Profile(json.loads(linux_support.seal().decrypt(blob[:12],blob[12:],LABEL)),False)
+
+class Link:
+    def __init__(self,key,reader,writer):
+        self.key=key
+        self.reader=reader
+        self.writer=writer
+        self.last=time.monotonic()
+        self.pending_ping=None
+        self.rtt=.1
+        self.task=None
+
+    def send(self,kind,seq=0,payload=b''):
+        if self.writer.is_closing() or self.writer.transport.get_write_buffer_size()>MAX_BLOCK*(WINDOW+2):
+            raise ConnectionError('backpressure')
+        self.writer.write(HEADER.pack(kind,seq,len(payload))+payload)
+
+class Stream:
+    def __init__(self,source,sink,notify=None,rate=0,mirror=False):
+        self.mirror=mirror
+        self.source,self.sink=source,sink
+        self.notify=notify or (lambda *args:None)
+        self.rate=rate
+        self.next_send=self.next_recv=0
+        self.unacked=OrderedDict()
+        self.links={}
+        self.primary=None
+        self.last_primary=None
+        self.stalled=time.monotonic()
+        self.wake=aio.Event()
+        self.closed=aio.Event()
+        self.receive_lock=aio.Lock()
+        self.local_fin=self.peer_fin=False
+        self.clean=False
+        self.swaps=self.duplicates=0
+        self.finish_at=None
+        self.recovery=None
+        self.last_ack=time.monotonic()
+        self.last_switch=0.
+        self.retry_after={}
+
+    def attach(self,lane):
+        if self.closed.is_set() or lane.key in self.links or len(self.links)>=2:
+            raise ConnectionError('session unavailable')
+        self.links[lane.key]=lane
+        lane.task=aio.create_task(self.listen(lane))
+        if self.primary is None:self.promote()
+        elif self.mirror:
+            try:
+                for seq,(kind,data) in self.unacked.items():lane.send(kind,seq,data)
+            except (OSError,RuntimeError):
+                self.remove(lane)
+                raise
+        self.wake.set()
+
+    def promote(self):
+        while self.links:
+            lane=next(iter(self.links.values()))
+            try:
+                if self.last_primary is not None:
+                    lane.send(b'S')
+                    self.last_switch=self.last_ack=time.monotonic()
+                for seq,(kind,payload) in self.unacked.items():lane.send(kind,seq,payload)
+            except (OSError,RuntimeError):
+                self.links.pop(lane.key,None)
+                stop(lane.writer)
+                continue
+            self.primary=lane
+            self.stalled=None
+            if self.last_primary is not None:
+                self.swaps+=1
+                self.notify('switch',self.last_primary,lane.key)
+            self.last_primary=lane.key
+            self.wake.set()
+            return
+        if self.stalled is None:self.stalled=time.monotonic()
+
+    def remove(self,lane):
+        if self.links.get(lane.key) is not lane:return
+        del self.links[lane.key]
+        self.retry_after={lane.key:time.monotonic()+.6}
+        self.notify("ready",len(self.links))
+        stop(lane.writer)
+        if lane is self.primary:
+            self.primary=None
+            self.recovery=time.monotonic()
+            self.promote()
+        self.wake.set()
+
+    def check_done(self):
+        if self.peer_fin and self.local_fin and not self.unacked and self.finish_at is None:
+            self.finish_at=time.monotonic()+.5
+
+    async def accept(self,lane,kind,seq,payload):
+        async with self.receive_lock:
+            if seq<self.next_recv:
+                self.duplicates+=1
+                self.notify('duplicate',1)
+            elif seq>self.next_recv or self.peer_fin:
+                raise ValueError('gap or data after FIN')
+            else:
+                try:
+                    if kind==b'F':
+                        self.sink.write_eof()
+                        self.peer_fin=True
+                    else:
+                        self.sink.write(payload)
+                        await aio.wait_for(self.sink.drain(),30)
+                        self.notify('bytes',len(payload))
+                    self.next_recv+=1
+                except (OSError,RuntimeError,aio.TimeoutError):
+                    self.closed.set()
+                    return
+            lane.send(b'A',self.next_recv)
+            self.check_done()
+
+    async def listen(self,lane):
+        try:
+            while not self.closed.is_set():
+                kind,seq,n=HEADER.unpack(await lane.reader.readexactly(HEADER.size))
+                if n>MAX_BLOCK or (kind==b'D')!=bool(n):raise ValueError('size')
+                data=await lane.reader.readexactly(n)
+                if kind in (b'D',b'F'):
+                    await self.accept(lane,kind,seq,data)
+                elif kind==b'A':
+                    if seq>self.next_send:raise ValueError('ack')
+                    if self.unacked and next(iter(self.unacked))<seq:self.last_ack=time.monotonic()
+                    while self.unacked and next(iter(self.unacked))<seq:
+                        self.unacked.popitem(last=False)
+                    if self.recovery is not None and lane is self.primary:
+                        self.notify('recovery',round(1000*(time.monotonic()-self.recovery),2))
+                        self.recovery=None
+                    self.wake.set()
+                    self.check_done()
+                elif kind==b'S':
+                    if self.links.get(lane.key) is lane and self.primary and self.primary is not lane:
+                        self.remove(self.primary)
+                elif kind==b'P':lane.send(b'R',seq)
+                elif kind==b'R':
+                    if seq==lane.pending_ping:
+                        lane.rtt=.75*lane.rtt+.25*((time.monotonic_ns()-seq)/1e9)
+                        lane.last=time.monotonic()
+                        lane.pending_ping=None
+                else:raise ValueError('record')
+                await aio.sleep(0)
+        except (OSError,EOFError,ValueError,RuntimeError):pass
+        finally:self.remove(lane)
+
+    async def transmit(self):
+        try:
+            while not self.closed.is_set():
+                while not self.primary or len(self.unacked)>=WINDOW:
+                    self.wake.clear()
+                    await self.wake.wait()
+                data=await self.source.read(min(MAX_BLOCK,self.rate*128) if self.rate else MAX_BLOCK)
+                if data and self.rate:await aio.sleep(len(data)/(self.rate*1024))
+                kind=b'D' if data else b'F'
+                seq=self.next_send
+                self.next_send+=1
+                if not self.unacked:self.last_ack=time.monotonic()
+                self.unacked[seq]=(kind,data)
+                if data:self.notify('bytes',len(data))
+                else:self.local_fin=True
+                for lane in (list(self.links.values()) if self.mirror else [self.primary]):
+                    if lane is None:continue
+                    try:lane.send(kind,seq,data)
+                    except (OSError,RuntimeError):self.remove(lane)
+                # Give TLS transports a chance to deliver close/error callbacks.
+                await aio.sleep(0)
+                if not data:
+                    self.check_done()
+                    return
+        except (OSError,RuntimeError):self.closed.set()
+
+    async def run(self):
+        sending=aio.create_task(self.transmit())
+        try:
+            while not self.closed.is_set():
+                now=time.monotonic()
+                if self.finish_at is not None and self.finish_at<=now:
+                    self.clean=True
+                    break
+                if self.stalled is not None and now-self.stalled>GRACE:break
+                # Stalled acknowledgments are actionable before idle heartbeat expiry.
+                if (self.primary and self.unacked and len(self.links)==2 and now-self.last_switch>1
+                    and now-self.last_ack>min(1.35,max(.25,.08+4*self.primary.rtt))):
+                    standby=next(link for link in self.links.values() if link is not self.primary)
+                    if now-standby.last<.85:self.remove(self.primary)
+                for lane in list(self.links.values()):
+                    if lane.pending_ping is not None:
+                        if now-lane.last>DEAD:self.remove(lane)
+                    elif now-lane.last>=BEAT:
+                        lane.pending_ping=time.monotonic_ns()
+                        try:lane.send(b'P',lane.pending_ping)
+                        except (OSError,RuntimeError):self.remove(lane)
+                await aio.sleep(.05)
+        finally:
+            self.closed.set()
+            sending.cancel()
+            tasks=[sending]
+            for lane in list(self.links.values()):
+                tasks.append(lane.task)
+                lane.task.cancel()
+                stop(lane.writer)
+            self.links.clear()
+            await aio.gather(*tasks,return_exceptions=True)
+            if self.clean:self.sink.close()
+            else:stop(self.sink)
+
+class Relay:
+    """One mTLS identity pair and exactly one loopback service per relay."""
+    def __init__(self,profile):
+        self.profile=profile
+        self.sessions={}
+        self.opening=0
+        self.handlers=set()
+        self.accepted=0
+
+    async def start(self,address='127.0.0.1',sock=None):
+        addr=ipaddress.ip_address(address)
+        if addr.is_multicast or addr.is_unspecified or getattr(addr,'scope_id',None):
+            raise ValueError('listen on one specific interface')
+        opts={'sock':sock} if sock else {'host':str(addr),'port':self.profile.port}
+        self.server=await aio.start_server(self.handle,**opts,
+            ssl=self.profile.ctx,ssl_handshake_timeout=SETUP,limit=MAX_BLOCK*2)
+        return self
+
+    async def serve(self,token,stream):
+        try:await stream.run()
+        finally:self.sessions.pop(token,None)
+
+    async def handle(self,reader,writer):
+        task=aio.current_task()
+        self.handlers.add(task)
+        try:
+            if len(self.handlers)>32:return
+            msg=await aio.wait_for(reader.readexactly(37),SETUP)
+            if msg[:4]!=HELLO:return
+            op,token=msg[4:5],msg[5:]
+            identity=writer.get_extra_info('ssl_object').getpeercert(binary_form=True)
+            if not identity:return
+            if op==b'T' and token==EMPTY:
+                writer.write(b'Y'+EMPTY)
+                await writer.drain()
+                writer.close()
+                writer=None
+                return
+            if op==b'O' and token==EMPTY:
+                if len(self.sessions)+self.opening>=SESSION_LIMIT:return
+                rate,mirror=struct.unpack('!IB',await aio.wait_for(reader.readexactly(5),SETUP))
+                if mirror>1 or rate>1048576 or len(self.sessions)+self.opening>=SESSION_LIMIT:return
+                self.opening+=1
+                try:
+                    src,dst=await aio.wait_for(aio.open_connection('127.0.0.1',self.profile.backend),SETUP)
+                finally:self.opening-=1
+                token=secrets.token_bytes(32)
+                stream=Stream(src,dst,rate=rate,mirror=bool(mirror))
+                self.sessions[token]=(identity,stream)
+                self.accepted+=1
+                stream.runner=aio.create_task(self.serve(token,stream))
+            elif op==b'J' and token in self.sessions:
+                owner,stream=self.sessions[token]
+                if identity!=owner or stream.closed.is_set() or len(stream.links)>=2:return
+            else:return
+            writer.write(b'Y'+token)
+            stream.attach(Link(secrets.token_hex(8),reader,writer))
+            writer=None
+        except (OSError,aio.TimeoutError,EOFError,ValueError,RuntimeError):pass
+        finally:
+            stop(writer)
+            self.handlers.discard(task)
+
+    async def close(self):
+        self.server.close()
+        # On Python 3.12+ wait_closed waits for accepted connections as well.
+        # Release active streams first, otherwise a healthy client can hold shutdown forever.
+        jobs=list(self.handlers)+[s.runner for _,s in self.sessions.values()]
+        for t in jobs:t.cancel()
+        await aio.gather(*jobs,return_exceptions=True)
+        await self.server.wait_closed()
+
+async def handshake(reader,writer,op,token,rate=0,mirror=False):
+    writer.write(HELLO+op+token+(struct.pack('!IB',rate,int(mirror)) if op==b'O' else b''))
+    await writer.drain()
+    reply=await reader.readexactly(33)
+    if reply[:1]!=b'Y' or (op!=b'O' and reply[1:]!=token) or (op==b'O' and reply[1:]==EMPTY):
+        raise ConnectionError('session rejected')
+    return reply[1:]
+
+def tunnel(opener,profile,key):
+    """Use only the manager's already enrolled SOCKS endpoints. Never dial direct."""
+    if key.startswith('forward-'):
+        return socket.create_connection(('127.0.0.1',profile.forwards[key]),timeout=SETUP)
+    from ingress import exact
+    remote=opener(key)
+    try:
+        remote.settimeout(SETUP)
+        addr=ipaddress.ip_address(profile.host)
+        atyp=b'\x01' if addr.version==4 else b'\x04'
+        remote.sendall(b'\x05\x01\x00'+atyp+addr.packed+struct.pack('!H',profile.port))
+        reply=exact(remote,4)
+        if reply[:3]!=b'\x05\x00\x00':raise ConnectionError('relay not available')
+        size={1:4,4:16}.get(reply[3])
+        if reply[3]==3:size=exact(remote,1)[0]
+        if not size:raise ConnectionError('wrong address')
+        exact(remote,size+2)
+        remote.settimeout(None)
+        if type(remote) is socket.socket:return remote
+        # A Paramiko channel is a byte stream, not a TCP file descriptor.
+        import lanes
+        a,b=socket.socketpair()
+        def copy():
+            with b,remote:
+                lanes.relay(b,remote,lambda *_:None,{'rateKiB':0,'fast':False})
+        threading.Thread(target=copy,daemon=True).start()
+        return a
+    except BaseException:
+        remote.close()
+        raise
+
+class Client:
+    def __init__(self,profile,opener,keys,notify=None,rate=0,mirror=False):
+        self.mirror=mirror
+        self.profile=profile
+        self.opener=opener
+        self.keys=tuple(keys)
+        self.notify=notify or (lambda *args:None)
+        self.rate=rate
+        self.token=None
+        self.open_sent=False
+        self.stream=None
+
+    async def dial(self,key,op):
+        # A blocking connector may finish after maintenance is cancelled. Retain
+        # ownership until its socket has either been handed off or explicitly closed.
+        opening=aio.create_task(aio.to_thread(tunnel,self.opener,self.profile,key))
+        try:sock=await aio.shield(opening)
+        except aio.CancelledError:
+            with suppress(Exception):
+                late=await opening
+                late.close()
+            raise
+        w=None
+        try:
+            sock.setblocking(False)
+            r,w=await aio.open_connection(sock=sock,ssl=self.profile.ctx,
+                server_hostname='relay.pvn.invalid',ssl_handshake_timeout=2.5 if op==b'J' else SETUP,limit=MAX_BLOCK*2)
+            if op==b'O':self.open_sent=True
+            result=await aio.wait_for(handshake(r,w,op,self.token or EMPTY,self.rate,self.mirror),SETUP)
+            if op==b'O':self.token=result
+            return Link(key,r,w)
+        except BaseException:
+            if w:stop(w)
+            else:sock.close()
+            raise
+
+    async def check(self):
+        async def test(k):
+            try:
+                link=await self.dial(k,b'T')
+                stop(link.writer)
+                return True
+            except (OSError,ValueError,EOFError,aio.TimeoutError):return False
+        return await aio.gather(*(test(k) for k in self.keys))
+
+    async def maintain(self):
+        s=self.stream
+        retry={}
+        while not s.closed.is_set():
+            if len(s.links)<2:
+                for k in self.keys:
+                    if k in s.links or max(s.retry_after.get(k,0),retry.get(k,0))>time.monotonic():continue
+                    lane=None
+                    try:
+                        lane=await self.dial(k,b'J')
+                        s.attach(lane)
+                        self.notify('ready',len(s.links))
+                        retry.pop(k,None)
+                    except (OSError,ValueError,EOFError,aio.TimeoutError,RuntimeError):
+                        if lane:stop(lane.writer)
+                        retry[k]=time.monotonic()+1.0
+                        continue
+                    if len(s.links)>=2:break
+            await aio.sleep(.2)
+
+    async def run(self,sock):
+        sock.setblocking(False)
+        source,sink=await aio.open_connection(sock=sock,limit=MAX_BLOCK*2)
+        s=self.stream=Stream(source,sink,self.notify,self.rate,self.mirror)
+        keep=None
+        try:
+            for k in self.keys:
+                try:
+                    lane=await self.dial(k,b'O')
+                    s.attach(lane)
+                    self.notify('active',k)
+                    self.notify('ready',1)
+                    break
+                except (OSError,EOFError,aio.TimeoutError):
+                    if self.open_sent:raise
+            else:raise ConnectionError('no verified lane')
+            keep=aio.create_task(self.maintain())
+            await s.run()
+            if not s.clean:raise ConnectionError('relay session ended')
+        finally:
+            if keep:
+                keep.cancel()
+                await aio.gather(keep,return_exceptions=True)
+            if not s.clean:stop(sink)

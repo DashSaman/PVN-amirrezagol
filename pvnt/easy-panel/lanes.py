@@ -2,6 +2,7 @@
 from collections import deque
 import contextlib
 import errno
+import hashlib
 import os
 import re
 import socket
@@ -10,14 +11,16 @@ import time
 
 from ingress import require
 
-MODES=('priority','latency','least','spread')
+MODES=('priority','latency','least','spread','sticky')
 DEFAULTS=dict(strategy='priority',hold=30,margin=20,budget=24,quietFrom=-1,quietTo=-1,
-              customer='',maxOpen=0,limitMiB=0,expires=0,rateKiB=0,fast=True)
+              customer='',maxOpen=0,limitMiB=0,expires=0,rateKiB=0,fast=True,protected=False,mirror=False)
 
 def validate(data):
     require(isinstance(data,dict) and set(data)<=DEFAULTS.keys(),'گزینهٔ مدیریت مسیر نامعتبر است.')
     opt={**DEFAULTS,**data}
-    require(opt['strategy'] in MODES and type(opt['fast']) is bool,'روش انتخاب مسیر معتبر نیست.')
+    require(opt['strategy'] in MODES and type(opt['fast']) is bool and type(opt['protected']) is bool,'روش انتخاب مسیر معتبر نیست.')
+    require(type(opt['mirror']) is bool and (not opt['mirror'] or opt['protected']),
+            'ارسال هم‌زمان فقط در ورودی تأییدشدهٔ دارای رله مجاز است.')
     for k,lo,hi in [('hold',5,3600),('margin',5,80),('budget',1,144),
                     ('quietFrom',-1,23),('quietTo',-1,23),('maxOpen',0,20),
                     ('limitMiB',0,10485760),('expires',0,4102444800),('rateKiB',0,1048576)]:
@@ -28,6 +31,7 @@ def validate(data):
     require(isinstance(label,str) and re.fullmatch(r'[\w .\-\u200c]{0,40}',label),
             'نام مشتری حداکثر ۴۰ نویسه و بدون علائم ویژه باشد.')
     opt['customer']=label.strip()
+    require(opt['strategy']!='sticky' or opt['customer'],'برای مسیر ثابت مشتری، نام مشتری لازم است.')
     return opt
 
 class Policy:
@@ -36,7 +40,7 @@ class Policy:
         self.clock=clock
         self.options=options
         self.keys=tuple(keys)
-        self.active=keys[0]
+        self.active=self.rank(keys)[0]
         self.rows={k:dict(up=True,good=0,bad=0,since=None,ms=None,average=None,observed=None)
                    for k in keys}
         self.events=deque(maxlen=32)
@@ -44,6 +48,12 @@ class Policy:
         self.cursor=0
         self.switches=0
         self.history={k:deque(maxlen=60) for k in keys}
+
+    def rank(self,keys):
+        if self.options['strategy']!='sticky':return list(keys)
+        # Rendezvous assignment over approved identifiers. No names go on the wire.
+        name=self.options['customer'].encode()+b'\0'
+        return sorted(keys,key=lambda key:hashlib.sha256(name+key.encode()).digest(),reverse=True)
 
     def inherit(self,previous):
         # A customer renewal must not reset a failover budget or revive a dead lane.
@@ -54,7 +64,8 @@ class Policy:
             if k in previous.rows:
                 self.rows[k]=previous.rows[k].copy()
                 self.history[k]=previous.history[k].copy()
-        if self.keys==previous.keys and self.options['strategy']==previous.options['strategy']:
+        if self.keys==previous.keys and self.options['strategy']==previous.options['strategy'] and (
+                self.options['strategy']!='sticky' or self.options['customer']==previous.options['customer']):
             self.active=previous.active
             self.cursor=previous.cursor
         self.choose()
@@ -85,7 +96,7 @@ class Policy:
 
     def choose(self,hour=None):
         now=self.clock()
-        viable=[k for k in self.keys if self.rows[k]['up']]
+        viable=[k for k in self.rank(self.keys) if self.rows[k]['up']]
         if self.active not in viable:
             return self.change(next((k for k in viable if not self.rows[k]['bad']),
                               viable[0] if viable else None),'outage' if self.active else 'available')
@@ -99,8 +110,8 @@ class Policy:
         stable=[k for k in viable if self.rows[k]['good']>=2 and self.rows[k]['since'] is not None
                 and now-self.rows[k]['since']>=opt['hold']]
         if not stable:return
-        if opt['strategy']=='priority':
-            if self.keys.index(stable[0])<self.keys.index(self.active):
+        if opt['strategy'] in ('priority','sticky'):
+            if viable.index(stable[0])<viable.index(self.active):
                 self.change(stable[0],'preferred')
         else:
             best=min(stable,key=lambda k:self.rows[k]['average'])
@@ -109,7 +120,7 @@ class Policy:
                 self.change(best,'faster')
 
     def order(self,opened):
-        viable=[k for k in self.keys if self.rows[k]['up']]
+        viable=[k for k in self.rank(self.keys) if self.rows[k]['up']]
         if not viable:return []
         mode=self.options['strategy']
         if mode in ('spread','least'):

@@ -1,0 +1,93 @@
+{
+  "scope": "isolated Ubuntu 24.04, local loopback only",
+  "sha256": "fc290234bfd8d3e592f555aeada67a229e85a5bda3575e0dfe8cb05b99fca3b2",
+  "echoPayloadBytes": 262144,
+  "measure": "first full echo after failure, milliseconds",
+  "runs": [
+    {
+      "mirror": false,
+      "silent": false,
+      "backendConnectionsPerRun": 1,
+      "switchesPerRun": 2,
+      "eachWayBytesPerRun": 1572864,
+      "firstEchoMs": [
+        51.209,
+        51.272,
+        51.347,
+        51.224,
+        51.644,
+        47.336,
+        47.692,
+        47.216,
+        54.547,
+        47.334
+      ],
+      "medianMs": 51.216,
+      "worstMs": 54.547
+    },
+    {
+      "mirror": false,
+      "silent": true,
+      "backendConnectionsPerRun": 1,
+      "switchesPerRun": 2,
+      "eachWayBytesPerRun": 1572864,
+      "firstEchoMs": [
+        543.057,
+        551.535,
+        543.548,
+        543.383,
+        539.229,
+        539.532,
+        543.35,
+        539.458,
+        534.994,
+        543.209
+      ],
+      "medianMs": 543.133,
+      "worstMs": 551.535
+    },
+    {
+      "mirror": true,
+      "silent": false,
+      "backendConnectionsPerRun": 1,
+      "switchesPerRun": 2,
+      "eachWayBytesPerRun": 1572864,
+      "firstEchoMs": [
+        51.309,
+        51.181,
+        51.436,
+        51.097,
+        47.352,
+        47.326,
+        47.144,
+        47.041,
+        47.19,
+        47.452
+      ],
+      "medianMs": 47.402,
+      "worstMs": 51.436
+    },
+    {
+      "mirror": true,
+      "silent": true,
+      "backendConnectionsPerRun": 1,
+      "switchesPerRun": 2,
+      "eachWayBytesPerRun": 1572864,
+      "firstEchoMs": [
+        47.247,
+        51.127,
+        51.36,
+        47.161,
+        47.468,
+        47.522,
+        47.549,
+        51.31,
+        51.097,
+        47.492
+      ],
+      "medianMs": 47.535,
+      "worstMs": 51.36
+    }
+  ],
+  "asyncioMessages": 0
+}

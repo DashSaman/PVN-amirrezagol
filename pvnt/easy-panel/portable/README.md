@@ -4,12 +4,18 @@
 
 Install **one management console** and provision a dedicated connection between Linux servers from the browser. The console is a free preview. The current web interface is in Persian. The shell menu includes English action labels.
 
+## Protected TCP inputs · experimental branch
+
+Use **حفظ نشست باز هنگام قطع تونل** for a new fixed-service TCP input. Two authenticated paths to the same relay keep one backend connection. The optional mirrored mode sends every record twice and can double bandwidth. Only sessions opened through this input are protected. A lost controller, relay, application or extended outage can still end the stream. Anonymous local access requires a dedicated, trusted host. The relay uses a separate identity and a fixed loopback destination. No public listener or redirect is enabled automatically.
+
+See the [setup, scope and measurements](../CONTINUITY-FA.md), [lab results](../examples/continuity-results.json) and [input screenshot](../examples/protected-1440.png). Run `pvnetwork protect benchmark` on a disposable Linux host to measure both modes without external traffic. The feature needs a relay pair and two real routes for use outside this test. Names on forwarded TCP ports are operator-provided.
+
 ## One-line setup
 
 Use an interactive SSH terminal on a dedicated management host. Read [install.sh](install.sh) and [deploy.py](deploy.py) before running them with administrator privileges.
 
 ```sh
-curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/install.sh | sudo bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/continuity-20261230/pvnt/easy-panel/portable/install.sh | sudo bash
 ```
 
 Choose a unique 12–128 character password for `admin`. There is no default password. On the local computer, replace the placeholders and keep this connection open while using the browser.
@@ -31,13 +37,15 @@ Open [the console](http://127.0.0.1:32128/). The server binds to loopback only. 
 
 ### Multi-path inputs
 
-In **تونل‌ها**, use **افزودن تونل به فهرست** to enroll each active, verified plan with explicit consent to retain its SSH session. Select up to eight same-country targets on a new loopback input. Choose priority, smoothed probe latency, least connections or round robin. Optional limits cover new admissions by expiry, total bytes and concurrency. The speed cap is per direction per connection. Soft limits and input state live in memory. All programs on the same host may reach the local SOCKS5 listener. Use a dedicated trusted host.
+In **تونل‌ها**, use **افزودن تونل به فهرست** to enroll each active, verified plan with explicit consent to retain its SSH session. Select up to eight same-country targets on a new loopback input. Choose priority, smoothed probe latency, least connections, per-customer affinity or round robin. Optional limits cover new admissions by expiry, total bytes and concurrency. The speed cap is per direction per connection. Soft limits and input state live in memory. All programs on the same host may reach the local SOCKS5 listener. Use a dedicated trusted host.
 
-The Linux splice fast path applies to eligible local TCP socket pairs. SSH channels and rate-limited connections use ordinary copying. Under **سلامت و رویدادها**, the continuity test deliberately drops a local test lane after delivery and before acknowledgment. It does not enable migration on live tunnels. See the [experiment and limits](../LANES-FA.md) and [fixture screenshot](../examples/lanes-1440.png).
+The Linux splice fast path applies to eligible local TCP socket pairs. Protected streams, SSH channels and rate-limited connections use ordinary copying. Under **سلامت و رویدادها**, the isolated test drops each of two temporary mTLS paths in turn and separately verifies deduplication after a lost acknowledgment. It does not enable migration on live tunnels. See the [experiment and limits](../LANES-FA.md) and [fixture screenshot](../examples/lanes-1440.png).
 
 ## Operate
 
 Run `pvnetwork`, `pvnetwork status`, `pvnetwork access` or `pvnetwork guide`. Use `sudo pvnetwork mfa enable` in a private terminal to pair an authenticator with a six-digit TOTP, and `sudo pvnetwork mfa disable` for explicit local root recovery. Use `sudo pvnetwork backup` to export encrypted plans and `sudo pvnetwork verify FILE` to check the backup. Protect the passphrase separately. No live restore, central billing, third-party engine installation or public web gateway is included.
+
+Run `sudo pvnetwork alerts enable` only if you explicitly want outbound aggregate failure and recovery counts sent to your Telegram chat. Settings are sealed locally. Use `sudo pvnetwork alerts disable` to remove them. Telegram cannot issue commands. No real bot account or internet delivery was used during testing.
 
 ## Trust and runtime
 

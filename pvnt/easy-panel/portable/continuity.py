@@ -145,4 +145,9 @@ def run():
     with _lock:
         if time.monotonic()-_last<10:return None
         _last=time.monotonic()
-        return experiment()
+        import asyncio, stream_lab
+        result=asyncio.run(asyncio.wait_for(stream_lab.exercise(),12))
+        check=experiment()
+        result['duplicatesSuppressed']=check['duplicatesSuppressed']
+        result['ackTestBytes']=check['eachWay']
+        return result
