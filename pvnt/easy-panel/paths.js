@@ -54,6 +54,31 @@ function signal(r){
   if(r.details.some(p=>p.selected&&!p.recent))return 'نمونه قدیمی';
   return 'نیاز به بررسی';
 }
+function routeDiagram(rows){
+  const grouped=new Map();
+  for(const row of rows){
+    if(!grouped.has(row.country))grouped.set(row.country,[]);
+    grouped.get(row.country).push(row);
+  }
+  const groups=[...grouped].sort(([a],[b])=>a==='AUTO'?1:b==='AUTO'?-1:a.localeCompare(b));
+  const height=groups.length*54;
+  const details=groups.map(([cc,list],i)=>{
+    const healthy=list.filter(r=>r.fresh).length;
+    const rtts=list.filter(r=>r.fresh&&Number.isFinite(r.rtt)).map(r=>r.rtt);
+    const latency=rtts.length?qualityValue(Math.min(...rtts)):'—';
+    const color='pvTone'+(i%5);
+    const y=i*54+27;
+    const path=`M 0 ${y} C 105 ${y}, 115 ${height/2}, 220 ${height/2}`;
+    return {
+      curve:`<g class="${color} ${healthy?'':'down'}"><path d="${path}" class="pvCable"/><path d="${path}" class="pvDashes"/></g>`,
+      endpoint:`<button class="pvEnd ${color}" data-region="${esc(cc)}" type="button" aria-label="فیلتر ورودی‌های ${esc(labelCountry(cc))}"><span>${flag(cc)}${esc(labelCountry(cc))}</span><small>${fa(healthy)} از ${fa(list.length)} سالم</small><bdi>${latency}</bdi></button>`
+    };
+  });
+  return `<div class="pvFlow"><div class="pvOrigin"><strong>${flag('IR')} ورودی ایران</strong><span>${fa(rows.length)} ورودی · ${fa(rows.filter(r=>r.fresh).length)} منتخب سالم</span><small>PVNT / mTLS</small></div>
+    <svg aria-hidden="true" viewBox="0 0 220 ${height}" preserveAspectRatio="none">${details.map(d=>d.curve).join('')}</svg>
+    <div class="pvEnds">${details.map(d=>d.endpoint).join('')}</div></div>
+    <p class="pvCaption">کمترین RTT مسیرهای منتخب سالم در هر گروه · برای فیلتر فهرست، یک گروه را انتخاب کنید.</p>`;
+}
 function routeDetail(r){
   const past=r.archived;
   return `<div class="pvDetail"><div class="pvIntro"><div><strong>${esc(sourceNames[r.source]||r.source)}</strong><small>${esc(choiceTitle(r.mode))} · ${r.socks5?'SOCKS5':'عبور مستقیم TCP'} · mTLS</small></div><bdi>${esc(r.version)}</bdi></div>
@@ -98,6 +123,7 @@ function legacyPanel(){
   return `${notice}<section id="legacy" class="block pvInventory"><div class="blockHead"><h2>${page==='nodes'?'نقاط خروجی':page==='cluster'?'ورودی‌های چندمسیره':'تونل‌های سرور ایران'}</h2><span class="pill">${archived?'گزارش ذخیره‌شده':'فقط مشاهده'} · ${esc([...new Set(rows.map(r=>r.version))].join(' / '))}</span></div>
   <div class="pvLine"><span>${archived?'آخرین نمونهٔ ثبت‌شده':'زمان نمونه'} · ${esc(when)} تهران</span><span>${fa(new Set(rows.map(r=>r.source)).size)} سرویس</span></div>
   <div class="pvTotals">${metrics.map(([a,b,c])=>`<div>${icon(c)}<span>${a}</span><b>${b}</b></div>`).join('')}</div>
+  ${page==='home'?routeDiagram(rows):''}
   ${page==='nodes'?sourcesView(rows,archived):`<div class="pvFilters"><input id="pvFind" type="search" aria-label="جست‌وجوی تونل" placeholder="کشور، پورت یا روش مسیر…" value="${esc(pathSearch)}">
   <select id="pvFilter" aria-label="فیلتر تونل‌ها">${['','warn',...new Set(rows.map(r=>r.country))].map(k=>`<option value="${esc(k)}" ${pathFilter===k?'selected':''}>${k==='warn'?'نیاز به بررسی':k?esc(labelCountry(k)):'همهٔ مسیرها'}</option>`).join('')}</select></div>
   <div id="pvRows">${rowsHTML(rows)}</div>`}
@@ -115,6 +141,12 @@ document.addEventListener('click',async e=>{
   if(!btn)return;
   if(btn.dataset.method){chooseMode(btn.dataset.method);return}
   if(!session)return;
+  if(btn.dataset.region&&$('pvFilter')){
+    $('pvFind').value='';
+    $('pvFilter').value=pathFilter===btn.dataset.region?'':btn.dataset.region;
+    applyPathFilters();$('pvFilter').focus({preventScroll:true});
+    $('pvFilter').scrollIntoView({block:'nearest'});
+  }
   if(btn.id==='pvClear'){$('pvFind').value='';$('pvFilter').value='';applyPathFilters();$('pvFind').focus()}
   if(btn.dataset.inspect){
     const row=observedRows().find(r=>r.port===Number(btn.dataset.inspect));
