@@ -27,6 +27,10 @@ def test_bundle(bundle,binary=None,shots=None):
                 for key in z.namelist() if key.startswith('Setup/') and Path(key).suffix in types}
     root='https://panel.test'
     unexpected=[]
+    ha={}
+    def switch_page(p,key):
+        if p.locator('#hamburger').is_visible():p.click('#hamburger')
+        p.click('#menu [data-page="'+key+'"]')
     def intercept(route):
         req=route.request
         path=req.url.removeprefix(root)
@@ -36,6 +40,19 @@ def test_bundle(bundle,binary=None,shots=None):
         if path=='/action' and req.method=='POST':
             op=req.post_data_json['op']
             if op=='legacy':return route.fulfill(status=200,json=example())
+            if op=='ha-bind':
+                payload=req.post_data_json
+                assert payload['confirmed'] and payload['port']==23000
+                assert payload['revision']==('one' if ha['inputs'] else 'new')
+                ha['inputs']=[dict(port=23000,country='DE',streams={},open=0,
+                                   targets=payload['targets'],revision='one')]
+                return route.fulfill(status=200,json=ha)
+            if op=='ha-reorder':
+                payload=req.post_data_json
+                assert payload['before']==[m['host'] for m in ha['waiting']]
+                ha['waiting'].reverse()
+                return route.fulfill(status=200,json=ha)
+            if op=='ha-status':return route.fulfill(status=200,json=ha)
             if op in ('login','plans','reset','logout') or op.startswith('ha-'):
                 return route.fulfill(status=200,json=dict(session='fixture',plans=[],items=[],hubs=[]))
         unexpected.append(req.method)
@@ -44,6 +61,8 @@ def test_bundle(bundle,binary=None,shots=None):
         browser=tool.chromium.launch(headless=True,executable_path=binary,
                     args=['--no-proxy-server','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'])
         for width in (360,390,768,1440):
+            ha=dict(running=False,inputApi=1,inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
+                    targets={'port-'+str(r['port']):{k:r[k] for k in ('port','country','fresh','mode')} for r in example()['items'][0]['routes']})
             p=browser.new_page(viewport=dict(width=width,height=920),service_workers='block',reduced_motion='reduce')
             p.route('**/*',intercept)
             p.on('pageerror',lambda err:unexpected.append(str(err)))
@@ -54,6 +73,44 @@ def test_bundle(bundle,binary=None,shots=None):
             p.fill('#password','local-fixture')
             p.click('#signGo')
             p.wait_for_selector('.pvRow')
+            p.emulate_media(reduced_motion='no-preference')
+            assert p.locator('.pvFlow .moving .pvPulse').evaluate('el=>getComputedStyle(el).animationName')=='pvTravel'
+            p.click('#pvMotion')
+            assert p.locator('.pvFlow .moving .pvPulse').evaluate('el=>getComputedStyle(el).animationPlayState')=='paused'
+            p.click('#pvMotion')
+            p.locator('.pvFlowKey [data-pv-lab]').click()
+            p.click('[data-pv-sim="0"]')
+            assert p.locator('[data-pv-sim="1"].moving').count()==1
+            if shots and width in (390,1440):p.locator('#detail').screenshot(path=shots/f'lab-{width}.png')
+            p.click('[data-pv-sim="1"]');p.click('[data-pv-sim="2"]')
+            assert p.locator('.pvLabNode.down').count()==3
+            p.click('#closeDetail')
+            switch_page(p,'links')
+            p.click('[data-bind-new]')
+            p.click('#pvMore')
+            p.select_option('[data-route-index="1"]','port-21002')
+            assert p.locator('#detail').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+            if shots and width in (390,1440):p.locator('#detail').screenshot(path=shots/f'input-{width}.png')
+            p.check('#pvAgree');p.click('#pvInputForm [type=submit]')
+            p.click('[data-bind-edit="23000"]')
+            assert ha['inputs'][0]['targets']==['port-21001','port-21002']
+            p.click('[data-swap="1"]')
+            assert p.locator('[data-route-index="0"]').input_value()=='port-21002'
+            p.click('[data-swap="1"]')
+            p.select_option('[data-route-index="0"]','port-21003')
+            p.check('#pvAgree');p.click('#pvInputForm [type=submit]')
+            p.wait_for_selector('#detail',state='hidden')
+            assert ha['inputs'][0]['targets']==['port-21003','port-21002']
+            switch_page(p,'ingress')
+            p.click('[data-promote="1"]')
+            p.wait_for_function("document.querySelector('.pvPeer bdi').textContent.includes('192.0.2.2')")
+            assert not p.evaluate('document.documentElement.scrollWidth>innerWidth')
+            if shots and width in (390,1440):p.locator('.pvCluster').screenshot(path=shots/f'iran-{width}.png')
+            p.click('[data-pv-join]');p.click('[data-pv-create]')
+            assert p.locator('#edge_host').is_visible()
+            p.click('#closeSetup')
+            p.wait_for_selector('#setup',state='hidden')
+            switch_page(p,'home')
             p.select_option('#pvOrder','rtt')
             assert p.locator('.pvRow').last.get_attribute('data-inspect')=='21004'
             for key,first in [('rtt',21001),('jitter',21002),('loss',21002)]:

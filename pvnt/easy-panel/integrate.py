@@ -36,14 +36,19 @@ def rebuild(raw,expected):
     def put(name,v):
         files['Setup/'+name]=v.encode()
     put('inventory.py',module('inventory.py'))
-    put('app.css',get('app.css')+'\n'+module('paths.css'))
+    put('bindings.py',module('bindings.py'))
+    server=once(get('server.py'),'import hubs\n','import hubs\nimport bindings\n')
+    put('server.py',once(server,'self.hubs = hubs.Manager()','self.hubs = bindings.Manager()'))
+    put('ingress.js',once(get('ingress.js'),'if(hubReading||hubBusy||demo||',
+                         "if(!hubState.running||$('detail').open||hubReading||hubBusy||demo||"))
+    put('app.css',get('app.css')+'\n'+module('paths.css')+'\n'+module('flow.css'))
     put('app.js',once(get('app.js'),'function drawNodes(saved=[]){',
                       'function drawNodes(saved=[]){\n  syncChoices();'))
     login=once(get('console.js'),'function legacyPanel(){','function pilotPanel(items){')
     login=once(login,'const tiles=legacyItems.map','const tiles=items.map')
     login=once(login,"session='';plans=[];legacyItems=[];",
                "session='';plans=[];legacyItems=[];pathSearch='';pathFilter='';readFailed=false;")
-    put('console.js',module('paths.js')+'\n'+login)
+    put('console.js',module('paths.js')+'\n'+module('flow.js')+'\n'+login)
     dash=once(get('dashboard.js'),"  if(!list.length) return",
               "  if(!list.length&&selectedRows().length)return '';\n  if(!list.length) return")
     dash=once(dash,"'همهٔ تونل‌ها'","'طرح‌های ذخیره‌شده'")

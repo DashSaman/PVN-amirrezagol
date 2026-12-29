@@ -93,6 +93,38 @@ function signal(r){
   if(r.details.some(p=>p.selected&&!p.recent))return 'نمونه قدیمی';
   return 'نیاز به بررسی';
 }
+let flowPaused=false;
+function showPVLab(){
+  const nodes=[true,true,true];
+  let selected=0,changes=0;
+  function paint(){
+    const valid=nodes.filter(Boolean).length;
+    const label=i=>i<0?'بدون مسیر':'ایران '+fa(i+1);
+    const lines=nodes.map((ok,i)=>{
+      const y=30+60*i;
+      const path=`M 200 90 C 105 90 112 ${y} 0 ${y}`;
+      return `<g class="${!ok?'down':selected===i?'moving':'reserve'}"><path class="pvCable" d="${path}"/><path class="pvDashes" d="${path}"/><path class="pvPulse" d="${path}"/></g>`;
+    }).join('');
+    modal('تمرین جابه‌جایی ورودی ایران',`<div id="pvPractice">
+      <div class="pvLabHead"><span>شبیه‌سازی آفلاین</span><strong>${fa(valid)} از ۳ سالم</strong></div>
+      <div class="pvLabMap" data-paused="${flowPaused}"><div class="pvLabStart">${icon('network')}<small>اتصال بعدی</small><strong>${label(selected)}</strong></div>
+      <svg viewBox="0 0 200 180" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+      <div>${nodes.map((ok,i)=>`<button type="button" class="pvLabNode ${!ok?'down':i===selected?'moving':'reserve'}" data-pv-sim="${i}" aria-pressed="${!ok}">
+        <span>${label(i)}<small>${!ok?'قطع':i===selected?'منتخب':'پشتیبان'}</small></span><b>${ok?'قطع':'بازیابی'}</b></button>`).join('')}</div></div>
+      <p class="pvFine" role="status">${valid?'مقصد اتصال‌های جدید '+label(selected)+' است.':'هیچ مقصد سالمی باقی نمانده است.'} · ${fa(changes)} تغییر مسیر</p>
+      <p class="pvFine">این تمرین به سرورها وصل نمی‌شود. در اجرای واقعی، بازگشت به مسیر اصلی به سلامت پیوسته نیاز دارد. نشست روی میزبان خراب ممکن است قطع شود.</p>
+      <button type="button" class="secondary" data-pv-lab>شروع دوباره</button></div>`);
+    $('pvPractice').onclick=e=>{
+      const btn=e.target.closest('button[data-pv-sim]');
+      if(!btn)return;
+      const i=Number(btn.dataset.pvSim),previous=selected;
+      nodes[i]=!nodes[i];selected=nodes.indexOf(true);
+      if(previous!==selected)changes++;
+      paint();$('pvPractice').querySelector('[data-pv-sim="'+i+'"]').focus({preventScroll:true});
+    };
+  }
+  paint();
+}
 function routeDiagram(rows){
   const grouped=new Map();
   for(const row of rows){
@@ -107,24 +139,28 @@ function routeDiagram(rows){
     const healthy=list.filter(r=>r.fresh).length;
     const rtts=list.filter(r=>r.fresh&&Number.isFinite(r.rtt)).map(r=>r.rtt);
     const latency=rtts.length?qualityValue(Math.min(...rtts)):'—';
+    const open=list.filter(r=>r.fresh).reduce((n,r)=>n+r.connections,0);
+    const state=!healthy?'down':open?'moving':'quiet';
     const color='pvTone'+(i%5);
     const y=i*54+27;
     const path=`M 0 ${y} C 105 ${y}, 115 ${height/2}, 220 ${height/2}`;
     return {
-      curve:`<g data-cable="${esc(cc)}" class="${color} ${cc===pathFilter?'pvFocused':''} ${healthy?'':'down'}"><path d="${path}" class="pvCable"/><path d="${path}" class="pvDashes"/></g>`,
-      endpoint:`<button class="pvEnd ${color}" data-region="${esc(cc)}" aria-pressed="${cc===pathFilter}" type="button" aria-label="فیلتر ورودی‌های ${esc(labelCountry(cc))}"><span>${flag(cc)}${esc(labelCountry(cc))}</span><small>${fa(healthy)} از ${fa(list.length)} سالم</small><bdi>${latency}</bdi></button>`
+      curve:`<g data-cable="${esc(cc)}" class="${color} ${cc===pathFilter?'pvFocused':''} ${state}" data-streams="${open}"><path d="${path}" class="pvCable"/><path d="${path}" class="pvDashes"/><path d="${path}" class="pvPulse"/></g>`,
+      endpoint:`<button class="pvEnd ${color}" data-region="${esc(cc)}" aria-pressed="${cc===pathFilter}" type="button" aria-label="فیلتر ورودی‌های ${esc(labelCountry(cc))} · ${fa(open)} اتصال باز" title="${fa(open)} اتصال باز"><span>${flag(cc)}${esc(labelCountry(cc))}</span><small>${fa(healthy)} از ${fa(list.length)} سالم</small><bdi>${latency}</bdi></button>`
     };
   });
-  return `<div class="pvFlow"><div class="pvOrigin"><strong>${flag('IR')} ورودی ایران</strong><div class="pvGauge"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="41"/><circle class="pvFill" cx="48" cy="48" r="41" pathLength="100" stroke-dasharray="${fraction} 100" transform="rotate(-90 48 48)"/></svg><b>${fa(fraction)}٪</b></div><span>${fa(goodCount)} از ${fa(rows.length)} ورودی سالم</span><small>PVNT / mTLS</small></div>
+  return `<div class="pvFlow" data-paused="${flowPaused}"><div class="pvOrigin"><strong>${flag('IR')} ورودی ایران</strong><div class="pvGauge"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="41"/><circle class="pvFill" cx="48" cy="48" r="41" pathLength="100" stroke-dasharray="${fraction} 100" transform="rotate(-90 48 48)"/></svg><b>${fa(fraction)}٪</b></div><span>${fa(goodCount)} از ${fa(rows.length)} ورودی سالم</span><small>PVNT / mTLS</small></div>
     <svg aria-hidden="true" viewBox="0 0 220 ${height}" preserveAspectRatio="none">${details.map(d=>d.curve).join('')}</svg>
     <div class="pvEnds">${details.map(d=>d.endpoint).join('')}</div></div>
-    <p class="pvCaption">کمترین RTT مسیرهای منتخب سالم در هر گروه · برای فیلتر فهرست، یک گروه را انتخاب کنید.</p>`;
+    <div class="pvFlowKey"><span><i></i>اتصال باز</span><span><i></i>آماده و بی‌کار</span><span><i></i>بدون مسیر سالم</span><button type="button" class="plain" data-pv-lab>تمرین جابه‌جایی ایران</button><button type="button" class="plain" id="pvMotion" aria-pressed="${flowPaused}">${flowPaused?'پخش حرکت':'توقف حرکت'}</button></div>
+    <p class="pvCaption">کمترین RTT مسیر سالم هر گروه · حرکت بر اساس اتصال‌های باز در زمان نمونه است. برای فیلتر روی کشور بزنید.</p>`;
 }
 function routeDetail(r){
   const past=r.archived;
   return `<div class="pvDetail"><div class="pvIntro"><div><strong>${esc(sourceNames[r.source]||r.source)}</strong><small>${esc(choiceTitle(r.mode))} · ${r.socks5?'SOCKS5':'عبور مستقیم TCP'} · mTLS</small></div><bdi>${esc(r.version)}</bdi></div>
   <p>${past?'گزارش ذخیره‌شده':'زمان نمونه'} · ${esc(new Date(r.observed).toLocaleString('fa-IR',{timeZone:'Asia/Tehran'}))} به وقت تهران</p>
   <div class="pvPair"><bdi>127.0.0.1:${r.port}</bdi><button class="secondary" data-copy-entry="${r.port}">کپی ورودی</button></div>
+  ${typeof bindingLink==='function'?bindingLink(r):''}
   <p>${fa(r.connections)} اتصال باز در زمان نمونه · ${fa(r.opened)} اتصال از آغاز سرویس</p>
   ${past?`<p>${fa(r.healthy)} از ${fa(r.paths)} مسیر در وضعیت سالم گزارش شده‌اند. آمار کیفیت برای مسیر انتخاب‌شده ثبت شده است.</p>`:''}
   ${(past?[{...r,summary:true}]:r.details).map(p=>`<article><div class="pvPair"><strong>${p.summary?'خروجی منتخب':flag(p.country)+' '+esc(pointLabel(p))}</strong><span>${p.selected?'منتخب · ':''}${p.fresh?'سالم':p.recent?'نیاز به بررسی':'تأیید نشده'}</span></div>
@@ -140,7 +176,7 @@ function pickSummary(){
   if(!rows.length)return `<span class="pvHint">${icon('sliders')} یک ورودی را انتخاب کنید یا تا ۳ ورودی را مقایسه کنید.</span>`;
   const one=rows[0];
   return `<div class="pvChosen">${rows.map(r=>`<button class="pvTag" type="button" data-unpick="${r.port}" aria-label="حذف ورودی ${r.port} از انتخاب">${flag(r.country)} <bdi>${r.port}</bdi> ×</button>`).join('')}</div>
-    <div class="pvPickActions">${rows.length===1?`<button type="button" class="secondary" data-copy-entry="${one.port}">${icon('copy')} کپی ورودی</button>`:''}
+    <div class="pvPickActions">${rows.length===1&&typeof bindingLink==='function'?bindingLink(one):''}${rows.length===1?`<button type="button" class="secondary" data-copy-entry="${one.port}">${icon('copy')} کپی ورودی</button>`:''}
     <button id="pvCompare" type="button" class="primary" ${rows.length<2?'disabled':''}>مقایسه (${fa(rows.length)})</button>
     <button type="button" class="plain" id="pvReset">پاک کردن</button></div>
     <small>${rows.length===1?'نشانی فقط روی سرور ایران قابل استفاده است. ':''}انتخاب شما مسیر کاربران را تغییر نمی‌دهد.</small>`;
@@ -241,6 +277,13 @@ document.addEventListener('click',async e=>{
   if(!btn)return;
   if(btn.dataset.method){chooseMode(btn.dataset.method);return}
   if(!session)return;
+  if(btn.hasAttribute('data-pv-lab')){showPVLab();return}
+  if(btn.id==='pvMotion'){
+    flowPaused=!flowPaused;
+    document.querySelectorAll('.pvFlow,.haMap,.pvLabMap').forEach(x=>x.dataset.paused=String(flowPaused));
+    btn.textContent=flowPaused?'پخش حرکت':'توقف حرکت';
+    btn.setAttribute('aria-pressed',String(flowPaused));return;
+  }
   if(btn.id==='pvAdvisor'){showAdvisor();return}
   if(btn.dataset.intent&&Object.hasOwn(goals,btn.dataset.intent)){
     adviceIntent=btn.dataset.intent;

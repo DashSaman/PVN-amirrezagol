@@ -41,14 +41,20 @@ def enrolled(inv, expected, version):
             require(len(matches)==1 and matches[0].split()[3]=='127.0.0.1:'+str(port)
                     and 'pid='+pid+',' in matches[0])
         proof=inv.process_proof(unit,pid,plan['port'])
-        def owns_listener():
+        def owns_listener(proof):
             for fd in (proc/'fd').iterdir():
                 try:
                     if os.readlink(fd)=='socket:['+proof['inode']+']':return True
                 except FileNotFoundError:
                     continue
             return False
-        require(owns_listener())
+        require(owns_listener(proof))
+        data_ids={}
+        for route in plan['routes'].values():
+            port=route['port']
+            identity=inv.process_proof(unit,pid,port)
+            require(owns_listener(identity))
+            data_ids[str(port)]=identity
         require(inv.identity(unit)==info)
-        records.append(dict(unit=unit,identity=proof,version=version,plan=plan))
+        records.append(dict(unit=unit,identity=proof,data_ids=data_ids,version=version,plan=plan))
     return records
