@@ -1,5 +1,5 @@
 """Synthetic fixtures only. No running tunnel or root account required."""
-import json, sys, unittest
+import json, sys, unittest, tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import inventory as inv
@@ -66,5 +66,26 @@ class TestInventory(unittest.TestCase):
         result=inv.collect([stamp],lambda unit:next(replies),lambda _:self.rows)
         self.assertEqual(result[0]['state'],'unavailable')
         self.assertFalse(result[0]['routes'])
+    def test_enrolled_process_and_listener(self):
+        with tempfile.TemporaryDirectory() as name:
+            root=Path(name)
+            for sub in ('77','net','sys/kernel/random'):(root/sub).mkdir(parents=True)
+            (root/'77/cgroup').write_text('0::/system.slice/pvnt.service\n')
+            (root/'77/stat').write_text('77 (net runner) S '+'0 '*18+'1629 0')
+            (root/'sys/kernel/random/boot_id').write_text('d498f042-f549-4ac8-96f8-31721f3efc10')
+            tcp=root/'net/tcp'
+            def put(addr,inode):
+                tcp.write_text('header\n0: '+addr+':7851 00000000:0000 0A 0 0 0 0 0 '+inode+'\n')
+            def read():return inv.process_proof('pvnt.service','77',30801,root)
+            put('0100007F','341')
+            seen=read()
+            self.assertEqual((seen['start'],seen['inode']),('1629','341'))
+            put('0100007F','342')
+            self.assertNotEqual(seen,read())
+            put('00000000','341')
+            with self.assertRaises(ValueError):read()
+            put('0100007F','341')
+            (root/'77/cgroup').write_text('0::/system.slice/other.service\n')
+            with self.assertRaises(ValueError):read()
 
 if __name__=='__main__':unittest.main()

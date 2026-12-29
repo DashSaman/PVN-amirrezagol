@@ -55,7 +55,7 @@ def rebuild(raw,expected):
                'Read only admin-enrolled local status sockets.')
     linux=once(linux,'from nacl import pwhash, exceptions','import inventory\nfrom nacl import pwhash, exceptions')
     linux=once(linux,'    result=[]\n    for tag in SITES:',
-               "    result=inventory.collect(stamps.get('edges',[]),inventory.identity,status)\n    for tag in SITES:")
+               "    result=inventory.collect(stamps.get('edges',[]),None,status)\n    for tag in SITES:")
     put('linux_support.py',linux)
     files['manifest.json']=json.dumps({n:digest(b) for n,b in files.items()},sort_keys=True).encode()
     out=io.BytesIO()

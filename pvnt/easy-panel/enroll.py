@@ -40,6 +40,15 @@ def enrolled(inv, expected, version):
             matches=[l for l in listeners if len(l.split())>=5 and l.split()[3].endswith(':'+str(port))]
             require(len(matches)==1 and matches[0].split()[3]=='127.0.0.1:'+str(port)
                     and 'pid='+pid+',' in matches[0])
+        proof=inv.process_proof(unit,pid,plan['port'])
+        def owns_listener():
+            for fd in (proc/'fd').iterdir():
+                try:
+                    if os.readlink(fd)=='socket:['+proof['inode']+']':return True
+                except FileNotFoundError:
+                    continue
+            return False
+        require(owns_listener())
         require(inv.identity(unit)==info)
-        records.append(dict(unit=unit,identity=info,version=version,plan=plan))
+        records.append(dict(unit=unit,identity=proof,version=version,plan=plan))
     return records

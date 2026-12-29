@@ -8,6 +8,7 @@ import http.client
 import re
 import subprocess
 import time
+from pathlib import Path
 
 UNITS=('pvnt.service','pvnt@fleet.service','pvnt-debest.service','pvnt-demulti.service')
 MODES=('best-path','active-active','active-standby')
@@ -66,6 +67,28 @@ def identity(unit):
           and not info['DropInPaths'])
     return info
 
+def process_proof(unit,pid,port,proc=Path('/proc')):
+    """Unprivileged check against the process and listener enrolled by root."""
+    check(unit in UNITS and re.fullmatch('[1-9][0-9]{0,8}',pid))
+    check(type(port) is int and 1024<=port<=65535)
+    task=proc/pid
+    cgroup=(task/'cgroup').read_text().splitlines()
+    check(any(line.endswith('/'+unit) for line in cgroup))
+    fields=(task/'stat').read_text().rsplit(')',1)[1].split()
+    check(len(fields)>=20 and fields[0] not in ('Z','X') and fields[19].isdigit())
+    boot=(proc/'sys/kernel/random/boot_id').read_text().strip()
+    check(bool(re.fullmatch('[a-f0-9-]{36}',boot)))
+    target='0100007F:%04X'%port
+    with (proc/'net/tcp').open(encoding='ascii') as entries:
+        next(entries,None)
+        for i,line in enumerate(entries):
+            if i>=4096:break
+            row=line.split()
+            if len(row)>9 and row[3]=='0A' and row[1]==target:
+                check(row[9].isdigit() and int(row[9])>0)
+                return dict(pid=pid,start=fields[19],boot=boot,inode=row[9])
+    raise ValueError('listener unavailable')
+
 def counter(value):
     check(type(value) is int and 0<=value<2**53)
     return value
@@ -117,14 +140,18 @@ def collect(stamps,identify,fetch):
             unit=stamp['unit']
             check(unit in UNITS and re.fullmatch(r'\d+\.\d+\.\d+-rc\.\d+',stamp['version']))
             item.update(name=unit,version=stamp['version'])
-            check(identify(unit)==stamp['identity'])
             plan=stamp['plan']
             check(type(plan['port']) is int and 1024<=plan['port']<=65535)
+            def same_process():
+                actual=(identify(unit) if identify is not None else
+                        process_proof(unit,stamp['identity']['pid'],plan['port']))
+                return actual==stamp['identity']
+            check(same_process())
             rows=fetch(plan['port'])
-            check(identify(unit)==stamp['identity'])
+            check(same_process())
             now=int(time.time()*1000)
             item.update(routes=read_routes(plan,rows,now),state='observed',observed=now)
-        except (ValueError,TypeError,KeyError,AttributeError,OSError,RuntimeError,http.client.HTTPException,subprocess.SubprocessError):
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError,OSError,RuntimeError,http.client.HTTPException,subprocess.SubprocessError):
             pass
         items.append(item)
     return items
