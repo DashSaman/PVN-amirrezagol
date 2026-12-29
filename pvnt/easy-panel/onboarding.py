@@ -18,6 +18,18 @@ def apply(files):
     replace("index.html", 'سرور ایران را در چهار مرحله به سرور خارج وصل کنید.',
             'مشخصات سرورها را وارد کنید. قبل از نصب، پورت‌ها و نتیجهٔ بررسی را می‌بینید.')
     replace("app.js", "  smallMap();\n}\nfunction startWizard", "  pvSavedServers();\n  smallMap();\n}\nfunction startWizard")
+    offer='id="haAdd">افزودن به کلاستر ایران</button></div>'
+    replace('index.html',offer,offer+'''<div hidden id="pvOffer"><label class="check"><input type="checkbox" id="pvConsent">نشست این طرح در حافظهٔ پنل برای ورودی‌های جدید باز بماند.</label><button type="button" class="secondary" disabled id="pvAttach">افزودن به مسیرهای قابل انتخاب</button></div>''')
+    replace('app.js',"  $('haConsent').checked=false;", """  $('haConsent').checked=false;
+  $('pvOffer').hidden=demo||!existing||!hubState?.laneApi||page==='ingress';
+  $('pvConsent').checked=false;
+  $('pvAttach').disabled=true;""")
+    replace('ingress.js',"  if(!hubState.running||$('detail').open||hubReading||hubBusy||demo||!session||page!=='ingress'||document.hidden||$('setup').open)return;",
+            """  const view=page;
+  const visible=(view==='ingress'&&hubState.running)||(['links','home'].includes(view)&&hubState.inputs?.length);
+  if(!visible||$('detail').open||hubReading||hubBusy||demo||!session||document.hidden||$('setup').open)return;""")
+    replace('ingress.js',"if(!hubBusy&&page==='ingress'&&!$('setup').open&&prev!==JSON.stringify(fresh))",
+            "if(!hubBusy&&page===view&&!$('setup').open&&!$('detail').open&&prev===JSON.stringify(hubState)&&prev!==JSON.stringify(fresh))")
     dash=files['Setup/dashboard.js'].decode()
     start=dash.index('  if(!list.length) return ' + chr(96) + '<section class="block empty">')
     replace('dashboard.js',dash[start:dash.index('  const unique=',start)],"  if(!list.length) return pvFirstRun(page);\n")

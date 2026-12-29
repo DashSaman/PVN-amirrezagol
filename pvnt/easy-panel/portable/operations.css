@@ -6,3 +6,8 @@
 #pvEvents>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-block:10px;font-size:13px}
 #pvEvents bdi{color:var(--sub)}
 @media(max-width:440px){#pvEvents>div{gap:6px;font-size:12px}#pvVitals>div{padding:9px}}
+
+#pvOps .pvTest{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--input)}
+#pvOps .pvTest h3{margin:0;font-size:15px}
+#pvOps .pvTest p{font-size:13px;line-height:2;margin:8px 0}
+#pvOps .pvTest #pvVerdict:empty{display:none}

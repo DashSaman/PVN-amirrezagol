@@ -9,7 +9,7 @@ from community import assemble
 HERE=Path(__file__).parent
 FILES = """
 Setup/OFL.txt Setup/vazirmatn.woff2 Setup/app.css Setup/app.js Setup/console.js
-Setup/dashboard.js Setup/index.html Setup/ingress.js Setup/bindings.py Setup/console.py
+Setup/dashboard.js Setup/index.html Setup/ingress.js Setup/bindings.py Setup/lanes.py Setup/console.py
 Setup/engine.py Setup/hubs.py Setup/ingress.py Setup/inventory.py Setup/linux_support.py
 Setup/node.py Setup/release_helpers.py Setup/server.py
 Signed/16/pvnt-release-public.pem Signed/16/release-manifest.json Signed/16/release-manifest.sig

@@ -10,7 +10,7 @@ import time
 import edition
 
 EVENTS=frozenset({'login','logout','identify','preflight','apply','test','ha-add',
-                  'ha-start','ha-stop','ha-bind','ha-unbind','ha-reorder','ha-trial','ha-remove'})
+                  'ha-start','ha-stop','ha-bind','ha-unbind','ha-attach','ha-detach','ha-reorder','ha-trial','ha-remove','continuity'})
 LOCK=threading.Lock()
 LIMIT=64*1024
 START=time.monotonic()

@@ -10,7 +10,9 @@ import threading
 import time
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor
 import hubs
+import lanes
 import ingress
 import inventory
 from ingress import Refused, require, exact
@@ -83,36 +85,54 @@ class Forward(socketserver.BaseRequestHandler):
             return
         owner=self.server.owner
         with owner.admission:
-            keys,cc=owner.keys,owner.country
+            policy,cc=owner.policy,owner.country
+            if owner.blocked():
+                local.sendall(b'\x05\x02\x00\x01'+bytes(6))
+                return
+            keys=policy.order(owner.opened)
+            owner.admitted+=1
+        try:
+            self.forward(local,owner,policy,cc,keys,head)
+        finally:
+            with owner.admission:owner.admitted-=1
+
+    def forward(self,local,owner,policy,cc,keys,head):
         for key in keys:
-            try:remote=owner.manager.open_target(key,cc)
-            except Exception:continue
-            # Never replay a CONNECT request, application bytes or a previous stream.
-            with contextlib.closing(remote):
-                with owner.admission:
-                    owner.opened[key]=owner.opened.get(key,0)+1
-                try:
+            with owner.admission:
+                if policy is not owner.policy:break
+                owner.opened[key]=owner.opened.get(key,0)+1
+            try:
+                try:remote=owner.manager.open_target(key,cc)
+                except Exception:
+                    with owner.admission:
+                        if policy is owner.policy:
+                            policy.observe(key,None,True)
+                            policy.choose()
+                    continue
+                # A CONNECT or application payload is never replayed on another lane.
+                with contextlib.closing(remote):
                     remote.settimeout(None)
                     local.settimeout(None)
                     remote.sendall(head)
-                    ingress.relay(local,remote)
-                finally:
-                    with owner.admission:
-                        owner.opened[key]-=1
-                        if not owner.opened[key]:del owner.opened[key]
+                    lanes.relay(local,remote,owner.account,policy.options)
                 return
+            finally:
+                with owner.admission:
+                    owner.opened[key]-=1
+                    if not owner.opened[key]:del owner.opened[key]
         local.sendall(b'\x05\x03\x00\x01'+bytes(6))
 
 class Binding:
-    def __init__(self,manager,port,keys,country):
+    def __init__(self,manager,port,keys,country,options):
         self.manager=manager
         self.draining=False
         self.limit=manager.limit
-        self.handling=0
+        self.handling=self.admitted=0
         self.opened={}
         self.admission=threading.Lock()
         self.port=port
-        self.change(keys,country)
+        self.total=self.fast_bytes=0
+        self.change(keys,country,options)
         try:self.listener=ingress.LocalServer(('127.0.0.1',port),Forward)
         except OSError:raise Refused('پورت آزاد نیست. سرویس قبلی تغییری نکرد.') from None
         self.listener.owner=self
@@ -126,8 +146,24 @@ class Binding:
             self.handling-=1
             self.limit.release()
 
-    def change(self,keys,country):
+    def blocked(self):
+        opt=self.policy.options
+        if opt['expires'] and opt['expires']<=time.time():return 'expired'
+        if opt['limitMiB'] and self.total>=opt['limitMiB']*1048576:return 'volume'
+        if opt['maxOpen'] and self.admitted>=opt['maxOpen']:return 'concurrency'
+        return None
+
+    def account(self,n,kernel):
         with self.admission:
+            self.total+=n
+            if kernel:self.fast_bytes+=n
+
+    def change(self,keys,country,options):
+        with self.admission:
+            before=getattr(self,'policy',None)
+            self.policy=lanes.Policy(keys,options)
+            if before is not None:
+                self.policy.inherit(before)
             self.keys=tuple(keys)
             self.country=country
             self.rev=secrets.token_hex(12)
@@ -135,7 +171,8 @@ class Binding:
     def snapshot(self):
         with self.admission:
             return dict(port=self.port,targets=list(self.keys),country=self.country,revision=self.rev,
-                        streams=dict(self.opened),open=self.handling)
+                        streams=dict(self.opened),open=self.handling,bytes=self.total,kernelBytes=self.fast_bytes,
+                        blocked=self.blocked(),**self.policy.report())
 
     def remove(self):
         with self.admission:
@@ -149,12 +186,20 @@ class Manager(hubs.Manager):
         super().__init__()
         self.catalog=Catalog()
         self.bindings={}
+        self.sources={}
+        self.sampling=threading.Lock()
+        self.sample_set=()
+        self.poller=None
+        self.stop_sampling=threading.Event()
         self.limit=threading.BoundedSemaphore(20)
 
     def available(self,force=False):
         result={}
         for key,row in self.catalog.read(force).items():
             result[key]={k:row[k] for k in ('port','country','mode','fresh')}
+        for key,member in list(self.sources.items()):
+            link=member.client.get_transport()
+            result[key]=dict(port=member.port,country=member.country,mode='plan',fresh=bool(link and link.is_active()))
         runtime=self.runtime
         if runtime and runtime.dns is None and runtime.listener:
             h=runtime.status()
@@ -163,6 +208,10 @@ class Manager(hubs.Manager):
         return result
 
     def open_target(self,key,cc):
+        if key.startswith('plan-'):
+            member=self.sources.get(key)
+            if not member or member.country!=cc:raise OSError()
+            return member.open()
         if key!='iran-auto':return self.catalog.open(key,cc)
         rt=self.runtime
         def verify():
@@ -172,6 +221,96 @@ class Manager(hubs.Manager):
         verify()
         return handshake(rt.listener.server_address[1],verify)
 
+    def attach(self,wizard,data):
+        pair=wizard.pair
+        require(data.get('confirmed') is True and pair and pair.plan and pair.preview and
+                wizard.deadline>time.monotonic() and wizard.confirmation and
+                secrets.compare_digest(wizard.confirmation.encode(),str(data.get('confirmation','')).encode()),
+                'ابتدا هویت طرح و اجازهٔ نگهداری نشست را تأیید کنید.')
+        require(all(n['state']=='active' for n in pair.preview['nodes'].values()) and
+                pair.licensed().get('management_allowed') is True,'طرح فعال و تأییدشده لازم است.')
+        node=hubs.PlanHub(pair)
+        key='plan-'+node.slug
+        old=self.sources.get(key)
+        if old is not None:
+            link=old.client.get_transport()
+            require((not link or not link.is_active()) and old.machine==node.machine and
+                    old.host==node.host and old.port==node.port,
+                    'طرح قبلی هنوز فعال است یا هویت میزبان تغییر کرده است.')
+            for b in self.bindings.values():
+                with b.admission:
+                    require(not b.opened.get(key),'برای اتصال مجدد منتظر پایان نشست‌های این مسیر بمانید.')
+        else:
+            require(len(self.sources)<8,'ظرفیت مسیرهای ثبت‌شده تکمیل است.')
+        country=pair.test_existing()['country']
+        require(re.fullmatch('[A-Z]{2}',country) and country not in ('IR','XX','ZZ')
+                and (not old or old.country==country) and node.country in ('XX',country) and node.probe(),'سلامت و کشور خروجی تأیید نشد.')
+        node.country=country
+        pair.clients.pop('edge')
+        self.sources[key]=node
+        if old:
+            with contextlib.suppress(Exception):old.close()
+        wizard.reset()
+        return self.status()
+
+    def detach(self,data):
+        key=data.get('key')
+        require(data.get('confirmed') is True and isinstance(key,str) and key in self.sources,
+                'طرح در دسترس نیست.')
+        for b in self.bindings.values():
+            with b.admission:
+                require(key not in b.keys and not b.opened.get(key),'ابتدا وابستگی ورودی را بردارید و منتظر پایان نشست‌های باز بمانید.')
+        self.sources.pop(key).close()
+        return self.status()
+
+    def measure(self,key,country):
+        start=time.monotonic()
+        try:
+            if key.startswith('plan-'):
+                member=self.sources[key]
+                if member.country!=country or not member.probe():return None
+            else:
+                with contextlib.closing(self.open_target(key,country)):pass
+            return round((time.monotonic()-start)*1000,2)
+        except Exception:return None
+
+    def sample(self,pool):
+        with self.sampling:entries=self.sample_set
+        work={}
+        for b,policy in entries:
+            for k in policy.keys:
+                item=(k,b.country)
+                if item not in work:work[item]=pool.submit(self.measure,*item)
+        values={k:v.result() for k,v in work.items()}
+        for b,policy in entries:
+            with b.admission:
+                if b.draining or b.policy is not policy:continue
+                for k in policy.keys:policy.observe(k,values[(k,b.country)])
+                policy.choose()
+
+    def loop(self):
+        with ThreadPoolExecutor(max_workers=4,thread_name_prefix='pvn-health') as pool:
+            while not self.stop_sampling.wait(5):
+                with self.sampling:
+                    if not self.sample_set:
+                        self.poller=None
+                        return
+                self.sample(pool)
+
+    def sync_sampling(self):
+        with self.sampling:
+            self.sample_set=tuple((b,b.policy) for b in self.bindings.values())
+            if self.sample_set and not self.poller:
+                self.poller=threading.Thread(target=self.loop,daemon=True)
+                self.poller.start()
+
+    def close(self):
+        self.stop_sampling.set()
+        if self.poller:self.poller.join(timeout=8)
+        for m in self.sources.values():m.close()
+        self.sources.clear()
+        super().close()
+
     def status(self):
         result=super().status()
         # Cluster status must remain available if enrollment has expired.
@@ -179,6 +318,7 @@ class Manager(hubs.Manager):
         except Exception:result.update(targets={},catalogError=True)
         result['inputs']=[self.bindings[p].snapshot() for p in sorted(self.bindings)]
         result['inputApi']=1
+        result['laneApi']=1
         return result
 
     def assign(self,data,remove=False):
@@ -192,20 +332,26 @@ class Manager(hubs.Manager):
             require(entry is not None,'این ورودی متعلق به پنل نیست.')
             entry.remove()
             del self.bindings[port]
+            self.sync_sampling()
             return self.status()
         keys=data.get('targets')
-        require(isinstance(keys,list) and 1<=len(keys)<=4 and all(isinstance(k,str) for k in keys)
-                and len(set(keys))==len(keys),'یک تا چهار تونل متفاوت انتخاب کنید.')
+        require(isinstance(keys,list) and 1<=len(keys)<=8 and all(isinstance(k,str) for k in keys)
+                and len(set(keys))==len(keys),'یک تا هشت تونل متفاوت انتخاب کنید.')
         allowed=self.available(True)
         require(all(k in allowed and allowed[k]['fresh'] and allowed[k]['port']!=port for k in keys),
                 'تونل فعال و تأییدشده انتخاب کنید.')
         cc=allowed[keys[0]]['country']
         require(all(allowed[k]['country']==cc for k in keys) and (not entry or entry.country==cc),
                 'کشور ورودی و همهٔ مسیرهای پشتیبان باید یکسان بماند.')
-        if entry:entry.change(keys,cc)
+        options=lanes.validate(data.get('options',entry.policy.options if entry else {}))
+        for key in keys:
+            if key.startswith('plan-'):
+                require(self.measure(key,cc) is not None,'سلامت طرح تأیید نشد. هیچ ورودی تغییر نکرد.')
+        if entry:entry.change(keys,cc,options)
         else:
             require(len(self.bindings)<LIMIT,'سقف ورودی‌های این پنل پر است.')
-            self.bindings[port]=Binding(self,port,keys,cc)
+            self.bindings[port]=Binding(self,port,keys,cc,options)
+        self.sync_sampling()
         return self.status()
 
     def add(self,wizard,data):
@@ -229,6 +375,8 @@ class Manager(hubs.Manager):
     def handle(self,op,data,wizard):
         import engine
         try:
+            if op=='ha-attach':return self.attach(wizard,data)
+            if op=='ha-detach':return self.detach(data)
             if op in ('ha-bind','ha-unbind'):
                 return self.assign(data,op=='ha-unbind')
             if op=='ha-reorder':
@@ -242,6 +390,11 @@ class Manager(hubs.Manager):
             if op=='ha-stop':
                 require(not any('iran-auto' in x.keys for x in self.bindings.values()),
                         'ابتدا وابستگی ورودی‌های مستقل به این کلاستر را بردارید.')
+                require(data.get('confirmed') is True,'توقف را تأیید کنید.')
+                if self.runtime:
+                    require(self.runtime.drain_if_idle(),'ابتدا منتظر پایان نشست‌های باز بمانید.')
+                super().close()
+                return self.status()
             return super().handle(op,data,wizard)
         except Refused as exc:raise engine.SetupError(str(exc)) from None
         except engine.SetupError:raise

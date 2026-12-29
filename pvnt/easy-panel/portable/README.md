@@ -1,6 +1,6 @@
 # PV Network Community · Linux panel
 
-[راهنمای فارسی و منوی لینوکس](README-FA.md) · [55-project review, Persian](../ECOSYSTEM-FA.md) · [Hashem and Pro coverage, Persian](../HASHEM-FA.md)
+[راهنمای فارسی و منوی لینوکس](README-FA.md) · [55 projects](../ECOSYSTEM-FA.md) · [68 more repositories with stars](../STARS-FA.md) · [Hashem and Pro coverage, Persian](../HASHEM-FA.md)
 
 Install **one management console** and provision a dedicated connection between Linux servers from the browser. The console is a free preview. The current web interface is in Persian. The shell menu includes English action labels.
 
@@ -28,6 +28,12 @@ Open [the console](http://127.0.0.1:32128/). The server binds to loopback only. 
 2. Check the SSH fingerprints against a trusted console before entering credentials. Each endpoint needs a distinct Linux machine with systemd, Python, curl, ss and root or passwordless sudo. The ingress needs OpenSSL. Gateway addresses must exist on their hosts.
 3. Review the proposed ports, country, capacity and ownership before applying. Only newly managed units are eligible. No SSH password is saved. The separate multi-ingress controller needs to be outside the failure domain of the servers it protects.
 4. Use **ورودی‌های مستقل** to assign a primary and same-country backups to a new local TCP SOCKS5 CONNECT listener. A new connection can use a surviving route. Existing sessions can still drop if their peer fails. There is no automatic production cutover.
+
+### Multi-path inputs
+
+In **تونل‌ها**, use **افزودن تونل به فهرست** to enroll each active, verified plan with explicit consent to retain its SSH session. Select up to eight same-country targets on a new loopback input. Choose priority, smoothed probe latency, least connections or round robin. Optional limits cover new admissions by expiry, total bytes and concurrency. The speed cap is per direction per connection. Soft limits and input state live in memory. All programs on the same host may reach the local SOCKS5 listener. Use a dedicated trusted host.
+
+The Linux splice fast path applies to eligible local TCP socket pairs. SSH channels and rate-limited connections use ordinary copying. Under **سلامت و رویدادها**, the continuity test deliberately drops a local test lane after delivery and before acknowledgment. It does not enable migration on live tunnels. See the [experiment and limits](../LANES-FA.md) and [fixture screenshot](../examples/lanes-1440.png).
 
 ## Operate
 

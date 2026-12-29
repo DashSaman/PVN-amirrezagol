@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 FEATURES = frozenset({'tunnel','cluster','ingress','backup','diagnostics'})
 REQUIRES = {'apply':'tunnel','ha-add':'cluster','ha-start':'cluster','ha-bind':'ingress',
-            'ha-reorder':'ingress','ha-trial':'diagnostics','test':'diagnostics'}
+            'ha-attach':'ingress','ha-reorder':'ingress','ha-trial':'diagnostics','continuity':'diagnostics','test':'diagnostics'}
 
 @dataclass(frozen=True)
 class Plan:

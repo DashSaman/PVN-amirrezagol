@@ -12,6 +12,7 @@ def assemble(data):
             raise ValueError(f'Unexpected source in {key}: {old[:34]}')
         data[key]=data[key].replace(old.encode(),new.encode())
 
+    data['Setup/continuity.py']=read('continuity.py')
     data['Setup/edition.py']=read('edition.py')
     data['Setup/operations.py']=read('operations.py')
     data['Setup/second_factor.py']=read('second_factor.py')
@@ -38,7 +39,7 @@ def assemble(data):
     <div class="pvConnect"''')
     data['Setup/console.js']+=b'\n;'+read('operations.js')
     data['Setup/app.css']+=b'\n'+read('operations.css')
-    edit('server.py','import bindings\n','import bindings, edition, operations, second_factor\n')
+    edit('server.py','import bindings\n','import bindings, edition, operations, second_factor, continuity\n')
     edit('server.py',"        if not linux.check_login(data.get('username'),data.get('password')):",
         """        if not linux.check_login(data.get('username'),data.get('password')) or not second_factor.accepted(
                 data.get('otp'),linux.seal(),linux.os.environ['STATE_DIRECTORY']):""")
@@ -63,4 +64,11 @@ def assemble(data):
                     return self.reply(200,operations.snapshot())
                 if not edition.permit(op):
                     return self.reply(403,{'error':'این امکان در طرح فعلی فعال نیست.'})
+                if op=='continuity':
+                    if data.get('confirmed') is not True:
+                        return self.reply(400,{'error':'اجرای آزمایش را تأیید کنید.'})
+                    result=continuity.run()
+                    if result is None:
+                        return self.reply(429,{'error':'با فاصلهٔ ۱۰ ثانیه آزمایش کنید.'})
+                    return self.reply(200,result)
                 if op=='logout':""")

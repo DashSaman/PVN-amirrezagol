@@ -280,7 +280,7 @@ document.addEventListener('click',async e=>{
   if(btn.hasAttribute('data-pv-lab')){showPVLab();return}
   if(btn.id==='pvMotion'){
     flowPaused=!flowPaused;
-    document.querySelectorAll('.pvFlow,.haMap,.pvLabMap').forEach(x=>x.dataset.paused=String(flowPaused));
+    document.querySelectorAll('.pvFlow,.haMap,.pvLabMap,.pvLanes').forEach(x=>x.dataset.paused=String(flowPaused));
     btn.textContent=flowPaused?'پخش حرکت':'توقف حرکت';
     btn.setAttribute('aria-pressed',String(flowPaused));return;
   }

@@ -37,6 +37,7 @@ def rebuild(raw,expected):
         files['Setup/'+name]=v.encode()
     put('inventory.py',module('inventory.py'))
     put('bindings.py',module('bindings.py'))
+    put('lanes.py',module('lanes.py'))
     server=once(get('server.py'),'import hubs\n','import hubs\nimport bindings\n')
     put('server.py',once(server,'self.hubs = hubs.Manager()','self.hubs = bindings.Manager()'))
     put('ingress.js',once(get('ingress.js'),'if(hubReading||hubBusy||demo||',

@@ -31,11 +31,38 @@ class CommunityTests(unittest.TestCase):
             self.assertFalse(edition.permit('apply'))
             self.assertFalse(edition.permit('ha-bind'))
             self.assertFalse(edition.permit('ha-start'))
+            self.assertFalse(edition.permit('ha-attach'))
+            self.assertFalse(edition.permit('continuity'))
+            self.assertTrue(edition.permit('ha-detach'))
             self.assertTrue(edition.permit('ha-stop'))
             self.assertTrue(edition.permit('operations'))
             self.assertFalse(engine.Pair._licensed(None)['management_allowed'])
         finally:
             edition.current=current
+    def test_continuity_and_rate_guard(self):
+        import continuity
+        from unittest.mock import patch
+        with patch.object(continuity,'_last',-100):
+            result=continuity.run()
+            self.assertTrue(result['verified'])
+            self.assertEqual(result['scope'],'loopback')
+            self.assertEqual(result['eachWay'],49152)
+            self.assertEqual(result['switches'],2)
+            self.assertEqual(result['duplicatesSuppressed'],2)
+            self.assertIsNone(continuity.run())
+    def test_continuity_rejects_bad_frame_and_missing_standby(self):
+        import continuity as c
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            source,writer=c.pair(stack)
+            reader,sink=c.pair(stack)
+            lane=c.pair(stack)
+            direction=c.Direction(source,sink,[lane],1)
+            lane[0].sendall(c.HEADER.pack(0,c.CHUNK+1))
+            with self.assertRaises(ValueError):direction.receive(0)
+            c.drop(lane[1])
+            writer.sendall(b'x')
+            with self.assertRaises(ConnectionError):direction.send()
     def test_factor(self):
         self.assertTrue(otp.accepted(None,self.cipher,self.root,self.root))
         seed=secrets.token_bytes(20)

@@ -44,8 +44,16 @@ def test_bundle(bundle,binary=None,shots=None):
                 payload=req.post_data_json
                 assert payload['confirmed'] and payload['port']==23000
                 assert payload['revision']==('one' if ha['inputs'] else 'new')
-                ha['inputs']=[dict(port=23000,country='DE',streams={},open=0,
-                                   targets=payload['targets'],revision='one')]
+                opts=payload['options']
+                assert opts['strategy']=='latency' and opts['fast'] and opts['customer']=='آزمایش'
+                assert opts['hold']==45 and opts['limitMiB']==2048 and opts['budget']==24
+                assert opts['quietFrom']==opts['quietTo']==-1 and not opts['expires']
+                keys=payload['targets']
+                ha['inputs']=[dict(port=23000,country='DE',streams={keys[1]:2},open=2,
+                                   targets=keys,revision='one',options=opts,selected=keys[1],
+                                   lanes={k:dict(up=True,observed=1,ms=12+16*(1-i),bad=0) for i,k in enumerate(keys)},
+                                   changes=1,bytes=10485760,kernelBytes=8388608,
+                                   events=[dict(reason='faster',before=keys[0],after=keys[1],at=1797897600)])]
                 return route.fulfill(status=200,json=ha)
             if op=='ha-reorder':
                 payload=req.post_data_json
@@ -61,7 +69,7 @@ def test_bundle(bundle,binary=None,shots=None):
         browser=tool.chromium.launch(headless=True,executable_path=binary,
                     args=['--no-proxy-server','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND'])
         for width in (360,390,768,1440):
-            ha=dict(running=False,inputApi=1,inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
+            ha=dict(running=False,inputApi=1,laneApi=1,inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
                     targets={'port-'+str(r['port']):{k:r[k] for k in ('port','country','fresh','mode')} for r in example()['items'][0]['routes']})
             p=browser.new_page(viewport=dict(width=width,height=920),service_workers='block',reduced_motion='reduce')
             p.route('**/*',intercept)
@@ -87,12 +95,37 @@ def test_bundle(bundle,binary=None,shots=None):
             p.click('#closeDetail')
             switch_page(p,'links')
             p.click('[data-bind-new]')
+            assert p.locator('#pvStrategy option').count()==4
+            p.select_option('#pvStrategy','least')
+            assert not p.locator('#pvRecovery').is_visible()
+            p.select_option('#pvStrategy','latency')
+            p.click('#pvRecovery summary')
+            p.fill('[name=hold]','45')
+            p.click('#pvRecovery summary')
+            p.click('#pvLimits summary')
+            p.fill('[name=customer]','آزمایش')
+            p.fill('[name=limitMiB]','2048')
+            p.click('#pvLimits summary')
             p.click('#pvMore')
             p.select_option('[data-route-index="1"]','port-21002')
             assert p.locator('#detail').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
             if shots and width in (390,1440):p.locator('#detail').screenshot(path=shots/f'input-{width}.png')
             p.check('#pvAgree');p.click('#pvInputForm [type=submit]')
+            p.wait_for_selector('.pvLane.live')
+            assert p.locator('.pvLanes').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+            if shots and width in (390,1440):
+                p.wait_for_selector('#toast',state='hidden')
+                p.locator('.pvBindings').screenshot(path=shots/f'lanes-{width}.png')
+            p.click('[data-pv-history]')
+            assert p.locator('.pvEvent strong').last.inner_text()=='تأخیر کمتر'
+            with p.expect_download() as save:p.click('[data-pv-download]')
+            import json
+            report=save.value.path().read_text(encoding='utf-8')
+            assert json.loads(report)['events'][0]['to']==2
+            assert 'آزمایش' not in report and 'port-' not in report and 'customer' not in report
+            p.click('#closeDetail')
             p.click('[data-bind-edit="23000"]')
+            assert p.locator('#pvStrategy').input_value()=='latency'
             assert ha['inputs'][0]['targets']==['port-21001','port-21002']
             p.click('[data-swap="1"]')
             assert p.locator('[data-route-index="0"]').input_value()=='port-21002'

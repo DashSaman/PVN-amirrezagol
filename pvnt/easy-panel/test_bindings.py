@@ -147,6 +147,146 @@ class RoutingTests(unittest.TestCase):
         with patch.object(rt.selector,'clock',return_value=time.monotonic()+31):
             rt.check()
         self.echo(self.connect(),b'b')
+    def assign(self,keys=('a','b'),**options):
+        return self.cmd('bind',port=self.port,targets=list(keys),options=options,revision='new')['inputs'][0]
+
+    def test_kernel_spread_and_normal_copy(self):
+        self.assign(strategy='spread')
+        for tag in [b'a',b'b',b'a',b'b']:self.echo(self.connect(),tag)
+        b=self.manager.bindings[self.port]
+        snapshot=b.snapshot()
+        self.assertEqual(snapshot['streams'],{'a':2,'b':2})
+        if sys.platform.startswith('linux') and hasattr(os,'splice'):
+            self.assertGreater(snapshot['kernelBytes'],0)
+        self.cmd('bind',port=self.other,targets=['c'],revision='new',options={'fast':False})
+        self.echo(self.connect(self.other),b'c')
+        self.assertEqual(self.manager.bindings[self.other].snapshot()['kernelBytes'],0)
+
+    def test_least_and_refusal_when_all_paths_are_down(self):
+        self.assign(strategy='least')
+        self.echo(self.connect(),b'a')
+        self.echo(self.connect(),b'b')
+        self.echo(self.connect(),b'a')
+        self.items[1].fault=True
+        self.echo(self.connect(),b'a')
+        self.assertEqual(self.manager.bindings[self.port].snapshot()['streams'],{'a':3,'b':1})
+        self.items[0].fault=True
+        self.connect(code=3)
+
+    def test_monitor_preserves_existing_stream_and_stops_only_cluster(self):
+        self.assign(hold=5)
+        b=self.manager.bindings[self.port]
+        live=self.connect()
+        self.echo(live,b'a')
+        with bindings.ThreadPoolExecutor(max_workers=2) as pool:
+            self.items[0].fault=True
+            self.manager.sample(pool)
+            self.assertEqual(b.snapshot()['selected'],'a')
+            self.manager.sample(pool)
+            self.assertEqual(b.snapshot()['selected'],'b')
+            self.echo(self.connect(),b'b')
+            self.echo(live,b'a')
+            self.items[0].fault=False
+            self.manager.sample(pool);self.manager.sample(pool)
+            self.assertEqual(b.snapshot()['selected'],'b')
+            with patch.object(b.policy,'clock',return_value=time.monotonic()+7):
+                self.manager.sample(pool)
+            self.assertEqual(b.snapshot()['selected'],'a')
+            self.assertEqual([x['reason'] for x in b.snapshot()['events']],['preferred','outage'])
+        self.cmd('stop')
+        self.assertFalse(self.manager.stop_sampling.is_set())
+        self.echo(live,b'a')
+
+    def test_latency_quiet_time_budget_and_outage_override(self):
+        now=[0]
+        p=lanes.Policy(('a','b'),lanes.validate(dict(strategy='latency',hold=5,margin=20,budget=1,
+                                                       quietFrom=22,quietTo=6)),lambda:now[0])
+        for t in (0,1,6):
+            now[0]=t;p.observe('a',100);p.observe('b',30);p.choose(23)
+        self.assertEqual(p.active,'a')
+        p.choose(3);self.assertEqual(p.active,'a')
+        p.choose(6);self.assertEqual(p.active,'b')
+        for _ in range(12):p.observe('a',10);p.observe('b',100);p.choose(10)
+        self.assertEqual(p.active,'b')
+        p.observe('b',None,True);p.choose(23)
+        self.assertEqual(p.active,'a')
+        p.observe('a',None,True);p.choose(23)
+        self.assertEqual(p.order({}),[])
+        p.observe('b',25);p.choose(23)
+        self.assertEqual(p.order({}),[])
+        p.observe('b',25);p.choose(23)
+        self.assertEqual(p.order({}),['b'])
+
+    def test_expiry_volume_and_concurrency_affect_new_admissions(self):
+        self.assign(maxOpen=1,customer='آزمایش',limitMiB=1)
+        stream=self.connect()
+        self.echo(stream,b'a')
+        self.connect(code=2)
+        b=self.manager.bindings[self.port]
+        b.account(1048576,False)
+        self.assertEqual(b.snapshot()['blocked'],'volume')
+        self.echo(stream,b'a')
+        self.cmd('bind',port=self.other,targets=['c'],revision='new',options={'expires':1})
+        self.connect(self.other,code=2)
+        self.assertEqual(self.manager.bindings[self.other].snapshot()['blocked'],'expired')
+
+    def test_renewal_retains_health_budget_and_quiet_period(self):
+        p=lanes.Policy(('a','b'),lanes.validate(dict(hold=5)))
+        for ms in [10,20,25,None,30]:p.observe('a',ms)
+        p.change('b','preferred')
+        newer=lanes.Policy(('a','b'),lanes.validate(dict(customer='Test',expires=4102444700)))
+        newer.inherit(p)
+        self.assertEqual(len(newer.changes),1)
+        self.assertEqual(newer.active,'b')
+        self.assertEqual(newer.metrics('a')['jitter'],7.5)
+        self.assertEqual(newer.metrics('a')['failed'],1)
+        for _ in range(90):newer.observe('a',11)
+        self.assertEqual(newer.metrics('a')['samples'],60)
+        self.assertEqual(newer.metrics('a')['failed'],0)
+
+    def test_invalid_options(self):
+        for opt in [dict(strategy='pro'),dict(quietTo=22),dict(quietFrom=0,quietTo=0),
+                    dict(maxOpen=True),dict(hold=-1),dict(fast=1),dict(customer='<html>'),
+                    dict(limitMiB=-1),dict(role='owner'),dict(rateKiB=2**31)]:
+            with self.assertRaises(engine.SetupError):self.assign(**opt)
+
+    def test_plan_enrollment_needs_review_country_and_no_dependents_on_removal(self):
+        import types
+        peer=self.items[0]
+        peer.slug='012345abcd'
+        peer.country='XX'
+        pair=types.SimpleNamespace(plan={'checks':{}},preview={'nodes':{'edge':{'state':'active'}}},
+             licensed=lambda:dict(management_allowed=True),clients={'edge':peer},test_existing=lambda:dict(country='IR'))
+        wizard=types.SimpleNamespace(pair=pair,confirmation='ticket',deadline=time.monotonic()+60,reset=lambda:None)
+        def attach(code):
+            return self.manager.handle('ha-attach',dict(confirmed=True,confirmation=code),wizard)
+        with patch.object(bindings.hubs,'PlanHub',return_value=peer):
+            with self.assertRaises(engine.SetupError):attach('wrong')
+            with self.assertRaises(engine.SetupError):attach('ticket')
+            pair.test_existing=lambda:dict(country='DE')
+            status=attach('ticket')
+        key='plan-'+peer.slug
+        self.assertEqual(status['targets'][key]['country'],'DE')
+        self.assertNotIn('edge',pair.clients)
+        self.assign((key,'b'))
+        with self.assertRaises(engine.SetupError):self.cmd('detach',key=key)
+        self.echo(self.connect(),b'a')
+        self.cmd('stop')
+        self.assertIn(key,self.manager.sources)
+
+    def test_rate_limit_and_half_close(self):
+        self.items[0].tag=b''
+        self.assign(rateKiB=8)
+        client=self.connect()
+        start=time.monotonic()
+        client.sendall(b'x'*8192)
+        client.shutdown(socket.SHUT_WR)
+        self.assertEqual(ingress.exact(client,8192),b'x'*8192)
+        self.assertEqual(client.recv(1),b'')
+        # At 8 KiB/s allow the bounded 125 ms burst plus clock tolerance.
+        self.assertGreaterEqual(time.monotonic()-start,.85)
+        self.assertEqual(self.manager.bindings[self.port].snapshot()['kernelBytes'],0)
+
     def test_primary_cannot_be_controller(self):
         import types,hashlib
         local=hashlib.sha256(Path('/etc/machine-id').read_bytes().strip()).hexdigest()
@@ -166,5 +306,5 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as name:
         with zipfile.ZipFile(sys.argv.pop(1)) as z:z.extractall(name)
         sys.path[:0]=[str(Path(name)/'Setup'),str(Path(name)/'vendor')]
-        import bindings,ingress,engine
+        import bindings,ingress,engine,lanes
         unittest.main(verbosity=2)

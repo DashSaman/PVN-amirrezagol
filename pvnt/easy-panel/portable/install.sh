@@ -17,7 +17,7 @@ main() {
         --max-time 90 --max-filesize 1048576 \
         'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/main/pvnt/easy-panel/portable/panel.zip' \
         -o "$work/panel.zip"
-    printf '%s  %s\n' 'c5309d6c621667b911729dc7598dbc7c5c06c7bd51dab79861e6b6527f512650' "$work/panel.zip" | sha256sum --check --status || {
+    printf '%s  %s\n' '2399765f387164a88ad08aba013dec3b23fbc6028d6bd0d408978e81e7054cf7' "$work/panel.zip" | sha256sum --check --status || {
         printf 'Package checksum mismatch. Installation stopped.\n' >&2; return 1;
     }
     if ! /usr/bin/python3 -I -B -c 'import cryptography,bcrypt,_cffi_backend' 2>/dev/null || ! command -v ss >/dev/null || ! command -v ip >/dev/null; then
