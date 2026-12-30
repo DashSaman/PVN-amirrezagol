@@ -83,7 +83,7 @@ class StreamLoop:
     """One event loop for all active protected sessions on this manager.
 
     Keeping TLS callbacks together avoids competing for the same short CPU
-    quota in six different event loops. No new worker runs while idle.
+    quota in different event loops. No new worker runs while idle.
     """
     def __init__(self):
         self.lock=threading.Lock()
@@ -320,8 +320,9 @@ class Manager(hubs.Manager):
         self.sample_set=()
         self.poller=None
         self.stop_sampling=threading.Event()
-        self.limit=threading.BoundedSemaphore(20)
-        self.protected_limit=threading.BoundedSemaphore(6)
+        from resume import SESSION_LIMIT
+        self.limit=threading.BoundedSemaphore(SESSION_LIMIT)
+        self.protected_limit=threading.BoundedSemaphore(SESSION_LIMIT)
         self.stream_loop=StreamLoop()
 
     def available(self,force=False):

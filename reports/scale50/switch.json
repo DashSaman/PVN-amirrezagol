@@ -1,0 +1,53 @@
+{
+  "verified": true,
+  "clients": 50,
+  "backendConnections": 50,
+  "bytes": 900625000,
+  "seconds": 24.579,
+  "MBps": 36.641,
+  "migrations": 100,
+  "interruptions": 0,
+  "entry": {
+    "cpuAvgPctCore": 19.0,
+    "p95PctCore": 20.49,
+    "maxPctCore": 20.49,
+    "startMiB": 66.49,
+    "endMiB": 122.3,
+    "sampledMaxMiB": 122.29,
+    "peakIncludingStartupMiB": 122.3
+  },
+  "events": [
+    {
+      "fault": "silent-edge-loss",
+      "at": 6.563,
+      "allSwitchedMs": 1002.55,
+      "firstSuccessfulPostFaultEchoMs": {
+        "p50": 1116.5,
+        "p95": 1336.07,
+        "p99": 1401.28,
+        "p100": 1401.28
+      },
+      "bothPathsReadyMs": 3097.3
+    },
+    {
+      "fault": "relay-process-exit",
+      "at": 16.683,
+      "allSwitchedMs": 178.41,
+      "firstSuccessfulPostFaultEchoMs": {
+        "p50": 282.53,
+        "p95": 483.83,
+        "p99": 484.24,
+        "p100": 484.24
+      },
+      "bothPathsReadyMs": 1552.92
+    }
+  ],
+  "echoMs": {
+    "p50": 85.35,
+    "p95": 209.19,
+    "p99": 391.03,
+    "p100": 1263.99
+  },
+  "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+  "delayMs": 40
+}

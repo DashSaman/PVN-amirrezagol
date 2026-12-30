@@ -9,7 +9,7 @@ def need(value,message):
 
 def main():
     parser=argparse.ArgumentParser(description='PV Network · offline disposable Linux VM only')
-    parser.add_argument('mode',choices=('idle','baseline','mirror','hour','crowd','crowd-hour'))
+    parser.add_argument('mode',choices=('idle','baseline','mirror','hour','crowd','crowd-hour','pilot6','pilot12','pilot24','pilot50','hour50','day50','switch50'))
     parser.add_argument('report',type=Path)
     parser.add_argument('--delay-ms',type=int,default=40,help='One-way delay at the two lab edges, in milliseconds')
     parser.add_argument('--disposable-lab',action='store_true',help='Acknowledge resource use in a dedicated lab')
@@ -40,9 +40,19 @@ def main():
             out.parent.mkdir(exist_ok=True,parents=True)
             shutil.copyfile(f,out)
         (root/'Signed/16/pvnt-linux-amd64').chmod(0o700)
-        for f in ('test_mesh.py','test_load.py'):shutil.copyfile(HERE/f,root/f)
+        for f in ('test_mesh.py','test_load.py','test_capacity.py','test_stress_switch.py'):shutil.copyfile(HERE/f,root/f)
         (root/'pvn-lab-only').touch()
-        subprocess.run(['unshare','-n','-f','--kill-child','--','/usr/bin/python3','-I','-B',
-                      root/'test_load.py',root,args.report.resolve(),args.mode,str(args.delay_ms)],check=True,timeout=9500)
+        if args.mode.startswith('pilot') or args.mode in ('hour50','day50','switch50'):
+            pilot=args.mode.startswith('pilot')
+            clients=args.mode[5:] if pilot else '50'
+            case=[root/'test_capacity.py',root,args.report.resolve(),clients,
+                  'pilot' if pilot else args.mode,manifest['bundle'],str(args.delay_ms)]
+        else:
+            case=[root/'test_load.py',root,args.report.resolve(),args.mode,str(args.delay_ms)]
+        subprocess.run(['unshare','-p','-f','--mount-proc','--kill-child','--',
+                        '/usr/bin/python3','-I','-B','-c',
+                        'import sys,subprocess;sys.exit(subprocess.call(sys.argv[1:]))',
+                        'unshare','-n','-f','--kill-child','--','/usr/bin/python3','-I','-B',
+                        *case],check=True,timeout=105000 if args.mode=='day50' else 9500)
 
 if __name__=='__main__':main()

@@ -378,7 +378,7 @@ function pvRouteOptions(row){
     <details id="pvLimits"><summary>مشتری، حجم و سرعت</summary><div class="pvFields">
     <label>نام مشتری<input maxlength="40" name="customer" value="${esc(o.customer||'')}" autocomplete="off"></label>
     <label>پایان اعتبار به وقت محلی<input type="datetime-local" dir="ltr" name="expiry" value="${expiry}" max="2099-12-31T23:59"></label>
-    ${numeric('maxOpen','تعداد اتصال هم‌زمان',0,20,0)}${numeric('limitMiB','حجم ورودی (MiB)',0,10485760,0)}
+    ${numeric('maxOpen','تعداد اتصال هم‌زمان',0,50,0)}${numeric('limitMiB','حجم ورودی (MiB)',0,10485760,0)}
     ${numeric('rateKiB','سرعت هر جهت هر اتصال (KiB/s)',0,1048576,0)}</div>
     <p class="pvFine">صفر یعنی بدون محدودیت اضافه. پایان حجم و اعتبار مانع اتصال بعدی می‌شود. شمارنده‌ها در حافظه‌اند و برای صدور صورتحساب مناسب نیستند.</p></details>
     <label class="check"><input type="checkbox" name="fast" ${o.fast===false?'':'checked'}>انتقال مستقیم در هستهٔ لینوکس در صورت پشتیبانی</label>

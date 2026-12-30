@@ -22,7 +22,7 @@ def validate(data):
     require(type(opt['mirror']) is bool and (not opt['mirror'] or opt['protected']),
             'ارسال هم‌زمان فقط در ورودی تأییدشدهٔ دارای رله مجاز است.')
     for k,lo,hi in [('hold',5,3600),('margin',5,80),('budget',1,144),
-                    ('quietFrom',-1,23),('quietTo',-1,23),('maxOpen',0,20),
+                    ('quietFrom',-1,23),('quietTo',-1,23),('maxOpen',0,50),
                     ('limitMiB',0,10485760),('expires',0,4102444800),('rateKiB',0,1048576)]:
         require(type(opt[k]) is int and lo<=opt[k]<=hi,'بازهٔ عددی سیاست ورودی را بررسی کنید.')
     a,b=opt['quietFrom'],opt['quietTo']

@@ -1,0 +1,160 @@
+{
+  "seconds": 3600.1097,
+  "MBps": 39.999,
+  "measurements": {
+    "entry": {
+      "avgPctCore": 17.56,
+      "p95PctCore": 20.475,
+      "peakPctCore": 20.985,
+      "maxRssMiB": 105.55,
+      "peakPssMiB": 90.24,
+      "startMiB": 66.47,
+      "endMiB": 102.21
+    },
+    "edge-1": {
+      "avgPctCore": 6.458,
+      "p95PctCore": 8.99,
+      "peakPctCore": 12.491,
+      "maxRssMiB": 13.73,
+      "peakPssMiB": 7.21,
+      "startMiB": 13.55,
+      "endMiB": 13.73
+    },
+    "edge-2": {
+      "avgPctCore": 0.685,
+      "p95PctCore": 0.999,
+      "peakPctCore": 1.499,
+      "maxRssMiB": 13.51,
+      "peakPssMiB": 7.08,
+      "startMiB": 13.46,
+      "endMiB": 13.51
+    },
+    "relay-1": {
+      "avgPctCore": 8.276,
+      "p95PctCore": 10.491,
+      "peakPctCore": 12.489,
+      "maxRssMiB": 13.62,
+      "peakPssMiB": 7.23,
+      "startMiB": 13.42,
+      "endMiB": 13.62
+    },
+    "relay-2": {
+      "avgPctCore": 0.923,
+      "p95PctCore": 1.499,
+      "peakPctCore": 1.998,
+      "maxRssMiB": 13.51,
+      "peakPssMiB": 7.08,
+      "startMiB": 13.46,
+      "endMiB": 13.51
+    },
+    "service": {
+      "avgPctCore": 18.116,
+      "p95PctCore": 22.483,
+      "peakPctCore": 26.413,
+      "maxRssMiB": 102.46,
+      "peakPssMiB": 91.92,
+      "startMiB": 54.11,
+      "endMiB": 82.3
+    },
+    "total": {
+      "avgPctCore": 52.018,
+      "p95PctCore": 62.945,
+      "peakPctCore": 69.77,
+      "maxRssMiB": 256.13,
+      "peakPssMiB": 207.62,
+      "startMiB": 174.47,
+      "endMiB": 238.89
+    }
+  },
+  "samples": 1794,
+  "statusChecks": 359,
+  "minReady": 50,
+  "minOpen": 50,
+  "throttleUsec": 329611398,
+  "entryPeakCgroupMiB": 104.79,
+  "entryEvents": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+  },
+  "files": [
+    {
+      "size": 1000000000,
+      "up": {
+        "seconds": 33.4154,
+        "MBps": 29.926,
+        "rangeDigest": "8ebfa9923ad0718d10240f33deb0f388b5f92184ad6766b7f78f8534cfcd846d"
+      },
+      "down": {
+        "seconds": 30.6515,
+        "MBps": 32.625,
+        "rangeDigest": "8ebfa9923ad0718d10240f33deb0f388b5f92184ad6766b7f78f8534cfcd846d"
+      }
+    },
+    {
+      "size": 10000000000,
+      "up": {
+        "seconds": 248.0542,
+        "MBps": 40.314,
+        "rangeDigest": "800a884eddde41625709897ec6afb762d482f5fc9ade043983b183ed4e04753c"
+      },
+      "down": {
+        "seconds": 247.9854,
+        "MBps": 40.325,
+        "rangeDigest": "800a884eddde41625709897ec6afb762d482f5fc9ade043983b183ed4e04753c"
+      }
+    },
+    {
+      "size": 50000000000,
+      "up": {
+        "seconds": 1240.0123,
+        "MBps": 40.322,
+        "rangeDigest": "eb3c9a4001be23cd4d1584a96618edb2f267c418a57cfbf11428e221e340a6a8"
+      },
+      "down": {
+        "seconds": 1263.9454,
+        "MBps": 39.559,
+        "rangeDigest": "eb3c9a4001be23cd4d1584a96618edb2f267c418a57cfbf11428e221e340a6a8"
+      }
+    },
+    {
+      "size": 10000000000,
+      "up": {
+        "seconds": 248.0437,
+        "MBps": 40.315,
+        "rangeDigest": "fa61c2906c29e113bd91715c6ac97ea089487036fab0a08c69bfb8719b987039"
+      },
+      "down": {
+        "seconds": 247.9929,
+        "MBps": 40.324,
+        "rangeDigest": "fa61c2906c29e113bd91715c6ac97ea089487036fab0a08c69bfb8719b987039"
+      }
+    },
+    {
+      "size": 1000000000,
+      "up": {
+        "seconds": 19.9857,
+        "MBps": 50.036,
+        "rangeDigest": "e4259701cc258ca0205048065f80092eb8a5769a6c5afe87414b4530b1ab35e7"
+      },
+      "down": {
+        "seconds": 20.0142,
+        "MBps": 49.964,
+        "rangeDigest": "e4259701cc258ca0205048065f80092eb8a5769a6c5afe87414b4530b1ab35e7"
+      }
+    }
+  ],
+  "bytes": 144000000000,
+  "clients": 50,
+  "perClient": 2880000000,
+  "migrations": 0,
+  "interruptions": 0,
+  "verified": true,
+  "mode": "hour50",
+  "quota": "20000 100000",
+  "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+  "delayMs": 40
+}

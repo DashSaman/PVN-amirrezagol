@@ -29,6 +29,55 @@ class RuntimeTests(unittest.TestCase):
             return r.status,r.headers,r.read()
         finally:h.close()
 
+    def test_capacity_across_roles(self):
+        import bindings, transit, lanes
+        m=bindings.Manager()
+        self.assertEqual(resume.SESSION_LIMIT,50)
+        self.assertGreaterEqual(transit.MAX_PAIRS,52)
+        self.assertEqual(lanes.validate({'maxOpen':50})['maxOpen'],50)
+        for pool in (m.protected_limit,m.limit):
+            self.assertTrue(all(pool.acquire(False) for _ in range(50)))
+            self.assertFalse(pool.acquire(False))
+            for _ in range(50):pool.release()
+
+    def test_crowd_replay_bound(self):
+        with patch.object(resume.LOAD,'streams',50,create=True):
+            s=resume.Stream(None,None,block=resume.MAX_BLOCK)
+            for i in range(6):s.unacked[i]=(b'D',b'x')
+            self.assertTrue(s.full())
+            self.assertEqual(len(s.unacked),6)
+
+    def test_plain_socket_backpressure_and_eof(self):
+        import asyncio, socket
+        async def run():
+            a,b=socket.socketpair()
+            for sock in (a,b):sock.setblocking(False)
+            a.setsockopt(socket.SOL_SOCKET,socket.SO_SNDBUF,4096)
+            link=resume.LocalEndpoint(a)
+            block=b'x'*65000
+            try:
+                link.write(block)
+                self.assertGreaterEqual(link.get_write_buffer_size(),65536)
+                async def consume():
+                    result=bytearray()
+                    while len(result)<len(block):
+                        chunk=await asyncio.get_running_loop().sock_recv(b,8192)
+                        if not chunk:break
+                        result.extend(chunk)
+                    self.assertEqual(bytes(result),block)
+                await asyncio.wait_for(asyncio.gather(link.drain(),consume()),2)
+                self.assertEqual(link.get_write_buffer_size(),0)
+                link.write_eof()
+                self.assertEqual(await asyncio.get_running_loop().sock_recv(b,16),b'')
+                b.sendall(b'response')
+                self.assertEqual(await link.read(8),b'response')
+                b.shutdown(socket.SHUT_WR)
+                self.assertEqual(await link.read(8),b'')
+            finally:
+                link.close()
+                b.close()
+        asyncio.run(run())
+
     def test_static_revalidation(self):
         for name in ['app.css','console.js','ingress.js','dashboard.js','app.js']:
             with self.subTest(file=name):

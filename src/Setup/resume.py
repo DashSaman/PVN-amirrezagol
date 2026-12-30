@@ -48,7 +48,10 @@ EMPTY=bytes(32)
 NAME='protected-input.sealed'
 LABEL=b'PVNetwork/Community/protected-input/v1'
 ROOT=Path(__file__).resolve().parents[1]
-SESSION_LIMIT=6
+SESSION_LIMIT=50
+# Share 300 normal frames per event loop. Previously borrowed bulk slots
+# drain by ACK and are never truncated when other sessions join.
+SHARED_FRAMES=300
 
 def stop(w):
     if w is not None:
@@ -151,6 +154,8 @@ class Stream:
         self.last_primary=None
         self.stalled=time.monotonic()
         self.wake=aio.Event()
+        self.repair=aio.Event()
+        self.relay_side=notify is None
         self.closed=aio.Event()
         self.receive_lock=aio.Lock()
         self.local_fin=self.peer_fin=False
@@ -166,7 +171,7 @@ class Stream:
         if crowded():
             # Shrinking changes admission only. Outstanding sequences stay
             # available for replay until a valid cumulative ACK releases them.
-            if len(self.unacked)>=WINDOW:return True
+            if len(self.unacked)>=min(WINDOW,SHARED_FRAMES//LOAD.streams):return True
             self.shrink()
             return False
         if len(self.unacked)<self.window:return False
@@ -221,6 +226,7 @@ class Stream:
         if self.links.get(lane.key) is not lane:return
         self.cancel_ack(lane)
         del self.links[lane.key]
+        self.repair.set()
         now=time.monotonic()
         self.retry_after={k:t for k,t in self.retry_after.items() if t>now}
         if len(self.retry_after)<16:self.retry_after[lane.key]=now+.6
@@ -298,10 +304,9 @@ class Stream:
                     # Outstanding sequence numbers form one consecutive suffix.
                     # Delayed duplicate ACKs on the mirror do not advance it.
                     count=seq-(self.next_send-len(self.unacked))
-                    if count<=0:
-                        if seq%4==0:await aio.sleep(0)
-                        continue
+                    if count<=0:continue
                     self.last_ack=time.monotonic()
+                    if lane.pending_ping is None:lane.last=self.last_ack
                     for _ in range(count):self.unacked.popitem(last=False)
                     if len(self.unacked)<=WINDOW//2:self.shrink()
                     if self.recovery is not None and lane is self.primary:
@@ -312,14 +317,16 @@ class Stream:
                 elif kind==b'S':
                     if self.links.get(lane.key) is lane and self.primary and self.primary is not lane:
                         self.remove(self.primary)
-                elif kind==b'P':lane.send(b'R',seq)
+                elif kind==b'P':
+                    lane.send(b'R',seq)
+                    if lane.pending_ping is None:lane.last=time.monotonic()
                 elif kind==b'R':
                     if seq==lane.pending_ping:
                         lane.rtt=.75*lane.rtt+.25*((time.monotonic_ns()-seq)/1e9)
                         lane.last=time.monotonic()
                         lane.pending_ping=None
                 else:raise ValueError('record')
-                if seq%4==0:await aio.sleep(0)
+                if kind==b'D' and seq%16==15:await aio.sleep(0)
         except (OSError,EOFError,ValueError,RuntimeError):pass
         finally:self.remove(lane)
 
@@ -343,7 +350,7 @@ class Stream:
                     try:lane.send(kind,seq,data)
                     except (OSError,RuntimeError):self.remove(lane)
                 # Give TLS transports a chance to deliver close/error callbacks.
-                if seq%4==0:await aio.sleep(0)
+                if seq%16==15:await aio.sleep(0)
                 if not data:
                     self.check_done()
                     return
@@ -359,6 +366,10 @@ class Stream:
                     self.clean=True
                     break
                 if self.stalled is not None and now-self.stalled>GRACE:break
+                # Stagger the two probes. With many paths a single timer
+                # tick need not wake both ends of every standby connection.
+                many=getattr(LOAD,'streams',0)>=12
+                beat=(.8 if self.relay_side else .62) if many else BEAT
                 # Stalled acknowledgments are actionable before idle heartbeat expiry.
                 if (self.primary and self.unacked and len(self.links)==2 and now-self.last_switch>1
                     and now-self.last_ack>min(1.35,max(.85 if crowded() else .25,.08+4*self.primary.rtt))):
@@ -367,16 +378,16 @@ class Stream:
                 for lane in list(self.links.values()):
                     if lane.pending_ping is not None:
                         if now-lane.last>DEAD:self.remove(lane)
-                    elif now-lane.last>=BEAT:
+                    elif now-lane.last>=beat:
                         lane.pending_ping=time.monotonic_ns()
                         try:lane.send(b'P',lane.pending_ping)
                         except (OSError,RuntimeError):self.remove(lane)
                 # No reason to poll an idle stream 20 times a second.
                 # Preserve the short stall detector while traffic is outstanding.
-                delay=.05
+                delay=.14 if many else .05
                 if self.links and not self.unacked and self.finish_at is None:
-                    deadlines=(l.last+(DEAD if l.pending_ping is not None else BEAT) for l in self.links.values())
-                    delay=min(.15,max(.01,min(deadlines)-now))
+                    deadlines=(l.last+(DEAD if l.pending_ping is not None else beat) for l in self.links.values())
+                    delay=min(.32 if many else .15,max(.015,min(deadlines)-now))
                 await aio.sleep(delay)
         finally:
             self.closed.set()
@@ -421,7 +432,7 @@ class Relay:
         task=aio.current_task()
         self.handlers.add(task)
         try:
-            if len(self.handlers)>32:return
+            if len(self.handlers)>SESSION_LIMIT+8:return
             if self.profile.peers and writer.get_extra_info('peername')[0] not in self.profile.peers:return
             msg=await aio.wait_for(reader.readexactly(37),SETUP)
             if msg[:4]!=HELLO:return
@@ -511,6 +522,55 @@ def tunnel(opener,profile,key):
         remote.close()
         raise
 
+class LocalEndpoint:
+    """Plain local socket only. One writer, at most one frame awaiting drain.
+
+    Read only when the replay window admits a frame. Avoid copying a large
+    buffered plaintext queue into and back out of an asyncio StreamReader.
+    The two network links still use independently authenticated TLS.
+    """
+    __slots__=('sock','loop','pending','transport')
+
+    def __init__(self,sock):
+        self.sock=sock
+        self.loop=aio.get_running_loop()
+        self.pending=None
+        self.transport=self
+        sock.setblocking(False)
+        if sock.family in (socket.AF_INET,socket.AF_INET6):
+            sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_NODELAY,1)
+
+    def read(self,n):
+        return self.loop.sock_recv(self.sock,n)
+
+    def write(self,data):
+        if self.pending is not None:raise RuntimeError('pending write')
+        try:sent=self.sock.send(data)
+        except (BlockingIOError,InterruptedError):sent=0
+        if sent<len(data):self.pending=memoryview(data)[sent:]
+
+    def get_write_buffer_size(self):
+        # Any short write must invoke drain before accepting another frame.
+        return 65536 if self.pending is not None else 0
+
+    async def drain(self):
+        if self.pending is not None:
+            await self.loop.sock_sendall(self.sock,self.pending)
+            self.pending=None
+
+    def is_closing(self):
+        return self.sock.fileno()<0
+
+    def write_eof(self):
+        self.sock.shutdown(socket.SHUT_WR)
+
+    def close(self):
+        self.sock.close()
+        self.pending=None
+        self.transport=None
+
+    abort=close
+
 class Client:
     def __init__(self,profile,opener,keys,notify=None,rate=0,mirror=False):
         self.mirror=mirror
@@ -579,11 +639,13 @@ class Client:
                         retry[k]=time.monotonic()+1.0
                         continue
                     if len(s.links)>=2:break
-            await aio.sleep(.2)
+            if len(s.links)==2:
+                s.repair.clear()
+                await s.repair.wait()
+            else:await aio.sleep(.25)
 
     async def run(self,sock):
-        sock.setblocking(False)
-        source,sink=await aio.open_connection(sock=sock,limit=MAX_BLOCK*2)
+        source=sink=LocalEndpoint(sock)
         s=self.stream=Stream(source,sink,self.notify,self.rate,self.mirror)
         keep=None
         try:

@@ -1,0 +1,670 @@
+{
+  "note": "Lab-only control. The previous release was unpacked and ONLY the admission limits listed here were raised. The released archive itself admits six protected streams. These are matched 600 MB per direction trials. One original trial per side followed by two additional alternating pairs.",
+  "controlChanges": [
+    "bindings.py total semaphore 20 to 50 and protected semaphore 6 to 50",
+    "resume.py SESSION_LIMIT 6 to 50",
+    "transit.py MAX_PAIRS 20 to 64"
+  ],
+  "runs": [
+    {
+      "round": 1,
+      "variant": "limits-only",
+      "sourceArchive": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "seconds": 30.0857,
+      "MBps": 39.886,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 19.91,
+          "p95PctCore": 21.929,
+          "peakPctCore": 21.934,
+          "maxRssMiB": 97.1,
+          "peakPssMiB": 82.44,
+          "startMiB": 67.45,
+          "endMiB": 94.4
+        },
+        "edge-1": {
+          "avgPctCore": 7.013,
+          "p95PctCore": 9.969,
+          "peakPctCore": 11.957,
+          "maxRssMiB": 13.58,
+          "peakPssMiB": 7.16,
+          "startMiB": 13.45,
+          "endMiB": 13.58
+        },
+        "edge-2": {
+          "avgPctCore": 1.662,
+          "p95PctCore": 3.988,
+          "peakPctCore": 3.99,
+          "maxRssMiB": 13.49,
+          "peakPssMiB": 7.02,
+          "startMiB": 13.49,
+          "endMiB": 13.49
+        },
+        "relay-1": {
+          "avgPctCore": 9.506,
+          "p95PctCore": 11.964,
+          "peakPctCore": 13.957,
+          "maxRssMiB": 14.09,
+          "peakPssMiB": 7.19,
+          "startMiB": 13.55,
+          "endMiB": 13.71
+        },
+        "relay-2": {
+          "avgPctCore": 2.393,
+          "p95PctCore": 3.989,
+          "peakPctCore": 3.99,
+          "maxRssMiB": 13.41,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.41,
+          "endMiB": 13.41
+        },
+        "service": {
+          "avgPctCore": 20.807,
+          "p95PctCore": 23.932,
+          "peakPctCore": 27.913,
+          "maxRssMiB": 88.72,
+          "peakPssMiB": 78.23,
+          "startMiB": 53.91,
+          "endMiB": 83.43
+        },
+        "total": {
+          "avgPctCore": 61.292,
+          "p95PctCore": 71.007,
+          "peakPctCore": 77.759,
+          "maxRssMiB": 236.14,
+          "peakPssMiB": 186.43,
+          "startMiB": 175.26,
+          "endMiB": 232.02
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 7355271,
+      "entryPeakCgroupMiB": 89.5,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.0824,
+            "MBps": 39.782,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 15.0006,
+            "MBps": 39.998,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    },
+    {
+      "round": 1,
+      "variant": "current",
+      "sourceArchive": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+      "seconds": 30.0853,
+      "MBps": 39.887,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 18.614,
+          "p95PctCore": 21.934,
+          "peakPctCore": 21.942,
+          "maxRssMiB": 94.59,
+          "peakPssMiB": 82.52,
+          "startMiB": 66.5,
+          "endMiB": 94.59
+        },
+        "edge-1": {
+          "avgPctCore": 6.415,
+          "p95PctCore": 9.96,
+          "peakPctCore": 11.968,
+          "maxRssMiB": 13.51,
+          "peakPssMiB": 7.1,
+          "startMiB": 13.42,
+          "endMiB": 13.51
+        },
+        "edge-2": {
+          "avgPctCore": 0.598,
+          "p95PctCore": 1.994,
+          "peakPctCore": 3.985,
+          "maxRssMiB": 13.44,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.44,
+          "endMiB": 13.44
+        },
+        "relay-1": {
+          "avgPctCore": 8.509,
+          "p95PctCore": 10.925,
+          "peakPctCore": 11.968,
+          "maxRssMiB": 14.04,
+          "peakPssMiB": 7.2,
+          "startMiB": 13.55,
+          "endMiB": 13.71
+        },
+        "relay-2": {
+          "avgPctCore": 0.764,
+          "p95PctCore": 1.994,
+          "peakPctCore": 1.995,
+          "maxRssMiB": 13.48,
+          "peakPssMiB": 7.02,
+          "startMiB": 13.48,
+          "endMiB": 13.48
+        },
+        "service": {
+          "avgPctCore": 18.813,
+          "p95PctCore": 22.601,
+          "peakPctCore": 23.936,
+          "maxRssMiB": 88.29,
+          "peakPssMiB": 77.3,
+          "startMiB": 54.02,
+          "endMiB": 82.75
+        },
+        "total": {
+          "avgPctCore": 53.714,
+          "p95PctCore": 63.195,
+          "peakPctCore": 69.814,
+          "maxRssMiB": 234.0,
+          "peakPssMiB": 183.5,
+          "startMiB": 174.42,
+          "endMiB": 231.48
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 2845906,
+      "entryPeakCgroupMiB": 87.88,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.0825,
+            "MBps": 39.781,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 15.0003,
+            "MBps": 39.999,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    },
+    {
+      "round": 2,
+      "variant": "current",
+      "sourceArchive": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+      "seconds": 30.0853,
+      "MBps": 39.887,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 18.614,
+          "p95PctCore": 21.031,
+          "peakPctCore": 21.939,
+          "maxRssMiB": 95.01,
+          "peakPssMiB": 82.92,
+          "startMiB": 66.43,
+          "endMiB": 95.01
+        },
+        "edge-1": {
+          "avgPctCore": 6.282,
+          "p95PctCore": 9.425,
+          "peakPctCore": 9.972,
+          "maxRssMiB": 13.57,
+          "peakPssMiB": 7.14,
+          "startMiB": 13.43,
+          "endMiB": 13.57
+        },
+        "edge-2": {
+          "avgPctCore": 0.632,
+          "p95PctCore": 1.994,
+          "peakPctCore": 3.827,
+          "maxRssMiB": 13.46,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.46,
+          "endMiB": 13.46
+        },
+        "relay-1": {
+          "avgPctCore": 8.542,
+          "p95PctCore": 11.482,
+          "peakPctCore": 13.195,
+          "maxRssMiB": 13.93,
+          "peakPssMiB": 7.17,
+          "startMiB": 13.44,
+          "endMiB": 13.59
+        },
+        "relay-2": {
+          "avgPctCore": 0.798,
+          "p95PctCore": 1.994,
+          "peakPctCore": 1.995,
+          "maxRssMiB": 13.44,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.44,
+          "endMiB": 13.44
+        },
+        "service": {
+          "avgPctCore": 18.414,
+          "p95PctCore": 21.929,
+          "peakPctCore": 23.933,
+          "maxRssMiB": 86.72,
+          "peakPssMiB": 71.93,
+          "startMiB": 54.08,
+          "endMiB": 82.48
+        },
+        "total": {
+          "avgPctCore": 53.282,
+          "p95PctCore": 63.152,
+          "peakPctCore": 65.815,
+          "maxRssMiB": 232.23,
+          "peakPssMiB": 183.18,
+          "startMiB": 174.28,
+          "endMiB": 231.55
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 2450957,
+      "entryPeakCgroupMiB": 87.12,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.0825,
+            "MBps": 39.781,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 14.9988,
+            "MBps": 40.003,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    },
+    {
+      "round": 2,
+      "variant": "limits-only",
+      "sourceArchive": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "seconds": 30.0551,
+      "MBps": 39.927,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 19.93,
+          "p95PctCore": 21.939,
+          "peakPctCore": 23.925,
+          "maxRssMiB": 96.26,
+          "peakPssMiB": 83.83,
+          "startMiB": 67.44,
+          "endMiB": 95.93
+        },
+        "edge-1": {
+          "avgPctCore": 6.754,
+          "p95PctCore": 9.393,
+          "peakPctCore": 11.966,
+          "maxRssMiB": 13.63,
+          "peakPssMiB": 7.17,
+          "startMiB": 13.49,
+          "endMiB": 13.63
+        },
+        "edge-2": {
+          "avgPctCore": 1.597,
+          "p95PctCore": 3.989,
+          "peakPctCore": 3.99,
+          "maxRssMiB": 13.45,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.45,
+          "endMiB": 13.45
+        },
+        "relay-1": {
+          "avgPctCore": 9.15,
+          "p95PctCore": 11.421,
+          "peakPctCore": 13.956,
+          "maxRssMiB": 14.83,
+          "peakPssMiB": 7.19,
+          "startMiB": 13.48,
+          "endMiB": 13.64
+        },
+        "relay-2": {
+          "avgPctCore": 2.296,
+          "p95PctCore": 3.989,
+          "peakPctCore": 3.99,
+          "maxRssMiB": 13.45,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.45,
+          "endMiB": 13.45
+        },
+        "service": {
+          "avgPctCore": 20.629,
+          "p95PctCore": 23.929,
+          "peakPctCore": 25.919,
+          "maxRssMiB": 90.07,
+          "peakPssMiB": 79.59,
+          "startMiB": 53.94,
+          "endMiB": 84.17
+        },
+        "total": {
+          "avgPctCore": 60.356,
+          "p95PctCore": 69.793,
+          "peakPctCore": 81.743,
+          "maxRssMiB": 236.49,
+          "peakPssMiB": 188.13,
+          "startMiB": 175.24,
+          "endMiB": 234.27
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 5996991,
+      "entryPeakCgroupMiB": 89.67,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.1316,
+            "MBps": 39.652,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 14.921,
+            "MBps": 40.212,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    },
+    {
+      "round": 3,
+      "variant": "limits-only",
+      "sourceArchive": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "seconds": 30.0634,
+      "MBps": 39.916,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 19.925,
+          "p95PctCore": 21.932,
+          "peakPctCore": 21.936,
+          "maxRssMiB": 94.87,
+          "peakPssMiB": 82.8,
+          "startMiB": 67.33,
+          "endMiB": 94.87
+        },
+        "edge-1": {
+          "avgPctCore": 6.586,
+          "p95PctCore": 9.965,
+          "peakPctCore": 11.96,
+          "maxRssMiB": 13.54,
+          "peakPssMiB": 7.11,
+          "startMiB": 13.45,
+          "endMiB": 13.54
+        },
+        "edge-2": {
+          "avgPctCore": 1.63,
+          "p95PctCore": 3.986,
+          "peakPctCore": 3.989,
+          "maxRssMiB": 13.45,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.45,
+          "endMiB": 13.45
+        },
+        "relay-1": {
+          "avgPctCore": 9.014,
+          "p95PctCore": 11.962,
+          "peakPctCore": 13.953,
+          "maxRssMiB": 13.88,
+          "peakPssMiB": 7.19,
+          "startMiB": 13.5,
+          "endMiB": 13.66
+        },
+        "relay-2": {
+          "avgPctCore": 2.362,
+          "p95PctCore": 3.99,
+          "peakPctCore": 5.985,
+          "maxRssMiB": 13.4,
+          "peakPssMiB": 7.01,
+          "startMiB": 13.4,
+          "endMiB": 13.4
+        },
+        "service": {
+          "avgPctCore": 20.59,
+          "p95PctCore": 23.924,
+          "peakPctCore": 25.114,
+          "maxRssMiB": 87.7,
+          "peakPssMiB": 77.16,
+          "startMiB": 53.97,
+          "endMiB": 83.46
+        },
+        "total": {
+          "avgPctCore": 60.106,
+          "p95PctCore": 69.755,
+          "peakPctCore": 75.744,
+          "maxRssMiB": 234.25,
+          "peakPssMiB": 185.91,
+          "startMiB": 175.1,
+          "endMiB": 232.38
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 5820151,
+      "entryPeakCgroupMiB": 87.19,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.0822,
+            "MBps": 39.782,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 14.9788,
+            "MBps": 40.057,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    },
+    {
+      "round": 3,
+      "variant": "current",
+      "sourceArchive": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+      "seconds": 30.0825,
+      "MBps": 39.89,
+      "measurements": {
+        "entry": {
+          "avgPctCore": 18.283,
+          "p95PctCore": 21.92,
+          "peakPctCore": 22.993,
+          "maxRssMiB": 95.23,
+          "peakPssMiB": 83.03,
+          "startMiB": 66.66,
+          "endMiB": 95.23
+        },
+        "edge-1": {
+          "avgPctCore": 6.017,
+          "p95PctCore": 7.979,
+          "peakPctCore": 11.969,
+          "maxRssMiB": 13.59,
+          "peakPssMiB": 7.16,
+          "startMiB": 13.45,
+          "endMiB": 13.59
+        },
+        "edge-2": {
+          "avgPctCore": 0.565,
+          "p95PctCore": 1.995,
+          "peakPctCore": 3.988,
+          "maxRssMiB": 13.55,
+          "peakPssMiB": 7.03,
+          "startMiB": 13.55,
+          "endMiB": 13.55
+        },
+        "relay-1": {
+          "avgPctCore": 8.344,
+          "p95PctCore": 9.971,
+          "peakPctCore": 11.969,
+          "maxRssMiB": 15.02,
+          "peakPssMiB": 7.17,
+          "startMiB": 13.45,
+          "endMiB": 13.61
+        },
+        "relay-2": {
+          "avgPctCore": 0.765,
+          "p95PctCore": 1.995,
+          "peakPctCore": 3.981,
+          "maxRssMiB": 13.48,
+          "peakPssMiB": 7.02,
+          "startMiB": 13.48,
+          "endMiB": 13.48
+        },
+        "service": {
+          "avgPctCore": 17.917,
+          "p95PctCore": 21.06,
+          "peakPctCore": 21.917,
+          "maxRssMiB": 90.29,
+          "peakPssMiB": 79.75,
+          "startMiB": 54.1,
+          "endMiB": 82.45
+        },
+        "total": {
+          "avgPctCore": 51.891,
+          "p95PctCore": 60.011,
+          "peakPctCore": 65.829,
+          "maxRssMiB": 235.23,
+          "peakPssMiB": 186.64,
+          "startMiB": 174.7,
+          "endMiB": 231.93
+        }
+      },
+      "samples": 58,
+      "statusChecks": 20,
+      "minReady": 50,
+      "minOpen": 50,
+      "throttleUsec": 1333220,
+      "entryPeakCgroupMiB": 86.59,
+      "entryEvents": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "files": [
+        {
+          "size": 600000000,
+          "up": {
+            "seconds": 15.1624,
+            "MBps": 39.572,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          },
+          "down": {
+            "seconds": 14.9177,
+            "MBps": 40.221,
+            "rangeDigest": "72d88297a127e62dea958622689d3b9ef4d528fc71853868ff3f5683570285c0"
+          }
+        }
+      ],
+      "bytes": 1200000000,
+      "clients": 50,
+      "perClient": 24000000,
+      "migrations": 0,
+      "interruptions": 0,
+      "verified": true,
+      "mode": "pilot",
+      "quota": "20000 100000",
+      "delayMs": 40
+    }
+  ]
+}

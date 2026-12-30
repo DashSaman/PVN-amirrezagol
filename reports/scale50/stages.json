@@ -1,0 +1,434 @@
+[
+  {
+    "seconds": 1.4426,
+    "MBps": 33.274,
+    "measurements": {
+      "entry": {
+        "avgPctCore": 13.864,
+        "p95PctCore": 13.96,
+        "peakPctCore": 13.96,
+        "maxRssMiB": 49.38,
+        "peakPssMiB": 37.29,
+        "startMiB": 39.64,
+        "endMiB": 48.48
+      },
+      "edge-1": {
+        "avgPctCore": 4.852,
+        "p95PctCore": 7.977,
+        "peakPctCore": 7.977,
+        "maxRssMiB": 13.44,
+        "peakPssMiB": 6.99,
+        "startMiB": 13.44,
+        "endMiB": 13.44
+      },
+      "edge-2": {
+        "avgPctCore": 0.693,
+        "p95PctCore": 1.994,
+        "peakPctCore": 1.994,
+        "maxRssMiB": 13.43,
+        "peakPssMiB": 6.99,
+        "startMiB": 13.43,
+        "endMiB": 13.43
+      },
+      "relay-1": {
+        "avgPctCore": 6.239,
+        "p95PctCore": 5.983,
+        "peakPctCore": 5.983,
+        "maxRssMiB": 13.59,
+        "peakPssMiB": 7.0,
+        "startMiB": 13.46,
+        "endMiB": 13.59
+      },
+      "relay-2": {
+        "avgPctCore": 0.693,
+        "p95PctCore": 1.994,
+        "peakPctCore": 1.994,
+        "maxRssMiB": 13.43,
+        "peakPssMiB": 6.99,
+        "startMiB": 13.43,
+        "endMiB": 13.43
+      },
+      "service": {
+        "avgPctCore": 13.864,
+        "p95PctCore": 13.96,
+        "peakPctCore": 13.96,
+        "maxRssMiB": 43.07,
+        "peakPssMiB": 20.94,
+        "startMiB": 28.59,
+        "endMiB": 40.98
+      },
+      "total": {
+        "avgPctCore": 40.206,
+        "p95PctCore": 45.868,
+        "peakPctCore": 45.868,
+        "maxRssMiB": 145.44,
+        "peakPssMiB": 86.2,
+        "startMiB": 122.0,
+        "endMiB": 143.34
+      }
+    },
+    "samples": 2,
+    "statusChecks": 1,
+    "minReady": 6,
+    "minOpen": 6,
+    "throttleUsec": 16756,
+    "entryPeakCgroupMiB": 85.52,
+    "entryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "files": [
+      {
+        "size": 24000000,
+        "up": {
+          "seconds": 0.7419,
+          "MBps": 32.348,
+          "rangeDigest": "0bc9c021c2b0649a04fecf7231a25ee435e3b8ed933d86dc75b817b7d735bc07"
+        },
+        "down": {
+          "seconds": 0.698,
+          "MBps": 34.383,
+          "rangeDigest": "0bc9c021c2b0649a04fecf7231a25ee435e3b8ed933d86dc75b817b7d735bc07"
+        }
+      }
+    ],
+    "bytes": 48000000,
+    "clients": 6,
+    "perClient": 8000000,
+    "migrations": 0,
+    "interruptions": 0,
+    "verified": true,
+    "mode": "pilot",
+    "quota": "20000 100000",
+    "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+    "delayMs": 40
+  },
+  {
+    "seconds": 2.4437,
+    "MBps": 39.284,
+    "measurements": {
+      "entry": {
+        "avgPctCore": 15.55,
+        "p95PctCore": 17.947,
+        "peakPctCore": 17.947,
+        "maxRssMiB": 55.79,
+        "peakPssMiB": 43.69,
+        "startMiB": 43.16,
+        "endMiB": 54.11
+      },
+      "edge-1": {
+        "avgPctCore": 5.729,
+        "p95PctCore": 7.976,
+        "peakPctCore": 7.976,
+        "maxRssMiB": 13.43,
+        "peakPssMiB": 7.0,
+        "startMiB": 13.43,
+        "endMiB": 13.43
+      },
+      "edge-2": {
+        "avgPctCore": 0.0,
+        "p95PctCore": 0.0,
+        "peakPctCore": 0.0,
+        "maxRssMiB": 13.39,
+        "peakPssMiB": 6.99,
+        "startMiB": 13.39,
+        "endMiB": 13.39
+      },
+      "relay-1": {
+        "avgPctCore": 7.366,
+        "p95PctCore": 7.976,
+        "peakPctCore": 7.976,
+        "maxRssMiB": 13.6,
+        "peakPssMiB": 7.14,
+        "startMiB": 13.46,
+        "endMiB": 13.6
+      },
+      "relay-2": {
+        "avgPctCore": 0.0,
+        "p95PctCore": 0.0,
+        "peakPctCore": 0.0,
+        "maxRssMiB": 13.43,
+        "peakPssMiB": 7.0,
+        "startMiB": 13.43,
+        "endMiB": 13.43
+      },
+      "service": {
+        "avgPctCore": 16.369,
+        "p95PctCore": 17.94,
+        "peakPctCore": 17.94,
+        "maxRssMiB": 52.18,
+        "peakPssMiB": 41.7,
+        "startMiB": 31.65,
+        "endMiB": 45.7
+      },
+      "total": {
+        "avgPctCore": 45.013,
+        "p95PctCore": 49.852,
+        "peakPctCore": 49.852,
+        "maxRssMiB": 160.14,
+        "peakPssMiB": 111.84,
+        "startMiB": 128.53,
+        "endMiB": 153.67
+      }
+    },
+    "samples": 4,
+    "statusChecks": 2,
+    "minReady": 12,
+    "minOpen": 12,
+    "throttleUsec": 105839,
+    "entryPeakCgroupMiB": 85.52,
+    "entryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "files": [
+      {
+        "size": 48000000,
+        "up": {
+          "seconds": 1.283,
+          "MBps": 37.413,
+          "rangeDigest": "7f474a00f7bd8af8006faa4af581471361c22abe704873c2b80cabe087d9679a"
+        },
+        "down": {
+          "seconds": 1.1584,
+          "MBps": 41.437,
+          "rangeDigest": "7f474a00f7bd8af8006faa4af581471361c22abe704873c2b80cabe087d9679a"
+        }
+      }
+    ],
+    "bytes": 96000000,
+    "clients": 12,
+    "perClient": 8000000,
+    "migrations": 0,
+    "interruptions": 0,
+    "verified": true,
+    "mode": "pilot",
+    "quota": "20000 100000",
+    "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+    "delayMs": 40
+  },
+  {
+    "seconds": 4.8439,
+    "MBps": 39.638,
+    "measurements": {
+      "entry": {
+        "avgPctCore": 16.516,
+        "p95PctCore": 21.916,
+        "peakPctCore": 21.916,
+        "maxRssMiB": 67.75,
+        "peakPssMiB": 55.52,
+        "startMiB": 50.66,
+        "endMiB": 67.75
+      },
+      "edge-1": {
+        "avgPctCore": 5.987,
+        "p95PctCore": 9.962,
+        "peakPctCore": 9.962,
+        "maxRssMiB": 13.45,
+        "peakPssMiB": 7.01,
+        "startMiB": 13.44,
+        "endMiB": 13.45
+      },
+      "edge-2": {
+        "avgPctCore": 0.413,
+        "p95PctCore": 1.995,
+        "peakPctCore": 1.995,
+        "maxRssMiB": 13.44,
+        "peakPssMiB": 7.0,
+        "startMiB": 13.44,
+        "endMiB": 13.44
+      },
+      "relay-1": {
+        "avgPctCore": 7.845,
+        "p95PctCore": 11.968,
+        "peakPctCore": 11.968,
+        "maxRssMiB": 13.63,
+        "peakPssMiB": 7.14,
+        "startMiB": 13.44,
+        "endMiB": 13.58
+      },
+      "relay-2": {
+        "avgPctCore": 0.413,
+        "p95PctCore": 1.992,
+        "peakPctCore": 1.992,
+        "maxRssMiB": 13.42,
+        "peakPssMiB": 7.0,
+        "startMiB": 13.42,
+        "endMiB": 13.42
+      },
+      "service": {
+        "avgPctCore": 16.722,
+        "p95PctCore": 19.946,
+        "peakPctCore": 19.946,
+        "maxRssMiB": 59.96,
+        "peakPssMiB": 44.23,
+        "startMiB": 38.71,
+        "endMiB": 54.69
+      },
+      "total": {
+        "avgPctCore": 47.895,
+        "p95PctCore": 59.84,
+        "peakPctCore": 59.84,
+        "maxRssMiB": 180.73,
+        "peakPssMiB": 127.9,
+        "startMiB": 143.1,
+        "endMiB": 176.32
+      }
+    },
+    "samples": 9,
+    "statusChecks": 3,
+    "minReady": 24,
+    "minOpen": 24,
+    "throttleUsec": 305111,
+    "entryPeakCgroupMiB": 85.27,
+    "entryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "files": [
+      {
+        "size": 96000000,
+        "up": {
+          "seconds": 2.4821,
+          "MBps": 38.677,
+          "rangeDigest": "f42f272598d84e2b664545c90f27fb59882c3c4195d0b9034689ff9dddcff701"
+        },
+        "down": {
+          "seconds": 2.3595,
+          "MBps": 40.687,
+          "rangeDigest": "f42f272598d84e2b664545c90f27fb59882c3c4195d0b9034689ff9dddcff701"
+        }
+      }
+    ],
+    "bytes": 192000000,
+    "clients": 24,
+    "perClient": 8000000,
+    "migrations": 0,
+    "interruptions": 0,
+    "verified": true,
+    "mode": "pilot",
+    "quota": "20000 100000",
+    "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+    "delayMs": 40
+  },
+  {
+    "seconds": 10.0828,
+    "MBps": 39.672,
+    "measurements": {
+      "entry": {
+        "avgPctCore": 18.745,
+        "p95PctCore": 21.93,
+        "peakPctCore": 21.93,
+        "maxRssMiB": 94.5,
+        "peakPssMiB": 82.43,
+        "startMiB": 66.49,
+        "endMiB": 94.5
+      },
+      "edge-1": {
+        "avgPctCore": 6.943,
+        "p95PctCore": 13.323,
+        "peakPctCore": 13.323,
+        "maxRssMiB": 13.59,
+        "peakPssMiB": 7.16,
+        "startMiB": 13.45,
+        "endMiB": 13.59
+      },
+      "edge-2": {
+        "avgPctCore": 0.595,
+        "p95PctCore": 1.994,
+        "peakPctCore": 1.994,
+        "maxRssMiB": 13.45,
+        "peakPssMiB": 7.02,
+        "startMiB": 13.45,
+        "endMiB": 13.45
+      },
+      "relay-1": {
+        "avgPctCore": 9.224,
+        "p95PctCore": 15.917,
+        "peakPctCore": 15.917,
+        "maxRssMiB": 13.7,
+        "peakPssMiB": 7.2,
+        "startMiB": 13.54,
+        "endMiB": 13.7
+      },
+      "relay-2": {
+        "avgPctCore": 0.694,
+        "p95PctCore": 1.994,
+        "peakPctCore": 1.994,
+        "maxRssMiB": 13.45,
+        "peakPssMiB": 7.02,
+        "startMiB": 13.45,
+        "endMiB": 13.45
+      },
+      "service": {
+        "avgPctCore": 19.538,
+        "p95PctCore": 25.866,
+        "peakPctCore": 25.866,
+        "maxRssMiB": 90.34,
+        "peakPssMiB": 72.0,
+        "startMiB": 54.0,
+        "endMiB": 82.48
+      },
+      "total": {
+        "avgPctCore": 55.739,
+        "p95PctCore": 75.608,
+        "peakPctCore": 75.608,
+        "maxRssMiB": 235.71,
+        "peakPssMiB": 182.83,
+        "startMiB": 174.39,
+        "endMiB": 231.17
+      }
+    },
+    "samples": 19,
+    "statusChecks": 7,
+    "minReady": 50,
+    "minOpen": 50,
+    "throttleUsec": 1652404,
+    "entryPeakCgroupMiB": 86.75,
+    "entryEvents": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+    },
+    "files": [
+      {
+        "size": 200000000,
+        "up": {
+          "seconds": 5.1445,
+          "MBps": 38.876,
+          "rangeDigest": "b35ef3570975023a12f47702b86280fa69d1ae7a9d6d745311f07be6e42abaaf"
+        },
+        "down": {
+          "seconds": 4.9358,
+          "MBps": 40.521,
+          "rangeDigest": "b35ef3570975023a12f47702b86280fa69d1ae7a9d6d745311f07be6e42abaaf"
+        }
+      }
+    ],
+    "bytes": 400000000,
+    "clients": 50,
+    "perClient": 8000000,
+    "migrations": 0,
+    "interruptions": 0,
+    "verified": true,
+    "mode": "pilot",
+    "quota": "20000 100000",
+    "bundle": "28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7",
+    "delayMs": 40
+  }
+]

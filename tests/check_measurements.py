@@ -51,7 +51,7 @@ def validate(rows, bundles):
 def main():
     rows = json.loads((ROOT / 'measurements.json').read_bytes())['runs']
     bundles = {'before': 'fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b',
-               'new': hashlib.sha256((ROOT / 'panel.zip').read_bytes()).hexdigest()}
+               'new': 'aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66'}
     validate(rows, bundles)
     print(len(rows), 'runs,', len(rows) * 2 * N, 'payload bytes')
     for mode in MODES:

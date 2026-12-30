@@ -32,7 +32,7 @@ def read_private(path):
         return json.loads(data)
 
 READ,WRITE=selectors.EVENT_READ,selectors.EVENT_WRITE
-MAX_PAIRS=20
+MAX_PAIRS=64
 CHUNK=131072
 
 class End:
@@ -123,7 +123,7 @@ def run(doc):
         listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
         listener.setblocking(False)
         listener.bind((host,public))
-        listener.listen(32)
+        listener.listen(64)
         loop.register(listener,READ,None)
         print('PV Network · fixed hop ready',flush=True)
         sweep=0.0

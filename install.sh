@@ -17,7 +17,7 @@ main() {
         --max-time 90 --max-filesize 1048576 \
         'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/pvnetwork-standalone/panel.zip' \
         -o "$work/panel.zip"
-    printf '%s  %s\n' 'aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66' "$work/panel.zip" | sha256sum --check --status || {
+    printf '%s  %s\n' '28f4c4ccf8082f94f78974c053de01bda1bcfd0e7995b5e2c8c2a29cfb9521c7' "$work/panel.zip" | sha256sum --check --status || {
         printf 'Package checksum mismatch. Installation stopped.\n' >&2; return 1;
     }
     if ! /usr/bin/python3 -I -B -c 'import cryptography,bcrypt,_cffi_backend' 2>/dev/null || ! command -v ss >/dev/null || ! command -v ip >/dev/null; then

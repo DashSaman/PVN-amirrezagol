@@ -186,7 +186,7 @@ def crowd(top,d,cg,output,mode):
     for name in top.hosts:top.spawn(name,d)
     panel,api,reauth=launch(top,d,cg)
     api('ha-bind',port=23570,targets=['mesh-1','mesh-2'],confirmed=True,revision='new',
-        options={'protected':True,'mirror':False})
+        options={'protected':True,'mirror':False,'maxOpen':CLIENTS})
     def status():return api('ha-status')['inputs'][0]
     meter=Meter(dict(panel=panel,**top.jobs),output,cg)
     counts=[0]*CLIENTS
@@ -251,7 +251,7 @@ def crowd(top,d,cg,output,mode):
 
 class Isolated(mesh.Nodes):
     def start(self,args):
-        if args[:3]==['unshare','-n','sleep']:args=args[:3]+['10800']
+        if args[:3]==['unshare','-n','sleep']:args=args[:3]+['108000']
         return super().start(args)
 
 class Output:

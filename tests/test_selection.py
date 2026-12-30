@@ -55,7 +55,7 @@ def test_bundle(bundle,binary=None,shots=None):
                 assert opts['strategy']=='latency' and opts['customer']=='آزمایش'
                 assert opts['mirror']==opts['protected']==(width in (390,1440))
                 assert opts['fast']!=opts['protected']
-                assert opts['hold']==45 and opts['limitMiB']==2048 and opts['budget']==24
+                assert opts['hold']==45 and opts['limitMiB']==2048 and opts['budget']==24 and opts['maxOpen']==50
                 assert opts['quietFrom']==opts['quietTo']==-1 and not opts['expires']
                 keys=payload['targets']
                 ha['inputs']=[dict(port=23000,country='DE',streams={keys[1]:2},open=2,
@@ -142,6 +142,10 @@ def test_bundle(bundle,binary=None,shots=None):
             p.click('#pvLimits summary')
             p.fill('[name=customer]','آزمایش')
             p.fill('[name=limitMiB]','2048')
+            p.fill('[name=maxOpen]','51')
+            assert p.locator('[name=maxOpen]').evaluate('el=>el.validity.rangeOverflow')
+            p.fill('[name=maxOpen]','50')
+            assert p.locator('[name=maxOpen]').evaluate('el=>el.validity.valid')
             p.click('#pvLimits summary')
             p.click('#pvMore')
             p.select_option('[data-route-index="1"]','port-21002')

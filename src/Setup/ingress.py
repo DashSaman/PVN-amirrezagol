@@ -130,7 +130,7 @@ def relay(a,b):
 class LocalServer(socketserver.ThreadingTCPServer):
     daemon_threads=True
     allow_reuse_address=False
-    request_queue_size=48
+    request_queue_size=64
 
     def server_bind(self):
         if hasattr(socket,'SO_EXCLUSIVEADDRUSE'):
