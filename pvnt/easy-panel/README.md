@@ -1,5 +1,11 @@
 # پنل لینوکس PVNT، فهرست تونل‌ها و راهنمای انتخاب مسیر
 
+**[اندازه‌گیری بار، CPU و حافظه](LOAD-FA.md)** · [داده‌های آزمون](examples/load-results.json) · [۲۱ پروژهٔ دیگر](PERF-PROJECTS-FA.md)
+
+برای هر ورودی محافظت‌شده، حجم دو جهت جدا نمایش داده می‌شود. در «سلامت و رویدادها» می‌توانید مصرف پنل را در پنج ثانیه بسنجید. سقف نسخهٔ آزمایشی شش نشست TCP محافظت‌شده برای هر کنترل‌گر است.
+
+![سنجش درخواست‌محور فرایند پنل](examples/resources-fa.png)
+
 **[شروع از اینجا · دو ورودی ایران، دو رله و ربات مدیریت](DUAL-RELAY-FA.md)** · شاخهٔ آزمایشگاهی Community
 
 ![دو مسیر تأییدشده برای یک ورودی آزمایشگاهی](examples/dual-1440.png)
@@ -7,7 +13,7 @@
 **[نصب تک‌خطی پنل رایگان پیوی نتورک](portable/README-FA.md)** · [English setup](portable/) · [مقایسهٔ ۵۵ پروژه](ECOSYSTEM-FA.md) · [۶۸ مخزن تازه](STARS-FA.md) · [سوییچ خودکار و آزمون تداوم](LANES-FA.md) · [امکانات هاشم Pro](HASHEM-FA.md)
 
 ```bash
-curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/dual-relay-management/pvnt/easy-panel/portable/install.sh | sudo bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/low-overhead-panel/pvnt/easy-panel/portable/install.sh | sudo bash
 ```
 
 این پنل Community پیش‌نمایش مستقل است و به‌صورت پیش‌فرض فقط روی میزبان مدیریت در دسترس است. از SSH برای باز کردن پنل استفاده کنید. هستهٔ امضاشدهٔ RC.16 بدون تغییر باقی می‌ماند.

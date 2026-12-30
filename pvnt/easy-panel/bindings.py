@@ -79,6 +79,56 @@ def protected_profile():
         raise
     return resume.current()
 
+class StreamLoop:
+    """One event loop for all active protected sessions on this manager.
+
+    Keeping TLS callbacks together avoids competing for the same short CPU
+    quota in six different event loops. No new worker runs while idle.
+    """
+    def __init__(self):
+        self.lock=threading.Lock()
+        self.users=0
+        self.loop=None
+        self.worker=None
+
+    @staticmethod
+    def pump(loop):
+        asyncio.set_event_loop(loop)
+        try:
+            loop.run_forever()
+        finally:
+            remaining=asyncio.all_tasks(loop)
+            for task in remaining:task.cancel()
+            loop.run_until_complete(asyncio.gather(*remaining,return_exceptions=True))
+            loop.run_until_complete(loop.shutdown_asyncgens())
+            loop.run_until_complete(loop.shutdown_default_executor())
+            asyncio.set_event_loop(None)
+            loop.close()
+
+    @contextlib.contextmanager
+    def borrow(self):
+        with self.lock:
+            if not self.users:
+                loop=asyncio.new_event_loop()
+                worker=threading.Thread(target=self.pump,args=(loop,),name='pvn-streams',daemon=True)
+                try:worker.start()
+                except BaseException:
+                    loop.close()
+                    raise
+                self.loop,self.worker=loop,worker
+            self.users+=1
+            loop=self.loop
+        try:yield loop
+        finally:
+            retiring=None
+            with self.lock:
+                self.users-=1
+                if not self.users:
+                    retiring=self.worker
+                    self.loop=self.worker=None
+                    loop.call_soon_threadsafe(loop.stop)
+            if retiring:retiring.join()
+
 class Forward(socketserver.BaseRequestHandler):
     def handle(self):
         local=self.request
@@ -127,7 +177,10 @@ class Forward(socketserver.BaseRequestHandler):
         def event(kind,value,other=None):
             nonlocal active,ready
             with owner.admission:
-                if kind=='bytes':owner.total+=value
+                if kind=='bytes':
+                    owner.total+=value
+                    if other=='up':owner.up_bytes+=value
+                    elif other=='down':owner.down_bytes+=value
                 elif kind=='duplicate':owner.duplicates+=1
                 elif kind=='ready':
                     owner.redundant+=int(value>=2)-int(ready)
@@ -143,7 +196,9 @@ class Forward(socketserver.BaseRequestHandler):
                     count(active,1)
         try:
             client=resume.Client(owner.profile,lambda k:owner.manager.open_target(k,cc),keys,event,policy.options['rateKiB'],policy.options['mirror'])
-            asyncio.run(client.run(local.dup()))
+            with owner.manager.stream_loop.borrow() as loop:
+                with local.dup() as conn:
+                    asyncio.run_coroutine_threadsafe(client.run(conn),loop).result()
         except Exception:
             with owner.admission:owner.interrupted+=1
         finally:
@@ -198,7 +253,7 @@ class Binding:
         self.opened={}
         self.admission=threading.Lock()
         self.port=port
-        self.total=self.fast_bytes=0
+        self.total=self.fast_bytes=self.up_bytes=self.down_bytes=0
         self.change(keys,country,options)
         try:self.listener=ingress.LocalServer(('127.0.0.1',port),Forward)
         except OSError:raise Refused('پورت آزاد نیست. سرویس قبلی تغییری نکرد.') from None
@@ -244,6 +299,7 @@ class Binding:
                         protected=self.profile is not None,readyStreams=self.redundant,
                         migrations=self.migrations,duplicates=self.duplicates,interrupted=self.interrupted,
                         recoveryMs=self.last_recovery,
+                        uploaded=self.up_bytes if self.profile else None,downloaded=self.down_bytes if self.profile else None,
                         streams=dict(self.opened),open=self.handling,bytes=self.total,kernelBytes=self.fast_bytes,
                         blocked=self.blocked(),**report)
 
@@ -266,6 +322,7 @@ class Manager(hubs.Manager):
         self.stop_sampling=threading.Event()
         self.limit=threading.BoundedSemaphore(20)
         self.protected_limit=threading.BoundedSemaphore(6)
+        self.stream_loop=StreamLoop()
 
     def available(self,force=False):
         result={}

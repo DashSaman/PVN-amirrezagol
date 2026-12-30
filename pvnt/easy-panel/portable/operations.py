@@ -31,6 +31,20 @@ def record(op,code):
                 raise OSError('event history type')
             f.write(record)
 
+def budget():
+    """Only numeric cgroup v2 limits for this unit, sampled on demand."""
+    try:
+        location=next(x[3:] for x in Path('/proc/self/cgroup').read_text().splitlines() if x.startswith('0::/'))
+        if '..' in Path(location).parts:return {}
+        group=Path('/sys/fs/cgroup')/location.lstrip('/')
+        quota,period=(group/'cpu.max').read_text().split()
+        memory=(group/'memory.max').read_text().strip()
+        stats=dict(l.split() for l in (group/'cpu.stat').read_text().splitlines())
+        return dict(cpuLimit=None if quota=='max' else round(100*int(quota)/int(period),1),
+                    memoryLimit=None if memory=='max' else round(int(memory)/1048576,1),
+                    throttled=int(stats['nr_throttled']),periods=int(stats['nr_periods']))
+    except (OSError,ValueError,KeyError,StopIteration,ZeroDivisionError):return {}
+
 def snapshot():
     state=Path(os.environ['STATE_DIRECTORY'])
     rows=[]
@@ -50,6 +64,7 @@ def snapshot():
     usage=resource.getrusage(resource.RUSAGE_SELF)
     rss=int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
     return dict(plan=edition.current().name,alerts=alerts.status(),bot=bot.STATE,enabled=sorted(edition.current().features),
-                rss_mib=round(rss/1048576,1),cpu_seconds=round(usage.ru_utime+usage.ru_stime,2),
+                rss_mib=round(rss/1048576,1),cpu_seconds=round(usage.ru_utime+usage.ru_stime,3),
+                peak_mib=round(usage.ru_maxrss/1024,1),sample_time=time.monotonic(),budget=budget(),
                 uptime=int(time.monotonic()-START),disk_free_mib=shutil.disk_usage(state).free//1048576,
                 events=list(reversed(rows[-60:])))

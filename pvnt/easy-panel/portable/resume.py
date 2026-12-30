@@ -20,8 +20,26 @@ import threading
 import time
 
 HEADER=struct.Struct('!cQH')
-MAX_BLOCK=16384
+LEGACY_BLOCK=16384
+MAX_BLOCK=65535
 WINDOW=16
+BULK_WINDOW=128
+# A busy path may borrow just under 7 MiB of replay space. Do not reserve buffers
+# up front or let every long-lived connection claim an expanded window.
+BULK_SLOTS=threading.BoundedSemaphore(3)
+BULK_ALPN='pvn2-bulk-1'
+# All active streams of one controller share its event-loop thread. A relay
+# behaves the same. Never hold a cross-thread lock in the packet path.
+LOAD=threading.local()
+
+def crowded():
+    return getattr(LOAD,'streams',0)>=3
+
+def negotiated_block(writer):
+    # Old peers advertise no ALPN. Every JOIN must match the initial OPEN,
+    # including on a replay after loss of the first path.
+    tls=writer.get_extra_info('ssl_object')
+    return MAX_BLOCK if tls.selected_alpn_protocol()==BULK_ALPN else LEGACY_BLOCK
 BEAT=.35
 DEAD=1.6
 GRACE=8
@@ -71,6 +89,7 @@ class Profile:
         ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER if server else ssl.PROTOCOL_TLS_CLIENT)
         ctx.minimum_version=ssl.TLSVersion.TLSv1_3
         ctx.verify_mode=ssl.CERT_REQUIRED
+        ctx.set_alpn_protocols([BULK_ALPN])
         ctx.load_verify_locations(cadata=data['ca'])
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'id.pem'
@@ -95,18 +114,20 @@ class Link:
         self.task=None
 
     def send(self,kind,seq=0,payload=b''):
-        if self.writer.is_closing() or self.writer.transport.get_write_buffer_size()>MAX_BLOCK*(WINDOW+2):
+        if self.writer.is_closing() or self.writer.transport.get_write_buffer_size()>MAX_BLOCK*(BULK_WINDOW+2):
             raise ConnectionError('backpressure')
         self.writer.write(HEADER.pack(kind,seq,len(payload))+payload)
 
 class Stream:
-    def __init__(self,source,sink,notify=None,rate=0,mirror=False):
+    def __init__(self,source,sink,notify=None,rate=0,mirror=False,block=LEGACY_BLOCK):
+        self.block=block
         self.mirror=mirror
         self.source,self.sink=source,sink
         self.notify=notify or (lambda *args:None)
         self.rate=rate
         self.next_send=self.next_recv=0
         self.unacked=OrderedDict()
+        self.window=WINDOW
         self.links={}
         self.primary=None
         self.last_primary=None
@@ -122,6 +143,24 @@ class Stream:
         self.last_ack=time.monotonic()
         self.last_switch=0.
         self.retry_after={}
+
+    def full(self):
+        if crowded():
+            # Shrinking changes admission only. Outstanding sequences stay
+            # available for replay until a valid cumulative ACK releases them.
+            if len(self.unacked)>=WINDOW:return True
+            self.shrink()
+            return False
+        if len(self.unacked)<self.window:return False
+        if self.block==MAX_BLOCK and self.window==WINDOW and BULK_SLOTS.acquire(False):
+            self.window=BULK_WINDOW
+            return False
+        return True
+
+    def shrink(self):
+        if self.window!=WINDOW:
+            self.window=WINDOW
+            BULK_SLOTS.release()
 
     def attach(self,lane):
         if self.closed.is_set() or self.finish_at is not None or lane.key in self.links or len(self.links)>=2:
@@ -192,8 +231,9 @@ class Stream:
                         self.peer_fin=True
                     else:
                         self.sink.write(payload)
-                        await aio.wait_for(self.sink.drain(),30)
-                        self.notify('bytes',len(payload))
+                        if self.sink.is_closing() or self.sink.transport.get_write_buffer_size()>=65536:
+                            await aio.wait_for(self.sink.drain(),30)
+                        self.notify('bytes',len(payload),'down')
                     self.next_recv+=1
                 except (OSError,RuntimeError,aio.TimeoutError):
                     self.closed.set()
@@ -205,7 +245,7 @@ class Stream:
         try:
             while not self.closed.is_set():
                 kind,seq,n=HEADER.unpack(await lane.reader.readexactly(HEADER.size))
-                if n>MAX_BLOCK or (kind==b'D')!=bool(n):raise ValueError('size')
+                if n>self.block or (kind==b'D')!=bool(n):raise ValueError('size')
                 data=await lane.reader.readexactly(n)
                 if kind in (b'D',b'F'):
                     await self.accept(lane,kind,seq,data)
@@ -214,6 +254,7 @@ class Stream:
                     if self.unacked and next(iter(self.unacked))<seq:self.last_ack=time.monotonic()
                     while self.unacked and next(iter(self.unacked))<seq:
                         self.unacked.popitem(last=False)
+                    if len(self.unacked)<=WINDOW//2:self.shrink()
                     if self.recovery is not None and lane is self.primary:
                         self.notify('recovery',round(1000*(time.monotonic()-self.recovery),2))
                         self.recovery=None
@@ -229,31 +270,31 @@ class Stream:
                         lane.last=time.monotonic()
                         lane.pending_ping=None
                 else:raise ValueError('record')
-                await aio.sleep(0)
+                if seq%4==0:await aio.sleep(0)
         except (OSError,EOFError,ValueError,RuntimeError):pass
         finally:self.remove(lane)
 
     async def transmit(self):
         try:
             while not self.closed.is_set():
-                while not self.primary or len(self.unacked)>=WINDOW:
+                while not self.primary or self.full():
                     self.wake.clear()
                     await self.wake.wait()
-                data=await self.source.read(min(MAX_BLOCK,self.rate*128) if self.rate else MAX_BLOCK)
+                data=await self.source.read(min(self.block,self.rate*128) if self.rate else self.block)
                 if data and self.rate:await aio.sleep(len(data)/(self.rate*1024))
                 kind=b'D' if data else b'F'
                 seq=self.next_send
                 self.next_send+=1
                 if not self.unacked:self.last_ack=time.monotonic()
                 self.unacked[seq]=(kind,data)
-                if data:self.notify('bytes',len(data))
+                if data:self.notify('bytes',len(data),'up')
                 else:self.local_fin=True
                 for lane in (list(self.links.values()) if self.mirror else [self.primary]):
                     if lane is None:continue
                     try:lane.send(kind,seq,data)
                     except (OSError,RuntimeError):self.remove(lane)
                 # Give TLS transports a chance to deliver close/error callbacks.
-                await aio.sleep(0)
+                if seq%4==0:await aio.sleep(0)
                 if not data:
                     self.check_done()
                     return
@@ -261,6 +302,7 @@ class Stream:
 
     async def run(self):
         sending=aio.create_task(self.transmit())
+        LOAD.streams=getattr(LOAD,'streams',0)+1
         try:
             while not self.closed.is_set():
                 now=time.monotonic()
@@ -270,7 +312,7 @@ class Stream:
                 if self.stalled is not None and now-self.stalled>GRACE:break
                 # Stalled acknowledgments are actionable before idle heartbeat expiry.
                 if (self.primary and self.unacked and len(self.links)==2 and now-self.last_switch>1
-                    and now-self.last_ack>min(1.35,max(.25,.08+4*self.primary.rtt))):
+                    and now-self.last_ack>min(1.35,max(.85 if crowded() else .25,.08+4*self.primary.rtt))):
                     standby=next(link for link in self.links.values() if link is not self.primary)
                     if now-standby.last<.85:self.remove(self.primary)
                 for lane in list(self.links.values()):
@@ -283,7 +325,9 @@ class Stream:
                 await aio.sleep(.05)
         finally:
             self.closed.set()
+            LOAD.streams-=1
             sending.cancel()
+            self.shrink()
             tasks=[sending]
             for lane in list(self.links.values()):
                 tasks.append(lane.task)
@@ -342,12 +386,13 @@ class Relay:
                     src,dst=await aio.wait_for(aio.open_connection('127.0.0.1',self.profile.backend),SETUP)
                 finally:self.opening-=1
                 token=secrets.token_bytes(32)
-                stream=Stream(src,dst,rate=rate,mirror=bool(mirror))
+                stream=Stream(src,dst,rate=rate,mirror=bool(mirror),block=negotiated_block(writer))
                 self.sessions[token]=(identity,stream)
                 self.accepted+=1
                 stream.runner=aio.create_task(self.serve(token,stream))
             elif op==b'J' and token in self.sessions:
                 owner,stream=self.sessions[token]
+                if stream.block!=negotiated_block(writer):return
                 if identity!=owner or stream.closed.is_set() or stream.finish_at is not None or len(stream.links)>=2:return
             else:return
             writer.write(b'Y'+token)
@@ -436,7 +481,11 @@ class Client:
             sock.setblocking(False)
             r,w=await aio.open_connection(sock=sock,ssl=self.profile.ctx,
                 server_hostname='relay.pvn.invalid',ssl_handshake_timeout=2.5 if op==b'J' else SETUP,limit=MAX_BLOCK*2)
-            if op==b'O':self.open_sent=True
+            if op==b'J' and self.stream is not None and self.stream.block!=negotiated_block(w):
+                raise ConnectionError('incompatible path frame size')
+            if op==b'O':
+                self.stream.block=negotiated_block(w)
+                self.open_sent=True
             result=await aio.wait_for(handshake(r,w,op,self.token or EMPTY,self.rate,self.mirror),SETUP)
             if op==b'O':self.token=result
             return Link(key,r,w)

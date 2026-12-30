@@ -2,6 +2,12 @@
 
 [راهنمای فارسی و منوی لینوکس](README-FA.md) · [55 projects](../ECOSYSTEM-FA.md) · [68 more repositories with stars](../STARS-FA.md) · [Hashem and Pro coverage, Persian](../HASHEM-FA.md)
 
+**[Load and resource measurements in Persian](../LOAD-FA.md)** · [Machine-readable results](../examples/load-results.json) · [21 additional projects](../PERF-PROJECTS-FA.md)
+
+Use the on-demand five-second CPU sample in the operations dialog. It covers the panel process. The budget and throttling count come from its systemd cgroup where available. Protected inputs show upload and download payloads separately. Counters do not include TLS overhead or duplicate copies. One shared event loop handles the active protected sessions and shuts down when idle. TLS ALPN enables larger records only when both peers agree. At most three active senders per process may grow from 16 to 128 outstanding records. When three or more streams share the event loop, the window drains back to 16 without discarding pending records. Six simultaneous protected sessions per controller remain the hard limit.
+
+**Offline lab only.** The optional `benchmark_linux.py` runner uses administrator privileges, temporary network namespaces and a clean copy of the matching public installation. Use a disposable Linux VM with systemd, cgroup v2, iproute2 with netem, util-linux and at least 1 GiB free in /dev/shm. Run `sudo python3 -I -B benchmark_linux.py baseline /tmp/new-result.json --disposable-lab` from the portable directory. The default 40 ms per direction simulates 80 ms added RTT. The other modes are `idle`, `mirror`, `crowd`, `hour` and `crowd-hour`. Use a new report name each time. The `hour` mode transfers 162 GB inside the VM on one TCP connection. `crowd-hour` sends 12 GB and verifies the 12 GB echo per client, 144 GB in total across six clients. It alternates 30 and 50 MB/s aggregate targets every minute for 30 cycles. The two failure simulations only affect interfaces in newly created network namespaces. Never schedule these on a shared production host.
+
 Install **one management console** and provision a dedicated connection between Linux servers from the browser. The console is a free preview. The current web interface is in Persian. The shell menu includes English action labels.
 
 ## Two independent ingress and relay pairs
@@ -23,7 +29,7 @@ See the [setup, scope and measurements](../CONTINUITY-FA.md), [lab results](../e
 Use an interactive SSH terminal on a dedicated management host. Read [install.sh](install.sh) and [deploy.py](deploy.py) before running them with administrator privileges.
 
 ```sh
-curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/dual-relay-management/pvnt/easy-panel/portable/install.sh | sudo bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/low-overhead-panel/pvnt/easy-panel/portable/install.sh | sudo bash
 ```
 
 Choose a unique 12–128 character password for `admin`. There is no default password. On the local computer, replace the placeholders and keep this connection open while using the browser.

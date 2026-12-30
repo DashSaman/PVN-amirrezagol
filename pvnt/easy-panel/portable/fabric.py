@@ -74,9 +74,9 @@ class Hop:
             if writer.get_extra_info('peername')[0]!=self.peer or len(self.jobs)>=20:return
             self.jobs.add(task)
             upstream,second=await aio.wait_for(aio.open_connection(
-                self.next,self.outport,local_addr=(self.host,0),limit=32768),4)
+                self.next,self.outport,local_addr=(self.host,0),limit=131072),4)
             async def pump(src,dst):
-                while block:=await src.read(32768):
+                while block:=await src.read(131072):
                     dst.write(block)
                     await dst.drain()
             jobs=[aio.create_task(pump(reader,second)),aio.create_task(pump(upstream,writer))]
@@ -94,7 +94,7 @@ class Hop:
         stop=aio.Event()
         for sig in (signal.SIGINT,signal.SIGTERM):
             aio.get_running_loop().add_signal_handler(sig,stop.set)
-        srv=await aio.start_server(self.accept,self.host,self.inport,limit=32768,backlog=32)
+        srv=await aio.start_server(self.accept,self.host,self.inport,limit=131072,backlog=32)
         print('PV Network · fixed hop ready',flush=True)
         try:await stop.wait()
         finally:

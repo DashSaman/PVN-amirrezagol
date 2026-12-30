@@ -76,6 +76,7 @@ function pvLaneReport(row){
         <bdi title="زمان بررسی سلامت مسیر">${r.ms==null?'—':pvNum(r.ms)+' ms'}</bdi><span>${fa(n)} اتصال</span></div>`;
     }).join('')}
     <div class="pvLaneFoot"><span>ترافیک <bdi>${pvVolume(row.bytes)}</bdi>${o.limitMiB?' از '+pvNum(o.limitMiB)+' MiB':''}</span>
+    ${row.protected && row.uploaded!=null && row.downloaded!=null?'<span>ارسال <bdi>'+pvVolume(row.uploaded)+'</bdi></span><span>دریافت <bdi>'+pvVolume(row.downloaded)+'</bdi></span>':''}
     <span>${row.protected?'قطعهٔ تکراری حذف‌شده '+fa(row.duplicates||0):'سهم هسته <bdi>'+pvVolume(row.kernelBytes)+'</bdi>'}</span><span>${fa(row.changes)} تغییر مسیر ورودی</span>
     ${o.expires?`<span>اعتبار تا ${new Date(o.expires*1000).toLocaleString('fa-IR')}</span>`:''}
     <button class="plain" type="button" data-pv-history="${row.port}">${event?pvReason[event.reason]+' · '+pvAt(event.at)+' · ':''}سنجش و تاریخچه</button></div>
@@ -402,7 +403,7 @@ document.addEventListener('click',e=>{
     const row=hubState.inputs.find(x=>x.port===Number(b.dataset.pvDownload));
     if(!row)return;
     const index=k=>row.targets.includes(k)?row.targets.indexOf(k)+1:null;
-    const report={at:new Date().toISOString(),protected:!!row.protected,migrations:row.migrations,ready:row.readyStreams,interrupted:row.interrupted,recoveryMs:row.recoveryMs,strategy:row.options.strategy,country:row.country,bytes:row.bytes,kernelBytes:row.kernelBytes,open:row.open,changes:row.changes,
+    const report={at:new Date().toISOString(),protected:!!row.protected,migrations:row.migrations,ready:row.readyStreams,interrupted:row.interrupted,recoveryMs:row.recoveryMs,strategy:row.options.strategy,country:row.country,bytes:row.bytes,uploaded:row.uploaded,downloaded:row.downloaded,kernelBytes:row.kernelBytes,open:row.open,changes:row.changes,
       paths:row.targets.map(k=>({index:index(k),...row.lanes[k]})),
       events:row.events.map(e=>({at:e.at,reason:e.reason,from:index(e.before),to:index(e.after)}))};
     const link=document.createElement('a');

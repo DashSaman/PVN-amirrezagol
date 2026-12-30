@@ -231,6 +231,77 @@ class ProtectionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(relay.accepted,0)
         finally:await relay.close()
 
+    async def exercise_frames(self,size):
+        await self.bind()
+        pair=await self.start()
+        blob=os.urandom(3*65535+17)
+        await self.echo(pair,blob)
+        binding=self.manager.bindings[self.port]
+        await stream_lab.until(lambda:binding.snapshot()['readyStreams']==1)
+        stream=next(iter(self.lab.relay.sessions.values()))[1]
+        self.assertEqual(stream.block,size)
+        self.lab.paths['a'].fail()
+        await self.echo(pair,blob)
+        await self.finish(pair)
+        await stream_lab.until(lambda:not binding.handling)
+        stats=binding.snapshot()
+        self.assertEqual(stats['uploaded'],len(blob)*2)
+        self.assertEqual(stats['downloaded'],len(blob)*2)
+        self.assertEqual(stats['bytes'],len(blob)*4)
+        self.assertEqual(self.lab.accepts,1)
+        self.assertEqual(stats['interrupted'],0)
+    async def test_shared_stream_worker_stops_at_last_release_and_reopens(self):
+        group=self.manager.stream_loop
+        with group.borrow() as first:
+            with group.borrow() as second:
+                self.assertIs(first,second)
+                self.assertEqual(group.users,2)
+                self.assertEqual(aio.run_coroutine_threadsafe(aio.sleep(.01,result=True),first).result(2),True)
+            self.assertFalse(first.is_closed())
+        self.assertTrue(first.is_closed())
+        self.assertIsNone(group.worker)
+        with group.borrow() as other:self.assertIsNot(first,other)
+        self.assertTrue(other.is_closed())
+
+    async def test_extra_replay_budget_is_bounded_and_reusable(self):
+        streams=[resume.Stream(None,None,block=resume.MAX_BLOCK) for _ in range(4)]
+        legacy=resume.Stream(None,None)
+        try:
+            for s in [legacy]+streams:
+                self.assertFalse(s.full())
+                self.assertEqual(s.window,resume.WINDOW)
+                for seq in range(resume.WINDOW):s.unacked[seq]=(b'D',b'x')
+            self.assertTrue(legacy.full())
+            self.assertEqual([s.full() for s in streams],[False,False,False,True])
+            streams[0].shrink()
+            streams[0].shrink()
+            self.assertFalse(streams[-1].full())
+            self.assertTrue(streams[0].full())
+        finally:
+            for s in streams:s.shrink()
+    async def test_crowding_drains_extra_frames_without_losing_replay(self):
+        s=resume.Stream(None,None,block=resume.MAX_BLOCK)
+        try:
+            for seq in range(resume.WINDOW):s.unacked[seq]=(b'D',b'x')
+            self.assertFalse(s.full())
+            self.assertEqual(s.window,resume.BULK_WINDOW)
+            s.unacked[resume.WINDOW]=(b'D',b'y')
+            with patch.object(resume.LOAD,'streams',3,create=True):
+                before=list(s.unacked.items())
+                self.assertTrue(s.full())
+                self.assertEqual(list(s.unacked.items()),before)
+                for _ in range(2):s.unacked.popitem(last=False)
+                self.assertFalse(s.full())
+                self.assertEqual(s.window,resume.WINDOW)
+        finally:s.shrink()
+    async def test_negotiated_bulk_works_after_failover(self):
+        await self.exercise_frames(65535)
+    async def test_legacy_relay_limits_both_directions(self):
+        self.lab.relay.profile.ctx.set_alpn_protocols([])
+        await self.exercise_frames(16384)
+    async def test_legacy_client_limits_both_directions(self):
+        self.lab.profile.ctx.set_alpn_protocols([])
+        await self.exercise_frames(16384)
     async def test_cancelled_connector_releases_late_socket(self):
         import threading
         start,release=threading.Event(),threading.Event()
