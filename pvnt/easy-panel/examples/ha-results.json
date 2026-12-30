@@ -1,0 +1,250 @@
+{
+  "sha256": "4dfafc0197f67b827f46c1be6ef6b506a0c44869190b0bae837b47eac24ce3d3",
+  "scope": "Ubuntu 24.04 WSL2 x86_64, six isolated namespaces sharing one kernel, no production tests or Telegram API calls",
+  "mesh": [
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": false,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          2.61
+        ],
+        [
+          "relay-1 SIGKILL",
+          65.33
+        ],
+        [
+          "edge-2 NIC down",
+          420.36
+        ],
+        [
+          "edge-1 process exit",
+          2.86
+        ],
+        [
+          "restored",
+          1.9
+        ]
+      ]
+    },
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": true,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          4.45
+        ],
+        [
+          "relay-1 SIGKILL",
+          62.97
+        ],
+        [
+          "edge-2 NIC down",
+          25.49
+        ],
+        [
+          "edge-1 process exit",
+          1.7
+        ],
+        [
+          "restored",
+          2.89
+        ]
+      ]
+    },
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": false,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          1.77
+        ],
+        [
+          "relay-1 SIGKILL",
+          56.75
+        ],
+        [
+          "edge-2 NIC down",
+          331.72
+        ],
+        [
+          "edge-1 process exit",
+          2.05
+        ],
+        [
+          "restored",
+          1.97
+        ]
+      ]
+    },
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": true,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          2.58
+        ],
+        [
+          "relay-1 SIGKILL",
+          64.82
+        ],
+        [
+          "edge-2 NIC down",
+          19.59
+        ],
+        [
+          "edge-1 process exit",
+          1.79
+        ],
+        [
+          "restored",
+          2.53
+        ]
+      ]
+    },
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": false,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          2.26
+        ],
+        [
+          "relay-1 SIGKILL",
+          60.82
+        ],
+        [
+          "edge-2 NIC down",
+          391.57
+        ],
+        [
+          "edge-1 process exit",
+          2.5
+        ],
+        [
+          "restored",
+          2.92
+        ]
+      ]
+    },
+    {
+      "isolatedLinuxLab": true,
+      "networkNamespaces": 6,
+      "mirror": true,
+      "sameClientSocket": true,
+      "backendConnections": 1,
+      "bytesEachWay": 2531328,
+      "matched": true,
+      "migrations": 3,
+      "interruptions": 0,
+      "remainingTransferAndNextEchoMs": [
+        [
+          "initial",
+          3.28
+        ],
+        [
+          "relay-1 SIGKILL",
+          20.55
+        ],
+        [
+          "edge-2 NIC down",
+          21.05
+        ],
+        [
+          "edge-1 process exit",
+          1.54
+        ],
+        [
+          "restored",
+          3.05
+        ]
+      ]
+    }
+  ],
+  "verifiedTransports": [
+    "PASS authenticated path frp tcp",
+    "PASS authenticated path backhaul tcp",
+    "PASS authenticated path xray tcp",
+    "PASS authenticated path backhaul tcpmux",
+    "PASS authenticated path frp websocket",
+    "PASS authenticated path backhaul ws",
+    "PASS authenticated path frp ssh",
+    "PASS authenticated path backhaul wsmux",
+    "PASS open socket ('frp', 'tcp') ('backhaul', 'tcp') 524292 bytes each way",
+    "PASS open socket ('xray', 'tcp') ('backhaul', 'tcpmux') 524292 bytes each way",
+    "PASS open socket ('frp', 'websocket') ('backhaul', 'ws') 524292 bytes each way",
+    "PASS open socket ('frp', 'ssh') ('backhaul', 'wsmux') 524292 bytes each way",
+    "PASS FRP GRE and Backhaul GRE authenticated, private Backhaul and Xray endpoints",
+    "PASS GRE link down, same open socket, 524292 bytes each way, one backend"
+  ],
+  "tests": {
+    "base": 32,
+    "routing": 17,
+    "protection": 14,
+    "telegramOffline": 9,
+    "community": 8,
+    "excluded": [
+      "Studio remote license",
+      "Windows DPAPI"
+    ],
+    "browserWidths": [
+      360,
+      390,
+      768,
+      1440
+    ],
+    "systemd": {
+      "restarts": 0,
+      "currentBytes": 27201536,
+      "peakBytes": 92573696,
+      "sample": "after login, not a loaded benchmark",
+      "installedAndRemoved": true,
+      "idempotentInstallUnchangedPID": true,
+      "liveRelay": {
+        "bytesEachWay": 1048591,
+        "backendConnections": 1,
+        "pathFailures": 2
+      }
+    }
+  }
+}

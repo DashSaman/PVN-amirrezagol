@@ -21,7 +21,7 @@ const pvNum=x=>Number(x).toLocaleString('fa-IR',{maximumFractionDigits:2});
 const pvVolume=x=>x>=1048576?pvNum(x/1048576)+' MiB':x>=1024?pvNum(x/1024)+' KiB':pvNum(x)+' B';
 const pvAt=ts=>new Date(ts*1000).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const pvReason={resume:'انتقال نشست باز',outage:'اختلال مسیر',available:'بازگشت ارتباط',preferred:'بازگشت به اولویت بالاتر',faster:'تأخیر کمتر'};
-const pvBlock={volume:'پایان حجم',concurrency:'تکمیل ظرفیت',expired:'پایان اعتبار'};
+const pvBlock={paused:'توقف پذیرش تازه',volume:'پایان حجم',concurrency:'تکمیل ظرفیت',expired:'پایان اعتبار'};
 function pvRouteTitle(k){
   return k?targetName(hubState.targets[k])+(k.startsWith('plan-')?' · '+k.slice(5):''):'بدون مسیر';
 }
@@ -62,7 +62,8 @@ function pvLaneReport(row){
   return `<article class="pvLanes" data-paused="${flowPaused}">
     <div class="pvLaneTitle"><bdi>127.0.0.1:${row.port}</bdi>${o.customer?`<strong>${esc(o.customer)}</strong>`:''}
     <span>${pvModes[o.strategy][0]}</span><span class="${row.blocked?'uncertain':'ok'}">${desc}</span>
-    <button class="secondary" type="button" data-bind-edit="${row.port}">انتخاب تونل</button></div>
+    <button class="secondary" type="button" data-bind-edit="${row.port}">انتخاب تونل</button>
+    <button class="plain" type="button" data-pv-intake="${row.port}" data-revision="${esc(row.revision)}">${row.blocked==='paused'?'ادامهٔ پذیرش':'توقف پذیرش تازه'}</button></div>
     ${row.protected?`<div class="pvStreamState"><strong>${o.mirror?'دو مسیر هم‌زمان':'پشتیبان گرم'} · TCP / mTLS</strong><span>${fa(row.readyStreams)} از ${fa(row.open)} با پشتیبان آماده</span>
       <span>${fa(row.migrations)} انتقال نشست</span><span>${fa(row.interrupted)} وقفهٔ ناموفق</span>
       ${row.recoveryMs==null?'':`<span>تأیید پس از تغییر · <bdi>${pvNum(row.recoveryMs)} ms</bdi></span>`}</div>`:''}
@@ -80,9 +81,75 @@ function pvLaneReport(row){
     <button class="plain" type="button" data-pv-history="${row.port}">${event?pvReason[event.reason]+' · '+pvAt(event.at)+' · ':''}سنجش و تاریخچه</button></div>
     </article>`;
 }
+function pvEngineWizard(){
+  const titles={mesh:'دو ورودی ایران و دو رله',frp:'FRP',backhaul:'Backhaul',ssh:'FRP روی SSH',xray:'Xray · VLESS'};
+  const transports={frp:['tcp','websocket'],backhaul:['tcp','tcpmux','ws','wsmux'],ssh:['tcp'],xray:['tcp']};
+  const field=(id,label,value,type='text')=>`<label>${label}<input required type="${type}" dir="ltr" id="pvE_${id}" value="${value}" ${type==='number'?'min="1024" max="65535"':''}></label>`;
+  modal('راه‌اندازی مسیر مستقل',`<div class="pvEditor pvEngines">
+    <label>نوع مسیر<select id="pvEngine">${Object.entries(titles).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>
+    <p class="pvFine" id="pvEngineHint"></p><form class="pvEngineFields" id="pvEngineFields"></form>
+    <span id="pvEngineError" role="alert"></span>
+    <section class="pvEnginePreview"><strong>فرمان ساخت در لینوکس</strong><pre dir="ltr" id="pvEngineCommand"></pre>
+    <button class="secondary" type="button" id="pvEngineCopy">کپی فرمان</button></section>
+    <p id="pvEngineNext" class="pvFine"></p><p class="pvFine">این فرم فرمان را می‌سازد و چیزی روی سرور اجرا نمی‌کند. نشانی‌ها نمونه‌اند. از پورت‌های آزاد و فایل‌های مخصوص همین مسیر استفاده کنید.</p>
+    </div>`);
+  const fields=$('pvEngineFields'),choice=$('pvEngine'),copy=$('pvEngineCopy'),out=$('pvEngineCommand');
+  const validIP=ip=>{
+    const a=ip.split('.');
+    if(a.length!==4||!a.every(t=>/^(0|[1-9]\d{0,2})$/.test(t)&&Number(t)<256))return false;
+    return a[0]==='10'||a[0]==='127'||(a[0]==='172'&&+a[1]>=16&&+a[1]<=31)||(a[0]==='192'&&a[1]==='168');
+  };
+  function renderCommand(){
+    const get=id=>$('pvE_'+id)?.value.trim()||'';
+    const ports=Array.from(fields.querySelectorAll('input[type="number"]')).map(el=>el.value);
+    const ips=Array.from(fields.querySelectorAll('input[type="text"]')).map(el=>el.value.trim());
+    const mesh=choice.value==='mesh',ssh=choice.value==='ssh';
+    let error='';
+    if(!ips.every(validIP)||new Set(ips).size!==ips.length)error='نشانی خصوصی IPv4 هر میزبان باید معتبر و متفاوت باشد.';
+    if(!ports.every(p=>/^[1-9]\d{3,4}$/.test(p)&&+p>=1024&&+p<=65535)||new Set(ports).size!==ports.length)
+      error='پورت‌های متفاوت از ۱۰۲۴ تا ۶۵۵۳۵ وارد کنید.';
+    const name=ssh?'frp':choice.value;
+    $('pvEngineError').textContent=error;
+    out.parentElement.hidden=!!error;
+    copy.textContent='کپی فرمان';
+    out.textContent=error?'':mesh?
+      `pvnetwork protect mesh ./mesh --controller ${get('controller')} --origin ${get('origin')} --country ${get('country')} --port ${get('port')} --service ${get('app')} --edge-port ${get('edge')} --relay-port ${get('relay')} --lane ${get('e1')},${get('r1')} --lane ${get('e2')},${get('r2')}`:
+      `pvnetwork engine create ${name} ./lane-${get('entry')} --entry ${get('entry')} --control ${get('control')} --service ${get('port')} --transport ${get('transport')} --listen ${get('host')||'127.0.0.1'}${ssh?' --via '+get('via'):''}`;
+  }
+  function change(){
+    const mode=choice.value,mesh=mode==='mesh';
+    const port=(k,t,v)=>field(k,t,v,'number');
+    const info={mesh:'در قطع یکی از دو رله یا ورودی ایران، دو سر اتصال روی کنترل‌کننده و میزبان سرویس زنده می‌مانند.',
+      frp:'روی شبکهٔ خصوصی یا GRE آماده، آدرس سمت کنترل را وارد کنید. ورودی TCP فقط محلی است.',
+      backhaul:'اتصال معکوس روی شبکهٔ خصوصی یا GRE آماده. برای هر مسیر یک پوشهٔ جدا بسازید.',
+      xray:'یک جفت مستقل برای مقصد ثابت روی شبکهٔ خصوصی. ارتباط سرویس باید خودش رمزگذاری شود.',
+      ssh:'روی میزبان سرویس ابتدا کانال کنترل را با pvnetwork engine ssh و کلید میزبان تأییدشده آماده کنید.'};
+    $('pvEngineHint').textContent=info[mode];
+    fields.innerHTML=mesh?`<label>کشور خروجی<select id="pvE_country" dir="ltr">${['DE','FI','US','TR','NL','FR','GB','SE','CA','AE'].map(x=>`<option>${x}</option>`).join('')}</select></label>${port('app','پورت برنامهٔ مقصد',26118)}
+      ${field('controller','کنترل‌کننده','10.201.0.1')}${field('origin','میزبان سرویس','10.201.0.6')}
+      ${field('e1','ورودی ایران ۱','10.201.0.2')}${field('r1','رلهٔ مسیر ۱','10.201.0.4')}
+      ${field('e2','ورودی ایران ۲','10.201.0.3')}${field('r2','رلهٔ مسیر ۲','10.201.0.5')}
+      ${port('port','پورت انتهای امن',26117)}${port('edge','پورت ورودی‌ها',26119)}${port('relay','پورت رله‌ها',26120)}`:
+      `<label>روش انتقال<select id="pvE_transport" dir="ltr">${transports[mode].map(v=>`<option>${v}</option>`).join('')}</select></label>
+      ${mode==='ssh'?port('via','پورت محلی SSH',26550):field('host',mode==='xray'?'نشانی سمت سرویس':'نشانی سمت کنترل','127.0.0.1')}
+      ${port('entry','ورودی محلی موتور',26201)}${port('control','پورت ارتباط',26301)}${port('port','پورت انتهای امن',26117)}`;
+    $('pvEngineNext').textContent=mesh?'هر میزبان فقط فایل خودش را نیاز دارد. دو ورودی و دو رله را با protect hop، مقصد را با protect service و کنترل‌کننده را با protect enroll آماده کنید.':
+      'هر سمت را با engine run پس از بررسی فایل اجرایی راه‌اندازی کنید. دو پورت محلی موتور را با protect pair و دو گزینهٔ ‎--forward به یک انتهای امن متصل کنید.';
+    renderCommand();
+  }
+  fields.onsubmit=e=>e.preventDefault();
+  fields.oninput=renderCommand;
+  choice.onchange=change;
+  copy.onclick=async()=>{
+    if(!out.textContent)return;
+    try{await navigator.clipboard.writeText(out.textContent);copy.textContent='کپی شد'}
+    catch{const range=document.createRange();range.selectNodeContents(out);const s=window.getSelection();s.removeAllRanges();s.addRange(range);copy.textContent='متن انتخاب شد'}
+  };
+  change();
+}
 function pvSources(){
   if(!hubState.laneApi||page!=='links')return '';
-  return `<div class="pvSources"><button type="button" class="secondary" data-pv-plans>${icon('plus')}افزودن تونل به فهرست</button>${flowTargets().filter(([,t])=>t.mode==='plan').map(([key,t])=>`<span><bdi>${esc(pvRouteTitle(key))}</bdi> · ${t.fresh?'نشست باز':'قطع'} <button class="plain" type="button" data-pv-detach="${esc(key)}">جداسازی</button></span>`).join('')}</div>`;
+  return `<div class="pvSources"><button type="button" class="secondary" data-pv-plans>${icon('plus')}افزودن تونل به فهرست</button><button type="button" class="secondary" data-pv-engines>موتورها و رله‌ها</button>${flowTargets().filter(([,t])=>t.mode==='plan').map(([key,t])=>`<span><bdi>${esc(pvRouteTitle(key))}</bdi> · ${t.fresh?'نشست باز':'قطع'} <button class="plain" type="button" data-pv-detach="${esc(key)}">جداسازی</button></span>`).join('')}</div>`;
 }
 $('pvConsent').onchange=()=>{$('pvAttach').disabled=!$('pvConsent').checked};
 $('pvAttach').onclick=()=>run('در حال بررسی تونل و کشور خروجی…',async()=>{
@@ -141,7 +208,8 @@ function bindingEditor(row,first){
   let keys=row?[...row.targets]:[first||targets.find(([,t])=>t.fresh)?.[0]||''];
   const version=row?row.revision:'new';
   const protectDefault=!!row?.protected||(!row&&hubState.targets[keys[0]]?.mode==='forward');
-  const permitted=t=>$('pvProtect')?.checked?t.country===hubState.protectCountry:t.mode!=='forward';
+  const meshMode=targets.some(([,t])=>t.mesh);
+  const permitted=t=>$('pvProtect')?.checked?t.country===hubState.protectCountry&&(!meshMode||t.mesh):t.mode!=='forward';
   const choices=(i,keep)=>{
     const cc=row?.country||hubState.targets[keys[0]]?.country;
     const available=targets.filter(([key,t])=>permitted(t)&&t.fresh&&(!i&&!row||t.country===cc)&&(!keep||key===keys[i]||!keys.includes(key)));
@@ -151,9 +219,10 @@ function bindingEditor(row,first){
     <label>پورت محلی جدید · ۲۳۰۰۰ تا ۲۳۹۹۹<input dir="ltr" id="pvListen" inputmode="numeric" required value="${row?.port||port}" ${row?'readonly':''}></label>
     <section class="pvProtectBox"><label class="check"><input type="checkbox" id="pvProtect" ${protectDefault?'checked':''} ${row||!hubState.protectCountry?'disabled':''}>حفظ نشست باز هنگام قطع تونل</label>
       <p class="pvFine" id="pvProtectNote"></p>
+      ${flowTargets().some(([,t])=>t.mesh)?'<p class="pvFine">دو جفت ایران و رله را انتخاب کنید. اتصال روی کنترل‌کننده و میزبان سرویس نگه داشته می‌شود. از دست رفتن این دو سر می‌تواند نشست را قطع کند.</p>':''}
       <label id="pvMirrorBox" class="check" hidden><input type="checkbox" id="pvMirror" ${row?.options?.mirror?'checked':''}>ارسال هم‌زمان از دو مسیر برای کاهش مکث</label>
-      <p id="pvMirrorHint" class="pvFine" hidden>هر دو مسیر دادهٔ کامل را می‌فرستند. رله تکرار را حذف می‌کند. مصرف شبکه می‌تواند دو برابر شود. فقط برای اتصال‌های جدید.</p>
-      ${hubState.protectCountry?'':`<details><summary>آماده‌سازی رلهٔ مشترک</summary><p class="pvFine">روی میزبان مدیریت، راهنمای <bdi>pvnetwork protect --help</bdi> را ببینید. دو تونل مستقل باید به یک رلهٔ دارای هویت معتبر برسند. این قابلیت روی اتصال‌های قبلی اعمال نمی‌شود.</p></details>`}
+      <p id="pvMirrorHint" class="pvFine" hidden>هر دو مسیر دادهٔ کامل را می‌فرستند. دو سر اتصال دادهٔ تکراری را حذف می‌کنند. مصرف شبکه می‌تواند دو برابر شود. فقط برای اتصال‌های جدید.</p>
+      ${hubState.protectCountry?'':`<details><summary>آماده‌سازی رلهٔ مشترک</summary><p class="pvFine">روی میزبان مدیریت، برای دو ورودی ایران و دو رله از <bdi>pvnetwork protect mesh --help</bdi> استفاده کنید. هر دو مسیر باید به همان سرویس دارای هویت معتبر برسند. این قابلیت روی اتصال‌های قبلی اعمال نمی‌شود.</p></details>`}
     </section>
     <div id="pvTargets"></div>
     <button id="pvMore" type="button" class="plain">${icon('plus')}افزودن پشتیبان</button>
@@ -167,7 +236,7 @@ function bindingEditor(row,first){
   function protectNote(){
     const active=$('pvProtect').checked;
     $('pvProtectNote').textContent=active?
-      'ورودی TCP برای یک سرویس ثابت در رلهٔ '+labelCountry(hubState.protectCountry||row.country)+' است. دو مسیر هم‌کشور لازم است. خرابی خود رله می‌تواند اتصال را قطع کند.':
+      'ورودی TCP برای یک سرویس ثابت در سمت مقصد '+labelCountry(hubState.protectCountry||row.country)+' است. دو مسیر هم‌کشور لازم است. میزبان نگهدارندهٔ نشست باید در دسترس بماند.':
       (hubState.protectError?'پروفایل رله نامعتبر است. ':!hubState.protectCountry?'هنوز رله‌ای ثبت نشده است. ':'')+'حالت عادی SOCKS5 فقط مسیر اتصال‌های جدید را عوض می‌کند.';
     $('pvMirrorBox').hidden=$('pvMirrorHint').hidden=!active;
     if(form.elements.fast){
@@ -284,6 +353,13 @@ document.addEventListener('click',e=>{
     hubAction('ha-reorder',{before,hosts,confirmed:true});
   }
   if(b.hasAttribute('data-pv-clients'))pvClientRows();
+  if(b.dataset.pvIntake){
+    const port=Number(b.dataset.pvIntake),row=hubState.inputs.find(x=>x.port===port);
+    if(!row||row.revision!==b.dataset.revision)return;
+    const paused=row.blocked!=='paused';
+    if(confirm((paused?'پذیرش اتصال تازه را متوقف می‌کنید؟':'پذیرش اتصال تازه را فعال می‌کنید؟')+' نشست‌های باز حفظ می‌شوند.'))
+      hubAction('ha-intake',{port,paused,revision:row.revision,confirmed:true});
+  }
   if(b.dataset.pvRenew){
     const port=Number(b.dataset.pvRenew),field=$('pvDays'+port);
     if(!field.reportValidity()||!field.value)return;
@@ -301,6 +377,7 @@ document.addEventListener('click',e=>{
     link.href=URL.createObjectURL(new Blob([JSON.stringify(item,null,2)],{type:'application/json'}));
     link.download='pvnetwork-local-'+row.port+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
   }
+  if(b.hasAttribute('data-pv-engines'))return pvEngineWizard();
   if(b.hasAttribute('data-pv-plans')){
     modal('انتخاب طرح تونل',`<div class="pvEditor"><p>یک طرح فعال را باز کنید. پس از تأیید هویت، گزینهٔ «افزودن به مسیرهای قابل انتخاب» را بزنید.</p>
     ${plans.map(p=>`<button class="secondary" data-pv-resume="${esc(p.id)}"><bdi>${esc(p.topology.sites.edge.host)} · ${esc(p.id)}</bdi> بررسی طرح</button>`).join('')}

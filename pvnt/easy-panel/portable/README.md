@@ -4,7 +4,15 @@
 
 Install **one management console** and provision a dedicated connection between Linux servers from the browser. The console is a free preview. The current web interface is in Persian. The shell menu includes English action labels.
 
-## Protected TCP inputs · experimental branch
+## Two independent ingress and relay pairs
+
+Use **موتورها و رله‌ها** under the input list for a command builder. The mesh controller and the fixed-service agent terminate the stream outside the two replaceable paths. Keep them on independent hosts. A path loss can cause a pause. Loss of either termination point can end the session.
+
+Three optional adapters generate fixed-purpose configuration pairs for operator-supplied [pinned executables](engine-pins.json). FRP and Backhaul can use an existing private GRE interface. The SSH option needs a pinned host and a separate forwarding account. The Xray pair only targets one private service. Provisioning is explicit. No old service is imported, restarted or removed.
+
+See [measured limits, setup and Telegram commands in Persian](../DUAL-RELAY-FA.md) and [the lab receipt](../examples/ha-results.json).
+
+## Single-relay TCP inputs · earlier experiment
 
 Use **حفظ نشست باز هنگام قطع تونل** for a new fixed-service TCP input. Two authenticated paths to the same relay keep one backend connection. The optional mirrored mode sends every record twice and can double bandwidth. Only sessions opened through this input are protected. A lost controller, relay, application or extended outage can still end the stream. Anonymous local access requires a dedicated, trusted host. The relay uses a separate identity and a fixed loopback destination. No public listener or redirect is enabled automatically.
 
@@ -15,7 +23,7 @@ See the [setup, scope and measurements](../CONTINUITY-FA.md), [lab results](../e
 Use an interactive SSH terminal on a dedicated management host. Read [install.sh](install.sh) and [deploy.py](deploy.py) before running them with administrator privileges.
 
 ```sh
-curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/continuity-20261230/pvnt/easy-panel/portable/install.sh | sudo bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/dual-relay-management/pvnt/easy-panel/portable/install.sh | sudo bash
 ```
 
 Choose a unique 12–128 character password for `admin`. There is no default password. On the local computer, replace the placeholders and keep this connection open while using the browser.
@@ -45,7 +53,7 @@ The Linux splice fast path applies to eligible local TCP socket pairs. Protected
 
 Run `pvnetwork`, `pvnetwork status`, `pvnetwork access` or `pvnetwork guide`. Use `sudo pvnetwork mfa enable` in a private terminal to pair an authenticator with a six-digit TOTP, and `sudo pvnetwork mfa disable` for explicit local root recovery. Use `sudo pvnetwork backup` to export encrypted plans and `sudo pvnetwork verify FILE` to check the backup. Protect the passphrase separately. No live restore, central billing, third-party engine installation or public web gateway is included.
 
-Run `sudo pvnetwork alerts enable` only if you explicitly want outbound aggregate failure and recovery counts sent to your Telegram chat. Settings are sealed locally. Use `sudo pvnetwork alerts disable` to remove them. Telegram cannot issue commands. No real bot account or internet delivery was used during testing.
+Run `sudo pvnetwork alerts enable` only if you explicitly want outbound aggregate failure and recovery counts sent to your Telegram chat. Settings are sealed locally. Use `sudo pvnetwork alerts disable` to remove them. Separate opt-in management uses `sudo pvnetwork bot enable` in a private terminal. Enroll numeric private-chat administrators and viewers. Use `/start`, `/inputs`, `/doctor` and `/alerts`. Only the initiating administrator can confirm a pending change. Use `sudo pvnetwork bot disable` to revoke access. Telegram processes commands and responses, so keep secrets out of chat. No real bot account or internet delivery was used during testing.
 
 ## Trust and runtime
 

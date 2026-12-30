@@ -9,9 +9,10 @@ import threading
 import time
 import edition
 import alerts
+import bot
 
 EVENTS=frozenset({'login','logout','identify','preflight','apply','test','ha-add',
-                  'ha-start','ha-stop','ha-bind','ha-unbind','ha-renew','ha-attach','ha-detach','ha-reorder','ha-trial','ha-remove','continuity'})
+                  'ha-start','ha-stop','ha-bind','ha-unbind','bot-change','ha-intake','ha-renew','ha-attach','ha-detach','ha-reorder','ha-trial','ha-remove','continuity'})
 LOCK=threading.Lock()
 LIMIT=64*1024
 START=time.monotonic()
@@ -48,7 +49,7 @@ def snapshot():
                         continue
     usage=resource.getrusage(resource.RUSAGE_SELF)
     rss=int(Path('/proc/self/statm').read_text().split()[1])*os.sysconf('SC_PAGE_SIZE')
-    return dict(plan=edition.current().name,alerts=alerts.status(),enabled=sorted(edition.current().features),
+    return dict(plan=edition.current().name,alerts=alerts.status(),bot=bot.STATE,enabled=sorted(edition.current().features),
                 rss_mib=round(rss/1048576,1),cpu_seconds=round(usage.ru_utime+usage.ru_stime,2),
                 uptime=int(time.monotonic()-START),disk_free_mib=shutil.disk_usage(state).free//1048576,
                 events=list(reversed(rows[-60:])))

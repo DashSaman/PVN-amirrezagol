@@ -15,7 +15,7 @@ main() {
     trap 'rm -f -- "$work/panel.zip" "$work/apt-plan"; rmdir -- "$work"' EXIT
     curl -q --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --silent --show-error --location \
         --max-time 90 --max-filesize 1048576 \
-        'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/continuity-20261230/pvnt/easy-panel/portable/panel.zip' \
+        'https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/dual-relay-management/pvnt/easy-panel/portable/panel.zip' \
         -o "$work/panel.zip"
     printf '%s  %s\n' '@RUNTIME_SHA256@' "$work/panel.zip" | sha256sum --check --status || {
         printf 'Package checksum mismatch. Installation stopped.\n' >&2; return 1;

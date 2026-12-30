@@ -30,10 +30,18 @@ guide(){
     printf '  ۲  سرور ایران و خروجی‌ها را اضافه کنید. اثر انگشت SSH را تطبیق دهید.\n'
     printf '  ۳  پورت‌ها و ظرفیت را بررسی و نصب را تأیید کنید.\n'
     printf '  ۴  برای هر ورودی مستقل، مسیر اصلی و پشتیبان هم‌کشور را انتخاب کنید.\n'
-    printf '  ۵  برای حفظ نشست TCP، رلهٔ مشترک را با pvnetwork protect --help آماده کنید. گزینهٔ ۶ آزمون محلی است.\n'
+    printf '  ۵  برای حفظ نشست TCP، مسیرهای مستقل را با pvnetwork protect mesh --help آماده کنید. گزینهٔ ۶ آزمون محلی است.\n'
     printf '  این منو هیچ سرویس یا مسیر فعالی را تغییر نمی‌دهد.\n'
 }
 title
+if [[ ${1:-} == bot ]]; then
+    shift
+    exec /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/bot.py "$@"
+fi
+if [[ ${1:-} == engine ]]; then
+    shift
+    exec /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/carriers.py "$@"
+fi
 if [[ ${1:-} == alerts ]]; then
     shift
     exec /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/alerts.py "$@"
@@ -51,11 +59,11 @@ if [[ ${1:-} == backup || ${1:-} == verify ]]; then
 fi
 case "$#" in
 0) if ! test -t 0; then health; exit; fi;;
-1) case "$1" in status) health;; access) access;; guide) guide;; *) printf '  pvnetwork [status|access|guide|backup|verify FILE|mfa enable|mfa disable|protect --help|alerts status]\n'; exit 2;; esac; exit;;
+1) case "$1" in status) health;; access) access;; guide) guide;; *) printf '  pvnetwork [status|access|guide|backup|verify FILE|mfa enable|mfa disable|protect --help|alerts status|engine --help|bot status]\n'; exit 2;; esac; exit;;
 *) exit 2;;
 esac
 while true; do
-    printf '\n  1   دسترسی به پنل                 Access\n  2   وضعیت و مصرف منابع            Status\n  3   راهنمای اتصال سرورها          Guide\n  4   پشتیبان رمزگذاری‌شده          Backup\n  5   ورود دومرحله‌ای               2FA\n  6   آزمون محلی دو مسیر             Benchmark\n  0   خروج                          Exit\n\n  > '
+    printf '\n  1   دسترسی به پنل                 Access\n  2   وضعیت و مصرف منابع            Status\n  3   راهنمای اتصال سرورها          Guide\n  4   پشتیبان رمزگذاری‌شده          Backup\n  5   ورود دومرحله‌ای               2FA\n  6   آزمون محلی دو مسیر             Benchmark\n  7   مدیریت تلگرام                  Telegram\n  8   موتورهای انتقال                Engines\n  9   ورودی و رله مستقل              Mesh\n  0   خروج                          Exit\n\n  > '
     read -r choice || exit 0
-    case "$choice" in 1|۱) access;; 2|۲) health || :;; 3|۳) guide;; 4|۴) /usr/bin/python3 -I -B /opt/pvnetwork-panel/recovery.py backup || :;; 5|۵) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/second_factor.py || :;; 6|۶) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/protect.py benchmark || :;; 0|۰|q|Q) exit;; *) printf '  عدد بین ۰ تا ۶ را وارد کنید.\n';; esac
+    case "$choice" in 1|۱) access;; 2|۲) health || :;; 3|۳) guide;; 4|۴) /usr/bin/python3 -I -B /opt/pvnetwork-panel/recovery.py backup || :;; 5|۵) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/second_factor.py || :;; 6|۶) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/protect.py benchmark || :;; 7|۷) printf '\n  sudo pvnetwork bot enable | status | disable\n  /start → /inputs → /show PORT\n';; 8|۸) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/carriers.py create --help;; 9|۹) /usr/bin/python3 -I -B /opt/pvnetwork-panel/Setup/protect.py mesh --help;; 0|۰|q|Q) exit;; *) printf '  عدد بین ۰ تا ۹ را وارد کنید.\n';; esac
 done

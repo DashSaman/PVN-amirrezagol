@@ -116,8 +116,28 @@ def main():
     run=sub.add_parser('relay',help='Serve a single loopback application with mutual TLS')
     run.add_argument('file',type=Path)
     run.add_argument('--listen',default='127.0.0.1')
+    mesh=sub.add_parser('mesh',help='Create a separate service endpoint and independent private edge/relay pairs')
+    mesh.add_argument('directory',type=Path)
+    for name in ('controller','origin','country'):mesh.add_argument('--'+name,required=True)
+    for name in ('port','service','edge-port','relay-port'):mesh.add_argument('--'+name,type=int,required=True)
+    mesh.add_argument('--lane',action='append',metavar='EDGE_IP,RELAY_IP',required=True)
+    for name in ('hop','service'):
+        sub.add_parser(name,help='Run one fixed mesh component').add_argument('file',type=Path)
     sub.add_parser('benchmark',help='Measure hard and silent failures on local disposable paths only')
     args=parser.parse_args()
+    if args.command=='mesh':
+        import fabric
+        fabric.generate(args.directory,args.controller,args.origin,args.port,args.service,args.country,args.edge_port,args.relay_port,args.lane)
+        return
+    if args.command=='hop':
+        import fabric
+        asyncio.run(fabric.Hop(read_private(args.file)).run())
+        return
+    if args.command=='service':
+        doc=read_private(args.file)
+        if not doc.get('peers'):raise ValueError('missing mesh peers')
+        asyncio.run(serve(doc,doc['host']))
+        return
     if args.command=='benchmark':
         print(json.dumps(asyncio.run(benchmark()),indent=2))
         return

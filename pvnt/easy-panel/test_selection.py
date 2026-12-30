@@ -40,6 +40,13 @@ def test_bundle(bundle,binary=None,shots=None):
         if path=='/action' and req.method=='POST':
             op=req.post_data_json['op']
             if op=='legacy':return route.fulfill(status=200,json=example())
+            if op=='ha-intake':
+                payload=req.post_data_json
+                row=ha['inputs'][0]
+                assert payload['confirmed'] and payload['port']==row['port'] and payload['revision']==row['revision']
+                assert payload['paused']==(row.get('blocked')!='paused')
+                row.update(blocked='paused' if payload['paused'] else None,revision='two' if payload['paused'] else 'one')
+                return route.fulfill(status=200,json=ha)
             if op=='ha-bind':
                 payload=req.post_data_json
                 assert payload['confirmed'] and payload['port']==23000
@@ -74,6 +81,9 @@ def test_bundle(bundle,binary=None,shots=None):
         for width in (360,390,768,1440):
             ha=dict(running=False,inputApi=1,laneApi=1,protectCountry='DE',inputs=[],waiting=[dict(country='DE',host='192.0.2.'+str(i)) for i in [1,2]],
                     targets={'port-'+str(r['port']):{k:r[k] for k in ('port','country','fresh','mode')} for r in example()['items'][0]['routes']})
+            if width in (390,1440):
+                for i,t in enumerate(ha['targets'].values(),1):
+                    t.update(mesh=True,mode='forward',label='ایران و رلهٔ مستقل '+str(i))
             p=browser.new_page(viewport=dict(width=width,height=920),service_workers='block',reduced_motion='reduce')
             p.route('**/*',intercept)
             p.on('pageerror',lambda err:unexpected.append(str(err)))
@@ -97,6 +107,27 @@ def test_bundle(bundle,binary=None,shots=None):
             assert p.locator('.pvLabNode.down').count()==3
             p.click('#closeDetail')
             switch_page(p,'links')
+            p.click('[data-pv-engines]')
+            def command():return p.locator('#pvEngineCommand').text_content()
+            assert '--lane 10.201.0.2,10.201.0.4' in command()
+            p.fill('#pvE_e1','10.201.0.1')
+            assert not command() and p.locator('#pvEngineError').is_visible()
+            for mode in ('frp','ssh','xray','backhaul'):
+                p.select_option('#pvEngine',mode)
+                assert 'engine create '+('frp' if mode=='ssh' else mode) in command()
+                assert ('--via' in command())==(mode=='ssh')
+            p.select_option('#pvE_transport','wsmux')
+            assert '--transport wsmux' in command()
+            p.fill('#pvE_host','10.0.0.2 && exit')
+            assert not command()
+            p.fill('#pvE_host','10.0.0.2')
+            assert '--listen 10.0.0.2' in command()
+            p.fill('#pvE_control','26201')
+            assert not command()
+            p.select_option('#pvEngine','mesh')
+            assert p.locator('#detail').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+            if shots and width in (390,1440):p.locator('#detail').screenshot(path=shots/f'engines-{width}.png')
+            p.click('#closeDetail')
             p.click('[data-bind-new]')
             assert p.locator('#pvStrategy option').count()==5
             p.select_option('#pvStrategy','sticky')
@@ -126,6 +157,11 @@ def test_bundle(bundle,binary=None,shots=None):
             if shots and width in (390,1440):
                 p.wait_for_selector('#toast',state='hidden')
                 p.locator('.pvBindings').screenshot(path=shots/f'lanes-{width}.png')
+            for label in ('ادامهٔ پذیرش','توقف پذیرش تازه'):
+                p.once('dialog',lambda dialog:dialog.accept())
+                p.click('[data-pv-intake]')
+                p.locator('[data-pv-intake]').filter(has_text=label).wait_for()
+                assert ha['inputs'][0]['open']==2
             p.click('[data-pv-clients]')
             with p.expect_download() as save:p.click('[data-pv-config]')
             import json

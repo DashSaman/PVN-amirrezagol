@@ -12,8 +12,9 @@ def assemble(data):
             raise ValueError(f'Unexpected source in {key}: {old[:34]}')
         data[key]=data[key].replace(old.encode(),new.encode())
 
-    for name in ('continuity.py','resume.py','protect.py','stream_lab.py','alerts.py'):
+    for name in ('continuity.py','resume.py','protect.py','stream_lab.py','alerts.py','fabric.py','carriers.py','bot.py'):
         data['Setup/'+name]=read(name)
+    edit('console.py','        http.wizard=wizard','        http.wizard=wizard\n        import bot\n        bot.start(wizard.hubs,server.LOCK)')
     data['Setup/edition.py']=read('edition.py')
     data['Setup/operations.py']=read('operations.py')
     data['Setup/second_factor.py']=read('second_factor.py')

@@ -191,6 +191,7 @@ class Binding:
         self.reserved={}
         self.redundant=self.migrations=self.duplicates=self.interrupted=0
         self.last_recovery=None
+        self.paused=False
         self.draining=False
         self.limit=manager.limit
         self.handling=self.admitted=0
@@ -213,6 +214,7 @@ class Binding:
             self.limit.release()
 
     def blocked(self):
+        if self.paused:return 'paused'
         opt=self.policy.options
         if opt['expires'] and opt['expires']<=time.time():return 'expired'
         if opt['limitMiB'] and self.total>=opt['limitMiB']*1048576:return 'volume'
@@ -272,6 +274,9 @@ class Manager(hubs.Manager):
         try:profile=protected_profile()
         except Exception:profile=None
         if profile:
+            for key,(_,port,_) in profile.mesh.items():
+                result[key]=dict(port=port,country=profile.country,mode='forward',fresh=True,
+                                 label='ایران و رلهٔ مستقل '+key.split('-')[1],mesh=True)
             for key,port in profile.forwards.items():
                 result[key]=dict(port=port,country=profile.country,mode='forward',fresh=True,label=profile.labels.get(key,''))
         for key,member in list(self.sources.items()):
@@ -343,10 +348,10 @@ class Manager(hubs.Manager):
     def measure(self,key,country):
         start=time.monotonic()
         try:
-            if key.startswith('forward-'):
+            if key.startswith(('forward-','mesh-')):
                 import resume
                 profile=protected_profile()
-                if not profile or profile.country!=country or key not in profile.forwards:return None
+                if not profile or profile.country!=country or (key not in profile.forwards and key not in profile.mesh):return None
                 if not all(asyncio.run(resume.Client(profile,None,[key]).check())):return None
             elif key.startswith('plan-'):
                 member=self.sources[key]
@@ -414,6 +419,18 @@ class Manager(hubs.Manager):
         except Exception:result['protectError']=True
         return result
 
+    def intake(self,data):
+        port,paused=data.get('port'),data.get('paused')
+        require(data.get('confirmed') is True and type(port) is int and type(paused) is bool,
+                'حالت پذیرش و تأیید مدیر لازم است.')
+        entry=self.bindings.get(port)
+        require(entry is not None,'این ورودی فعال نیست.')
+        with entry.admission:
+            require(data.get('revision')==entry.rev,'این ورودی تغییر کرده است. وضعیت را بازخوانی کنید.')
+            entry.paused=paused
+            entry.rev=secrets.token_hex(12)
+        return self.status()
+
     def renew(self,data):
         port,days=data.get('port'),data.get('days')
         require(data.get('confirmed') is True and type(port) is int and
@@ -453,7 +470,7 @@ class Manager(hubs.Manager):
         require(all(allowed[k]['country']==cc for k in keys) and (not entry or entry.country==cc),
                 'کشور ورودی و همهٔ مسیرهای پشتیبان باید یکسان بماند.')
         options=lanes.validate(data.get('options',entry.policy.options if entry else {}))
-        require(options['protected'] or not any(k.startswith('forward-') for k in keys),
+        require(options['protected'] or not any(k.startswith(('forward-','mesh-')) for k in keys),
                 'پورت رله فقط برای ورودی دارای حفظ نشست مجاز است.')
         for key in keys:
             if key.startswith('plan-'):
@@ -466,6 +483,8 @@ class Manager(hubs.Manager):
             profile=entry.profile if entry else protected_profile()
             require(profile and profile.country==cc and len(keys)>=2,
                     'پروفایل رلهٔ هم‌کشور و دست‌کم دو تونل مستقل لازم است.')
+            require(not profile.mesh or all(k in profile.mesh for k in keys),
+                    'برای این پروفایل فقط جفت‌های ایران و رلهٔ ثبت‌شده مجازند.')
             client=resume.Client(profile,lambda k:self.open_target(k,cc),keys)
             require(all(asyncio.run(client.check())),
                     'هر مسیر باید با هویت دوطرفه به همان رله برسد. ورودی تغییر نکرد.')
@@ -497,6 +516,7 @@ class Manager(hubs.Manager):
     def handle(self,op,data,wizard):
         import engine
         try:
+            if op=='ha-intake':return self.intake(data)
             if op=='ha-renew':return self.renew(data)
             if op=='ha-attach':return self.attach(wizard,data)
             if op=='ha-detach':return self.detach(data)

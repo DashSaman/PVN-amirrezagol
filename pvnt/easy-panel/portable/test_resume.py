@@ -56,6 +56,58 @@ class ProtectionTests(unittest.IsolatedAsyncioTestCase):
         r,w=pair
         w.write_eof()
         self.assertEqual(await aio.wait_for(r.read(1),5),b'')
+    async def test_telegram_pause_drains_only_new_connections_while_standby_takes_over(self):
+        import bot,threading,secrets
+        await self.bind()
+        pair=await self.start()
+        await self.echo(pair,b'warm')
+        b=self.manager.bindings[self.port]
+        await stream_lab.until(lambda:b.snapshot()['readyStreams']==1)
+        cfg=dict(token='123456:'+secrets.token_urlsafe(27),admin=[1234],viewer=[],
+                 epoch=secrets.token_hex(16),since=int(time.time())-10)
+        control=bot.Controller(self.manager,threading.Lock(),cfg)
+        async def change(op):
+            def action():
+                req=control.command(1234,[op,str(self.port)],time.time())
+                confirm=req['reply_markup']['inline_keyboard'][0][0]['callback_data'].split()
+                return control.command(1234,confirm,time.time())
+            self.assertIn('انجام شد',(await aio.to_thread(action))['text'])
+        with tempfile.TemporaryDirectory() as state,patch.dict(os.environ,STATE_DIRECTORY=state):
+            await change('/pause')
+            self.assertEqual(b.blocked(),'paused')
+            rejected,_=await self.start()
+            self.assertEqual(await aio.wait_for(rejected.read(1),3),b'')
+            self.lab.paths['a'].fail()
+            await self.echo(pair,b'during pause')
+            self.assertEqual(self.lab.accepts,1)
+            await change('/resume')
+            self.assertIsNone(b.blocked())
+            await self.echo(pair,b'after resume')
+            await self.finish(pair)
+            self.assertEqual(self.lab.accepts,1)
+            self.assertEqual(b.snapshot()['migrations'],1)
+            self.lab.paths['a'].cut=False
+            second=await self.start()
+            await self.echo(second,b'new session')
+            await self.finish(second)
+            self.assertEqual(self.lab.accepts,2)
+    async def test_close_after_both_fin_records_does_not_promote_idle_standby(self):
+        class Writer:
+            def __init__(self):self.transport=self
+            def abort(self):pass
+        stream=resume.Stream(None,None)
+        live=resume.Link('a',None,Writer())
+        spare=resume.Link('b',None,Writer())
+        stream.links={'a':live,'b':spare}
+        stream.last_primary='a'
+        stream.primary=live
+        stream.local_fin=stream.peer_fin=True
+        stream.check_done()
+        stream.remove(live)
+        self.assertIsNone(stream.primary)
+        self.assertEqual(stream.swaps,0)
+        self.assertEqual(list(stream.links),['b'])
+        with self.assertRaises(ConnectionError):stream.attach(live)
     async def test_real_listener_fails_over_mid_write_with_no_second_backend(self):
         await self.bind()
         b=self.manager.bindings[self.port]

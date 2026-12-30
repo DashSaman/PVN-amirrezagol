@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 
 FEATURES = frozenset({'tunnel','cluster','ingress','backup','diagnostics'})
-REQUIRES = {'apply':'tunnel','ha-add':'cluster','ha-start':'cluster','ha-bind':'ingress',
-            'ha-renew':'ingress','ha-attach':'ingress','ha-reorder':'ingress','ha-trial':'diagnostics','continuity':'diagnostics','test':'diagnostics'}
+REQUIRES = {'checkpoint':'backup','ha-unbind':'ingress','apply':'tunnel','ha-add':'cluster','ha-start':'cluster','ha-bind':'ingress',
+            'ha-intake':'ingress','ha-renew':'ingress','ha-attach':'ingress','ha-reorder':'ingress','ha-trial':'diagnostics','continuity':'diagnostics','test':'diagnostics'}
 
 @dataclass(frozen=True)
 class Plan:

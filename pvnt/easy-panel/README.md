@@ -1,13 +1,13 @@
 # پنل لینوکس PVNT، فهرست تونل‌ها و راهنمای انتخاب مسیر
 
-**[جدید · حفظ نشست TCP در صورت از دست رفتن یک تونل](CONTINUITY-FA.md)** · شاخهٔ آزمایشگاهی Community
+**[شروع از اینجا · دو ورودی ایران، دو رله و ربات مدیریت](DUAL-RELAY-FA.md)** · شاخهٔ آزمایشگاهی Community
 
-![دو مسیر تأییدشده برای یک ورودی آزمایشگاهی](examples/protected-1440.png)
+![دو مسیر تأییدشده برای یک ورودی آزمایشگاهی](examples/dual-1440.png)
 
 **[نصب تک‌خطی پنل رایگان پیوی نتورک](portable/README-FA.md)** · [English setup](portable/) · [مقایسهٔ ۵۵ پروژه](ECOSYSTEM-FA.md) · [۶۸ مخزن تازه](STARS-FA.md) · [سوییچ خودکار و آزمون تداوم](LANES-FA.md) · [امکانات هاشم Pro](HASHEM-FA.md)
 
 ```bash
-curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/continuity-20261230/pvnt/easy-panel/portable/install.sh | sudo bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/dual-relay-management/pvnt/easy-panel/portable/install.sh | sudo bash
 ```
 
 این پنل Community پیش‌نمایش مستقل است و به‌صورت پیش‌فرض فقط روی میزبان مدیریت در دسترس است. از SSH برای باز کردن پنل استفاده کنید. هستهٔ امضاشدهٔ RC.16 بدون تغییر باقی می‌ماند.
@@ -95,7 +95,7 @@ python3 -B integrate.py original-console.zip "$TRUSTED_ORIGINAL_SHA256" updated-
 
 ## مبنای طراحی و محدودیت نتیجه
 
-در بررسی [موتورهای هاشم](https://github.com/pdnczone/hashem-panel/blob/main/docs/ENGINES.md)، [پنل مرکزی](https://github.com/pdnczone/hashem-panel/blob/main/docs/NODES.md)، [مدیریت روزانه](https://github.com/pdnczone/hashem-panel/blob/main/docs/OPERATIONS.md) و [کلاستر](https://github.com/pdnczone/hashem-panel/blob/main/docs/CLUSTER.md) سه تصمیم از هم جدا شد. ابتدا نوع انتقال مشخص می‌شود، سپس کاربر سیاست انتخاب خروجی را تعیین می‌کند و در صورت نیاز افزونگی ورودی را جداگانه تنظیم می‌کند. موتورهای هاشم، سیاست‌های مخصوص آن و تغییر خودکار حامل در این افزونه پیاده نشده‌اند.
+در بررسی [موتورهای هاشم](https://github.com/pdnczone/hashem-panel/blob/main/docs/ENGINES.md)، [پنل مرکزی](https://github.com/pdnczone/hashem-panel/blob/main/docs/NODES.md)، [مدیریت روزانه](https://github.com/pdnczone/hashem-panel/blob/main/docs/OPERATIONS.md) و [کلاستر](https://github.com/pdnczone/hashem-panel/blob/main/docs/CLUSTER.md) سه تصمیم از هم جدا شد. ابتدا نوع انتقال مشخص می‌شود، سپس کاربر سیاست انتخاب خروجی را تعیین می‌کند و در صورت نیاز افزونگی ورودی را جداگانه تنظیم می‌کند. در نسخهٔ آزمایشگاهی [موتورهای مستقل، آزمون خرابی و محدودهٔ سازگاری](DUAL-RELAY-FA.md) را ببینید.
 
 در آزمایش جداگانهٔ لینوکس، هستهٔ امضاشدهٔ RC.16 با دروازه‌های آزمایشگاهی روی loopback اجرا شد. هر ۹ ورودی پاسخ SOCKS دادند و جمع ۱۶ مسیر در ورودی‌ها سالم بود. آزمون مرورگر جست‌وجوی ارقام فارسی، فیلتر، جزئیات و تغییر روش را در چهار عرض ۳۶۰، ۳۹۰، ۷۶۸ و ۱۴۴۰ پیکسل پوشش داد. این آزمایش‌ها برتری سرعت نسبت به هاشم، پذیرش تجاری یا پایداری روی اینترنت را اثبات نمی‌کنند.
 

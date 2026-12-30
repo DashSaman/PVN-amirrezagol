@@ -47,6 +47,10 @@ class Profile:
         self.country=data['country']
         if not re.fullmatch('[A-Z]{2}',self.country) or self.country in ('IR','XX','ZZ'):
             raise ValueError('country')
+        import fabric
+        self.mesh=fabric.paths(data.get('mesh'))
+        self.peers=frozenset(map(fabric.address,data.get('peers',[])))
+        if self.mesh and server or self.peers and not server:raise ValueError('role')
         self.port=data['port']
         address=ipaddress.ip_address(data['host'])
         if address.is_multicast or address.is_unspecified or getattr(address,'scope_id',None):
@@ -120,7 +124,7 @@ class Stream:
         self.retry_after={}
 
     def attach(self,lane):
-        if self.closed.is_set() or lane.key in self.links or len(self.links)>=2:
+        if self.closed.is_set() or self.finish_at is not None or lane.key in self.links or len(self.links)>=2:
             raise ConnectionError('session unavailable')
         self.links[lane.key]=lane
         lane.task=aio.create_task(self.listen(lane))
@@ -163,8 +167,11 @@ class Stream:
         stop(lane.writer)
         if lane is self.primary:
             self.primary=None
-            self.recovery=time.monotonic()
-            self.promote()
+            # Both FIN records have been acknowledged. A peer may close its
+            # first TLS connection before our drain timer expires.
+            if self.finish_at is None and not self.closed.is_set():
+                self.recovery=time.monotonic()
+                self.promote()
         self.wake.set()
 
     def check_done(self):
@@ -314,6 +321,7 @@ class Relay:
         self.handlers.add(task)
         try:
             if len(self.handlers)>32:return
+            if self.profile.peers and writer.get_extra_info('peername')[0] not in self.profile.peers:return
             msg=await aio.wait_for(reader.readexactly(37),SETUP)
             if msg[:4]!=HELLO:return
             op,token=msg[4:5],msg[5:]
@@ -340,7 +348,7 @@ class Relay:
                 stream.runner=aio.create_task(self.serve(token,stream))
             elif op==b'J' and token in self.sessions:
                 owner,stream=self.sessions[token]
-                if identity!=owner or stream.closed.is_set() or len(stream.links)>=2:return
+                if identity!=owner or stream.closed.is_set() or stream.finish_at is not None or len(stream.links)>=2:return
             else:return
             writer.write(b'Y'+token)
             stream.attach(Link(secrets.token_hex(8),reader,writer))
@@ -369,6 +377,9 @@ async def handshake(reader,writer,op,token,rate=0,mirror=False):
 
 def tunnel(opener,profile,key):
     """Use only the manager's already enrolled SOCKS endpoints. Never dial direct."""
+    if key.startswith('mesh-'):
+        host,port,source=profile.mesh[key]
+        return socket.create_connection((host,port),timeout=SETUP,source_address=(source,0))
     if key.startswith('forward-'):
         return socket.create_connection(('127.0.0.1',profile.forwards[key]),timeout=SETUP)
     from ingress import exact
@@ -447,6 +458,7 @@ class Client:
         s=self.stream
         retry={}
         while not s.closed.is_set():
+            if s.finish_at is not None:return
             if len(s.links)<2:
                 for k in self.keys:
                     if k in s.links or max(s.retry_after.get(k,0),retry.get(k,0))>time.monotonic():continue

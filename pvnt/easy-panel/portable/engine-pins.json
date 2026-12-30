@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "fatedier/frp",
+    "url": "https://github.com/fatedier/frp/releases/download/v0.73.0/frp_0.73.0_linux_amd64.tar.gz",
+    "tag": "v0.73.0",
+    "digest": "sha256:9fdf16309634dcee8ef9158de71384a923b7d0ddaa9a20bce86bcbab4d79a32e",
+    "files": {
+      "frpc": "60c63c44c710ebd4bd19f2797e97d95ddc6d648db650549e56ab786a81fd7810",
+      "frps": "01ecfb0f2f0ad785c9ff9135b471a85d60af149a801739e3214393d192dbdbbb"
+    }
+  },
+  {
+    "repo": "Musixal/Backhaul",
+    "url": "https://github.com/Musixal/Backhaul/releases/download/v0.7.2/backhaul_linux_amd64.tar.gz",
+    "tag": "v0.7.2",
+    "digest": "sha256:57bf95c2eabeddb1152d2e94ac42f4310883ce0fb909ee2a57bd53503b2dabbc",
+    "files": {
+      "backhaul": "7f1b1439d7fe1d15ae0b376e15614fe13d8a12f6e07a90263e310ea2a9d601fb"
+    }
+  },
+  {
+    "repo": "XTLS/Xray-core",
+    "url": "https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-64.zip",
+    "tag": "v26.12.22",
+    "digest": "sha256:70d9c5eaee8950b117c1a00ee118ae1e65d3bfd4217c7447a4b37b0cb9d7d34e",
+    "files": {
+      "xray": "1c5640ac2686869b34620ced0677c46482279bd371fb290dc4bade4a5fec7fcd"
+    }
+  }
+]
