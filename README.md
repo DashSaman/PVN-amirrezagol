@@ -1,27 +1,68 @@
-# PVNetwork
+# پیوی نتورک | PV Network
 
-> **AI agents and new chats: read `AI_START_HERE.md` first.**
+پنل فارسی برای مدیریت تونل، انتخاب مسیر هر ورودی و نگه‌داشتن نشست TCP روی دو مسیر مستقل. این نسخهٔ آزمایشی رایگان است. [راهنمای انگلیسی](GUIDE.md) · [گزارش آزمون و برنامهٔ بهینه‌سازی](OPTIMIZATION-FA.md) · [نتایج هر اجرا](measurements.json)
 
-**PVNetwork Tunnel** · [راهنمای فارسی نصب و استفاده، از اولین ورود به سرور](pvnt/QUICKSTART-FA.md)
+## راه‌اندازی روی یک میزبان مدیریت تازه
 
-[نسخهٔ آزمایشی امضاشدهٔ RC.16](https://github.com/DashSaman/PVN-amirrezagol/releases/tag/v1.0.0-rc.16) · [دانلود نصاب لینوکس](https://github.com/DashSaman/PVN-amirrezagol/releases/download/v1.0.0-rc.16/pvnt-install.sh) · [بررسی کلید انتشار](pvnt/RELEASE-KEY.md)
+در یک نشست SSH تعاملی روی لینوکس x86_64 اجرا کنید. ابتدا [نصب‌کننده](install.sh) و [کد نصب](src/__main__.py) را ببینید.
 
-## 🔴 Official Live Project Control Center
+```bash
+curl -q -fsSL https://raw.githubusercontent.com/DashSaman/PVN-amirrezagol/lab/pvnetwork-standalone/install.sh | sudo bash
+```
 
-### **[🚀 OPEN THE ONLY OFFICIAL LIVE DASHBOARD](https://html-preview.github.io/?url=https://github.com/DashSaman/PVN-amirrezagol/blob/main/site/index.html)**
+این نسخه به Python 3.10 یا جدیدتر، glibc 2.34 یا جدیدتر، systemd 249 یا جدیدتر و cgroup v2 نیاز دارد. نصب‌کننده در صورت نیاز وابستگی‌های سیستم را روی توزیع‌های مبتنی بر apt نصب می‌کند. در صورت تداخل با نصب قبلی متوقف می‌شود. حساب اولیه `admin` است. در پایانه رمز ۱۲ تا ۱۲۸ کاراکتری را دو بار وارد کنید. برای دسترسی، روی رایانهٔ خودتان به‌جای USER و SERVER مشخصات میزبان مدیریت را قرار دهید.
 
-This is the **single canonical dashboard URL** for PVNetwork project progress.
+```bash
+ssh -N -L 127.0.0.1:32128:127.0.0.1:32128 USER@SERVER
+```
 
-Do not use commit-pinned dashboard URLs such as `.../blob/<old-sha>/site/index.html`; those are immutable historical snapshots and will not receive dashboard fixes.
+[پنل را روی همین رایانه باز کنید](http://127.0.0.1:32128/). پایانهٔ SSH را باز نگه دارید. پنل فقط به نشانی محلی گوش می‌دهد. پورت HTTP را روی اینترنت منتشر نکنید.
 
-The dashboard now derives live state directly from repository truth, including:
-- strict Research V1 / V2 completion and final validator state;
-- R5 architecture and R6 minimum engine-set gates;
-- the current implementation milestone from `docs/IMPLEMENTATION_PHASE_STATE.json`;
-- the M0–M15 implementation roadmap from `docs/ROADMAP.md`;
-- active work unit and exact next action;
-- remaining full milestones after the current milestone;
-- fresh/stale foreground activity without treating an old heartbeat as project truth;
-- Persian / English instant language switching.
+## اولین مسیر
 
-Current repository state is documented in `docs/PROJECT_STATE.md`; the dashboard refreshes its data from `main` automatically.
+۱. از «ساخت تونل» شروع کنید. برای دو تا چهار خروجی هم‌کشور، «ساخت کلاستر خروجی» را انتخاب کنید. نشانی IPv4، کاربر و پورت SSH را بدهید. اثر انگشت میزبان‌ها را مستقل بررسی کنید و پیش‌نمایش منابع، پورت‌ها و کشور را بخوانید. تأیید نهایی، نصب نمونه‌های مستقل را شروع می‌کند.
+
+۲. در «تونل‌ها» و «ورودی‌های مستقل»، برای هر پورت آزاد بین ۲۳۰۰۰ تا ۲۳۹۹۹ مسیر اصلی و پشتیبان‌های هم‌کشور را انتخاب کنید. می‌توانید کمترین تأخیر، اولویت ثابت، توزیع، کمترین اتصال یا وابستگی به مشتری را انتخاب کنید. تغییر مسیر عادی روی اتصال‌های بعدی اثر دارد.
+
+۳. برای حفظ اتصال باز یک سرویس TCP با مقصد ثابت، در «موتورها و رله‌ها» گزینهٔ «دو ورودی ایران و دو رله» را انتخاب کنید. این راهنما فرمان ساخت پروفایل‌ها را تولید می‌کند. فقط پروفایل مربوط به هر میزبان را از مسیر امن منتقل کنید. انتهای سرویس و کنترل‌کننده باید از ورودی‌ها و رله‌ها مستقل باشند.
+
+```bash
+pvnetwork protect mesh --help
+pvnetwork protect hop --help
+pvnetwork protect service --help
+pvnetwork protect enroll --help
+```
+
+روی هر واسط، `hop` را با فایل همان واسط و روی مقصد، `service` را با فایل مقصد اجرا کنید. روی کنترل‌کننده، `sudo pvnetwork protect enroll ./panel.json` را برای یک پروفایل تازه اجرا کنید. فرمان‌های واسط و سرویس در پیش‌زمینه اجرا می‌شوند. پس از تأیید هر دو مسیر، ورودی محافظت‌شده را در پنل بسازید. ترافیک را فقط از برنامه‌ای که خودتان انتخاب می‌کنید وارد آن کنید.
+
+- **پشتیبان آماده** داده را از یک مسیر می‌فرستد و مسیر دیگر را آماده نگه می‌دارد. انتخاب پیشنهادی برای حجم زیاد است.
+- **ارسال هم‌زمان** همان داده را در هر دو مسیر می‌فرستد. برای اتصال حساس به مکث مناسب است و ممکن است ترافیک روی شبکه را تقریباً دو برابر کند.
+- **کلاستر ایران و DNS** مقصد اتصال‌های جدید را انتخاب می‌کنند. نشست عادیِ برقرارشده خارج از ورودی محافظت‌شده منتقل نمی‌شود. قطع خودِ کنترل‌کننده، میزبان سرویس یا هر دو مسیر فراتر از مهلت بازیابی می‌تواند نشست محافظت‌شده را هم قطع کند.
+
+## عملیات روزانه
+
+| کار | فرمان |
+| --- | --- |
+| منوی مدیریت و وضعیت | `pvnetwork` و `pvnetwork status` |
+| راهنمای اتصال | `pvnetwork access` |
+| فعال‌سازی ورود دومرحله‌ای | `sudo pvnetwork mfa enable` |
+| پشتیبان رمزگذاری‌شده از طرح‌ها | `sudo pvnetwork backup` |
+| اعتبارسنجی پشتیبان | `sudo pvnetwork verify FILE` |
+| فعال‌سازی ربات مدیریت یا هشدارها | `sudo pvnetwork bot enable` یا `sudo pvnetwork alerts enable` |
+| آزمون موقت محلی روی سوکت‌های جدا | `pvnetwork protect benchmark` |
+
+هنگام فعال‌سازی ربات، در پایانهٔ خصوصی شناسه‌های مدیر و مشاهده‌گر را جدا مشخص کنید. در چت خصوصی ربات از `/help` شروع کنید. تغییرات مدیریتی به تأیید جدا نیاز دارند. برای بررسی مصرف پنل، «سلامت و رویدادها» و «سنجش ۵ ثانیه‌ای» را بزنید. ورودی‌های موقت پس از توقف فرایند پنل باید دوباره ساخته شوند. پشتیبان طرح‌ها همهٔ وضعیت زنده و نشست‌ها را ذخیره نمی‌کند.
+
+## سازگاری و مالکیت
+
+پنل، مدیریت مسیر و رله‌های داخلی در همین درخت کد قرار دارند. هستهٔ امضاشدهٔ RC.16 هنگام نصب با کلید انتشار، امضا و هش بررسی می‌شود. بستهٔ پنل هش ثابت دارد و امضای انتشار جداگانه ندارد. [مجوز قلم](src/Setup/OFL.txt) و اطلاعات وابستگی‌های نصب حفظ شده‌اند.
+
+پروفایل‌های جانبی اختیاری‌اند و به فایل‌های اجرایی جداگانه و مجوز خودشان نیاز دارند. آن فایل‌ها در این بسته توزیع نمی‌شوند. شناسه‌های فعلی فرمان `engine create` و `engine run` به ترتیب نوع اتصال، `tls`، `reverse` و `fixed` هستند. فرمان‌های قدیمی را از راهنمای پنل دوباره بسازید. پروفایل‌های نصب‌شده به‌صورت خودکار تغییر نمی‌کنند. برای انتقال‌های بدون رمزگذاری داخلی از شبکهٔ خصوصی و حفاظت سرتاسری سرویس استفاده کنید.
+
+```bash
+pvnetwork engine pins
+pvnetwork engine create --help
+pvnetwork engine run --help
+```
+
+فایل‌های سازگار را در یک پوشهٔ اختصاصی بگذارید. فایل اجرایی بدون تغییر نام و با تطبیق SHA-256 انتخاب می‌شود. اجرای افزونه با کاربر محدود انجام می‌شود. برای ساخت مجدد بسته و بررسی یکسان بودن آن، [راهنمای آزمون](GUIDE.md) را بخوانید.

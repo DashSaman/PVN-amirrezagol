@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.woff2 binary
+*.sig binary
+*.pem binary
+*.zip binary
+src/Signed/** -text

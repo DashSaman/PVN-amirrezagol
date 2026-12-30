@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>پیوی نتورک | مدیریت تونل‌ها</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/dashboard.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/ingress.js"></script>
+  <script defer src="/console.js"></script>
+</head>
+<body class="locked">
+<section class="signin" id="signin" aria-labelledby="signinTitle">
+  <div class="signCard">
+    <div class="signTop"><div class="brand" dir="ltr"><svg width="37" height="37" viewBox="0 0 42 42" aria-hidden="true"><path fill="#42e4bd" d="M2 9h11l9 15 9-15h10L25 36h-7z"/><path fill="#38a0ff" d="M16 5h11l-5.5 10z"/></svg><span dir="rtl" class="pvWordmark">پیوی نتورک</span></div><span id="accessKind">مدیریت شبکه</span></div>
+    <div class="signArt" aria-hidden="true"><svg viewBox="0 0 380 92" fill="none">
+      <g stroke="currentColor" stroke-width="1.5"><path d="M0 56H86Q102 56 113 40T141 24H240Q256 24 266 40T296 56H380"/><path opacity=".6" d="M0 56H86Q102 56 115 68T147 80H234Q252 80 265 68T296 56H380" stroke-dasharray="4 5"/><path d="M190 24V80" opacity=".45"/></g>
+      <g fill="#1e252c" stroke="currentColor" stroke-width="2.5"><circle cx="60" cy="56" r="6"/><circle cx="320" cy="56" r="6"/><circle cx="190" cy="80" r="5"/><circle cx="190" cy="24" r="20"/></g><path d="M183 24l5 5 10-11" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></div>
+    <h1 id="signinTitle">ورود به پنل مدیریت</h1>
+    <p>با حساب مدیر، تونل‌ها و وضعیت سرورها را ببینید.</p>
+    <form id="account">
+      <label>نام کاربری<input name="username" id="username" dir="ltr" autocomplete="username" spellcheck="false" maxlength="64" required></label>
+      <label>رمز عبور<span class="passField"><input name="password" id="password" type="password" autocomplete="current-password" maxlength="128" dir="ltr" required><button type="button" class="plain" id="reveal" aria-pressed="false">نمایش</button></span></label>
+      <details id="otpGroup"><summary>ورود دومرحله‌ای · 2FA</summary>
+      <label>کد ۶ رقمی<input type="text" id="pvOtp" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label></details>
+      <p role="alert" id="signAlert" hidden></p>
+      <button type="submit" class="primary" id="signGo">ورود به پنل <span aria-hidden="true">←</span></button>
+    </form>
+  </div>
+</section>
+
+<div class="shell">
+  <aside class="nav" id="nav">
+    <div class="brand" dir="ltr"><svg width="37" height="37" viewBox="0 0 42 42" aria-hidden="true"><path fill="#42e4bd" d="M2 9h11l9 15 9-15h10L25 36h-7z"/><path fill="#38a0ff" d="M16 5h11l-5.5 10z"/></svg><span dir="rtl" class="pvWordmark">پیوی نتورک</span></div>
+    <div class="menuTitle">نمای کلی</div>
+    <nav id="menu">
+      <button data-page="home"><i data-icon="grid"></i>داشبورد</button>
+      <button data-page="links"><i data-icon="link"></i>تونل‌ها</button>
+      <button data-page="nodes"><i data-icon="server"></i>سرورها</button>
+      <button data-page="cluster"><i data-icon="network"></i>کلاستر خروجی</button>
+      <button data-page="ingress"><i data-icon="switch"></i>کلاستر ایران</button>
+    </nav>
+    <div class="menuTitle">ابزارها</div>
+    <button id="openWizard"><i data-icon="plus"></i>راه‌اندازی تونل</button>
+    <button id="guide"><i data-icon="help"></i>راهنمای نصب</button>
+    <button id="opsOpen"><i data-icon="shield"></i>سلامت و رویدادها</button><button id="signOut"><i data-icon="lock"></i>خروج از حساب</button><div class="navEnd"><div><i data-icon="shield"></i>هستهٔ امضاشده <bdi>RC.16</bdi></div><small>Community · پیش‌نمایش رایگان</small></div>
+  </aside>
+  <div id="shade" hidden></div>
+  <div class="workspace">
+    <header class="top">
+      <button id="hamburger" aria-controls="nav" aria-expanded="false" class="square" aria-label="باز کردن منو"><i data-icon="menu"></i></button>
+      <div class="pageHeading"><span class="pvMobileLogo">پیوی نتورک</span><h1 id="pageTitle">داشبورد</h1><span id="mode"><span class="dot"></span><span id="modeLabel">پنل لینوکس</span></span></div>
+      <div class="tools"><button id="sun" class="square" aria-label="تغییر رنگ پنل"><i data-icon="sun"></i></button>
+      <button id="refresh" class="square" aria-label="بازخوانی وضعیت"><i data-icon="refresh"></i></button>
+      <button id="new" class="primary"><i data-icon="plus"></i>تونل جدید</button></div>
+    </header>
+    <main id="dashboard"></main>
+    <div id="toast" role="status" hidden></div>
+  </div>
+</div>
+<dialog id="setup" aria-labelledby="title">
+<button type="button" class="square" id="closeSetup" aria-label="بستن"><i data-icon="close"></i></button>
+<main class="wrap">
+  <div class="heading">
+    <div><h1 id="title" tabindex="-1">ساخت تونل جدید</h1><p id="subtitle">مشخصات سرورها را وارد کنید. قبل از نصب، پورت‌ها و نتیجهٔ بررسی را می‌بینید.</p></div>
+    <button class="light" type="button" id="sample" hidden><i data-icon="wand"></i>پر کردن با اطلاعات نمونه</button>
+  </div>
+  <ol id="steps" aria-label="مراحل ساخت تونل">
+    <li><span>۱</span>سرورها</li><li><span>۲</span>احراز هویت</li><li><span>۳</span>تأیید و نصب</li><li><span>۴</span>نتیجه</li>
+  </ol>
+  <div class="layout">
+    <div class="panel stage">
+      <div id="notice" role="alert" hidden></div>
+      <form id="inputs" hidden novalidate>
+        <div id="typeChoice" class="seg"><button type="button" data-kind="single" aria-pressed="true">تونل ساده</button><button type="button" data-kind="pool" aria-pressed="false">کلاستر چندسروری</button></div>
+        <div id="policy" hidden>
+          <div class="pairFields"><label>کشور خروجی<select id="country"><option value="DE">آلمان</option><option value="FI">فنلاند</option><option value="TR">ترکیه</option><option value="US">آمریکا</option><option value="NL">هلند</option><option value="FR">فرانسه</option><option value="GB">بریتانیا</option><option value="CA">کانادا</option><option value="OTHER">کشور دیگر</option></select></label>
+          <label>انتخاب مسیر<select id="strategy"><option value="best-path">بهترین مسیر</option><option value="active-standby">اصلی و پشتیبان</option><option value="active-active">تقسیم وزنی</option></select></label></div>
+          <label hidden id="customWrap">کد دوحرفی کشور<input id="customCountry" dir="ltr" maxlength="2" placeholder="AT"></label>
+          <p id="strategyHint"></p>
+        </div>
+        <div id="nodes"></div>
+        <button id="addGateway" class="plain" hidden type="button"><i data-icon="plus"></i>افزودن سرور خارج</button>
+        <details id="settings">
+          <summary><i data-icon="sliders"></i>تنظیمات پیشرفته<span class="hint">اختیاری</span><i data-icon="down"></i></summary>
+          <div class="advanced" id="advanced"></div>
+        </details>
+        <div class="actions"><button id="identify" class="primary">ادامه و بررسی سرورها<i data-icon="arrow"></i></button></div>
+      </form>
+      <form id="credentials" hidden autocomplete="off">
+        <h2>تأیید هویت سرورها</h2>
+        <p id="authHelp">اثر انگشت هر سرور را از کنسول معتبر آن بگیرید. فقط پس از تطبیق تمام کلیدها، رمزها به سرورها ارسال می‌شوند.</p>
+        <div id="authNodes"></div>
+        <div class="actions"><button class="primary" id="preflight">بررسی پیش از نصب<i data-icon="arrow"></i></button><button type="button" class="secondary" id="back">بازگشت</button></div>
+      </form>
+      <form id="review" hidden>
+        <h2 id="reviewTitle">تأیید نصب</h2>
+        <div id="preview"></div>
+        <label class="check" id="agreement"><input type="checkbox" id="confirm">ایجاد سرویس مستقل روی سرورهای انتخابی را تأیید می‌کنم.</label>
+        <div id="haOffer" hidden><label class="check"><input type="checkbox" id="haConsent">نشست این ورودی برای کلاستر ایران در حافظه باز بماند. فقط از این طرح مستقل استفاده می‌کنم.</label><button type="button" class="secondary" disabled id="haAdd">افزودن به کلاستر ایران</button></div><div hidden id="pvOffer"><label class="check"><input type="checkbox" id="pvConsent">نشست این طرح در حافظهٔ پنل برای ورودی‌های جدید باز بماند.</label><button type="button" class="secondary" disabled id="pvAttach">افزودن به مسیرهای قابل انتخاب</button></div>
+        <div class="actions"><button class="primary" disabled id="apply">نصب و ساخت تونل<i data-icon="arrow"></i></button><button type="button" class="secondary" hidden id="watch">پایش مسیرها</button><button type="button" class="secondary" hidden id="test">فقط تست اتصال</button><button type="button" class="secondary" id="reset">انصراف</button></div>
+      </form>
+      <section id="monitor" hidden>
+      <h2>پایش مسیرهای همین طرح</h2>
+      <p>تا ۱۵ دقیقه، هر ۱۰ ثانیه وضعیت مسیرها از سرور ایران خوانده می‌شود. نرخ ترافیک از اختلاف دو نمونه به دست می‌آید. برای بستن نشست‌های SSH دکمهٔ «پایان پایش» را بزنید.</p>
+      <div id="observations" aria-live="polite"></div>
+      <div class="actions"><button type="button" class="secondary" id="poll">بازخوانی</button><button type="button" class="primary" id="stopWatch">پایان پایش</button></div>
+    </section>
+    <section id="progress" hidden>
+        <h2>در حال راه‌اندازی تونل</h2>
+        <p>تا پایان بررسی، این صفحه و پنجرهٔ اجرا را باز نگه دارید.</p>
+        <ol id="tasks"><li>بررسی دوبارهٔ ظرفیت و پورت‌ها</li><li>راه‌اندازی سرور خارج</li><li>راه‌اندازی سرور ایران</li><li>آزمون مسیر، HTTPS و DNS</li></ol>
+      </section>
+      <section id="result" hidden>
+        <div class="bigicon"><i data-icon="check"></i></div>
+        <h2 id="successTitle">تونل آماده است</h2><p id="successText"></p>
+        <div id="summary"></div>
+        <div class="actions"><button class="primary" id="another"><i data-icon="plus"></i>تونل جدید</button><button class="secondary" id="recheck">بررسی مجدد</button></div>
+      </section>
+      <div role="status" id="busy" hidden></div>
+    </div>
+    <aside class="panel mini">
+      <h3>مسیر تونل</h3>
+      <div id="smallMap"></div>
+      <dl id="facts">
+        <div><dt>امنیت ارتباط</dt><dd dir="ltr">mTLS</dd></div>
+        <div><dt>پورت تونل</dt><dd id="port">خودکار</dd></div>
+        <div><dt>خروجی ایران</dt><dd id="outlet" dir="ltr">SOCKS5</dd></div>
+      </dl>
+      <button class="plain" id="wizardGuide" type="button"><i data-icon="help"></i>راهنمای نصب</button>
+    </aside>
+  </div>
+  <footer><span><i data-icon="lock"></i><span id="privacy">رمزهای SSH در طرح نصب ذخیره نمی‌شوند.</span></span><bdi>PVNT Easy · RC.16</bdi></footer>
+</main>
+</dialog>
+<dialog id="help" aria-labelledby="guideTitle">
+  <div class="dialogHead"><h2 id="guideTitle">راهنمای نصب</h2><button id="dismiss" aria-label="بستن راهنما" class="plain"><i data-icon="close"></i></button></div>
+  <div id="guideBody">
+    <details open><summary>از کجا شروع کنم؟</summary>
+      <p>با نام کاربری و رمز مدیر وارد شوید. برای دسترسی اینترنتی، گواهی معتبر و دامنهٔ جدا لازم است. برای نصب روی تمام اعضای یک طرح، همین یک پنل کافی است.</p>
+      <p>یک سرور ایران و یک تا چهار سرور خارج با Linux x86_64، ‏systemd نسخهٔ ۲۴۹ به بالا، cgroup v2، پایتون ۳، OpenSSL روی ایران و دسترسی root یا sudo بدون درخواست رمز لازم است. نسخهٔ Community برای ایجاد تونل رایگان است. ابزارهای curl و ss را روی سرورها آماده کنید. روی سرور خارج، آدرس واردشده باید روی خود دستگاه موجود باشد.</p>
+    </details>
+    <details><summary>کلاستر چطور کار می‌کند؟</summary><p>برای هر کلاستر یک سرور ایران و دو تا چهار خروجی هم‌کشور لازم است. در حالت «بهترین مسیر» کیفیت مسیر تعیین‌کننده است. «اصلی و پشتیبان» از اولین سرور سالم با اولویت اصلی استفاده می‌کند. «تقسیم وزنی» اتصال‌های جدید را با وزن‌های دلخواه بین مسیرهای سالم تقسیم می‌کند.</p><p>قبل از نصب کلاستر، کشور هر خروجی با سرویس Cloudflare بررسی می‌شود. در خرابی فیزیکی احتمال قطع نشست قبلی وجود دارد. کلاستر تازه مستقل است و تونل‌های قبلی را با هم ادغام نمی‌کند.</p></details>
+    <details><summary>چطور دو ورودی ایران داشته باشم؟</summary>
+      <p>برای هر سرور ایران یک طرح مستقل بسازید. در «کلاستر ایران» طرح اصلی و بعد پشتیبان را بررسی کنید. در هر طرح فعال، «افزودن به کلاستر ایران» را بزنید. لازم است خروجی همهٔ طرح‌ها در یک کشور باشد.</p>
+      <p>در حالت محلی برنامهٔ روی میزبان پنل را به آدرس مشترک SOCKS5 وصل کنید. میزبان پنل باید مستقل از ورودی‌ها باشد. این ورودی مخصوص TCP است. برای جابه‌جایی دامنه، سرویس HTTPS مستقل روی همهٔ ورودی‌ها و یک نام اختصاصی تازه در Cloudflare لازم است. تغییر DNS پس از انقضای کش دیده می‌شود.</p>
+      <p>نشست روی میزبان خاموش ممکن است قطع شود. ترافیک کاربران سرویس قبلی و نام‌های موجود جابه‌جا نمی‌شوند.</p>
+    </details>
+    <details><summary>اثر انگشت را از کجا بگیرم؟</summary><p>از کنسول امن شرکت میزبان یا مدیر سرور بگیرید. در مرحلهٔ دوم دستور مناسب کلید هر سرور نمایش داده می‌شود. از خروجی آن، قسمت شروع‌شده با <bdi>SHA256:</bdi> را وارد کنید. اگر کلیدها متفاوت‌اند، ادامه ندهید.</p></details>
+    <details><summary>نصب چه تغییری می‌دهد؟</summary><p>پنل یک سرویس مستقل روی هر میزبان می‌سازد. پورت TCP پیشنهادی روی سرور خارج باید از ایران قابل دسترس باشد. فایروال و مسیرهای قبلی عوض نمی‌شوند. ظرفیت دستگاه بین سرویس‌ها مشترک است.</p></details>
+    <details><summary>بعد از نصب چطور از تونل استفاده کنم؟</summary><p>آدرس SOCKS5 در نتیجه فقط روی خود سرور ایران قابل استفاده است. آن را در برنامهٔ روی همان سرور تنظیم کنید. این پنل ترافیک سرویس‌های قبلی را خودکار جابه‌جا نمی‌کند. برای آزمون دوباره، همان طرح را بررسی و «فقط تست اتصال» را انتخاب کنید.</p></details>
+    <details><summary>اگر نصب قطع شد چه کنم؟</summary><p>در همین پنل، از «بررسی و ادامه» روی همان طرح، هویت همهٔ سرورها را دوباره بررسی کنید. پنل طرح رمزگذاری‌شده را پیدا می‌کند. فایل‌های بازیابی در <bdi>/var/lib/pvnetwork-panel</bdi> را نگه دارید. اگر نتیجه نامشخص بود ابتدا وضعیت همهٔ اعضا را بررسی کنید.</p></details>
+  </div>
+  <button id="closeHelp" class="primary">متوجه شدم</button>
+</dialog>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="dialogHead"><h2 id="detailTitle"></h2><button class="square" id="closeDetail" aria-label="بستن"><i data-icon="close"></i></button></div><div id="detailBody"></div></dialog>
+</body>
+</html>

@@ -1,0 +1,945 @@
+{
+  "date": "2026-12-30",
+  "environment": "Ubuntu 24.04, WSL2, 12 virtual CPUs, isolated network namespaces",
+  "directionOrder": [
+    "upload",
+    "download"
+  ],
+  "delayMsPerDirection": 40,
+  "sampleIntervalMs": 200,
+  "availabilityFields": [
+    "readyStreams",
+    "migrations",
+    "interrupted"
+  ],
+  "runs": [
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 1,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        82.87,
+        82.66,
+        81.68,
+        81.63,
+        81.46,
+        81.46,
+        81.41
+      ],
+      "echoFirstMs": 331.13,
+      "upMBps": 48.925,
+      "downMBps": 15.948,
+      "seconds": 20.7856,
+      "rateMBps": 24.055,
+      "cpuPctCore": {
+        "entry": 11.162,
+        "edge-1": 6.88,
+        "edge-2": 0.144,
+        "relay-1": 6.639,
+        "relay-2": 0.192,
+        "service": 11.306
+      },
+      "sumCPU": 36.323,
+      "sumSampledRssMiB": 198.34,
+      "entryRssMiB": 63.17,
+      "samples": 103,
+      "entryInterfaceBytes": 503090847,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 1,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        83.56,
+        82.24,
+        81.36,
+        81.1,
+        81.4,
+        81.59,
+        81.41
+      ],
+      "echoFirstMs": 329.21,
+      "upMBps": 48.86,
+      "downMBps": 49.186,
+      "seconds": 10.1994,
+      "rateMBps": 49.023,
+      "cpuPctCore": {
+        "entry": 19.315,
+        "edge-1": 7.255,
+        "edge-2": 0.098,
+        "relay-1": 10.099,
+        "relay-2": 0.196,
+        "service": 22.648
+      },
+      "sumCPU": 59.611,
+      "sumSampledRssMiB": 142.71,
+      "entryRssMiB": 53.45,
+      "samples": 51,
+      "entryInterfaceBytes": 502561094,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 1,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        82.55,
+        82.69,
+        81.17,
+        81.59,
+        81.21,
+        81.44,
+        81.73
+      ],
+      "echoFirstMs": 330.69,
+      "upMBps": 39.559,
+      "downMBps": 42.261,
+      "seconds": 12.2353,
+      "rateMBps": 40.865,
+      "cpuPctCore": {
+        "entry": 19.861,
+        "edge-1": 5.558,
+        "edge-2": 5.394,
+        "relay-1": 6.865,
+        "relay-2": 6.947,
+        "service": 25.827
+      },
+      "sumCPU": 70.452,
+      "sumSampledRssMiB": 145.24,
+      "entryRssMiB": 63.31,
+      "samples": 61,
+      "entryInterfaceBytes": 1004855981,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 1,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        81.72,
+        81.48,
+        81.67,
+        81.69,
+        81.43,
+        81.4,
+        81.79
+      ],
+      "echoFirstMs": 333.13,
+      "upMBps": 40.244,
+      "downMBps": 25.21,
+      "seconds": 16.1288,
+      "rateMBps": 31.0,
+      "cpuPctCore": {
+        "entry": 19.282,
+        "edge-1": 8.68,
+        "edge-2": 9.238,
+        "relay-1": 9.734,
+        "relay-2": 10.416,
+        "service": 22.692
+      },
+      "sumCPU": 80.042,
+      "sumSampledRssMiB": 222.68,
+      "entryRssMiB": 74.54,
+      "samples": 78,
+      "entryInterfaceBytes": 1005726757,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 2,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        84.49,
+        82.76,
+        81.01,
+        81.16,
+        81.6,
+        81.65,
+        81.22
+      ],
+      "echoFirstMs": 331.49,
+      "upMBps": 39.556,
+      "downMBps": 32.83,
+      "seconds": 13.9351,
+      "rateMBps": 35.881,
+      "cpuPctCore": {
+        "entry": 18.801,
+        "edge-1": 9.329,
+        "edge-2": 8.97,
+        "relay-1": 10.118,
+        "relay-2": 9.616,
+        "service": 22.748
+      },
+      "sumCPU": 79.582,
+      "sumSampledRssMiB": 218.18,
+      "entryRssMiB": 74.88,
+      "samples": 69,
+      "entryInterfaceBytes": 1005788168,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 2,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        83.37,
+        83.31,
+        81.23,
+        81.62,
+        81.55,
+        82.0,
+        81.43
+      ],
+      "echoFirstMs": 331.87,
+      "upMBps": 46.964,
+      "downMBps": 41.589,
+      "seconds": 11.3345,
+      "rateMBps": 44.113,
+      "cpuPctCore": {
+        "entry": 19.498,
+        "edge-1": 5.205,
+        "edge-2": 4.941,
+        "relay-1": 6.793,
+        "relay-2": 6.705,
+        "service": 23.38
+      },
+      "sumCPU": 66.522,
+      "sumSampledRssMiB": 154.77,
+      "entryRssMiB": 63.94,
+      "samples": 57,
+      "entryInterfaceBytes": 1004674312,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 2,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        83.87,
+        82.81,
+        81.48,
+        81.93,
+        81.46,
+        81.79,
+        82.15
+      ],
+      "echoFirstMs": 332.79,
+      "upMBps": 48.993,
+      "downMBps": 49.187,
+      "seconds": 10.1854,
+      "rateMBps": 49.09,
+      "cpuPctCore": {
+        "entry": 19.44,
+        "edge-1": 6.48,
+        "edge-2": 0.098,
+        "relay-1": 9.72,
+        "relay-2": 0.196,
+        "service": 21.6
+      },
+      "sumCPU": 57.534,
+      "sumSampledRssMiB": 140.95,
+      "entryRssMiB": 53.0,
+      "samples": 51,
+      "entryInterfaceBytes": 502669296,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 2,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        81.64,
+        81.48,
+        81.48,
+        81.27,
+        81.27,
+        81.37,
+        81.33
+      ],
+      "echoFirstMs": 331.48,
+      "upMBps": 49.188,
+      "downMBps": 49.185,
+      "seconds": 10.1654,
+      "rateMBps": 49.186,
+      "cpuPctCore": {
+        "entry": 18.297,
+        "edge-1": 11.018,
+        "edge-2": 0.098,
+        "relay-1": 13.575,
+        "relay-2": 0.098,
+        "service": 18.494
+      },
+      "sumCPU": 61.58,
+      "sumSampledRssMiB": 198.58,
+      "entryRssMiB": 62.88,
+      "samples": 51,
+      "entryInterfaceBytes": 503174555,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 3,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        83.46,
+        82.18,
+        81.28,
+        81.6,
+        81.37,
+        81.44,
+        81.34
+      ],
+      "echoFirstMs": 328.23,
+      "upMBps": 49.192,
+      "downMBps": 49.184,
+      "seconds": 10.1651,
+      "rateMBps": 49.188,
+      "cpuPctCore": {
+        "entry": 18.986,
+        "edge-1": 11.51,
+        "edge-2": 0.098,
+        "relay-1": 12.887,
+        "relay-2": 0.197,
+        "service": 18.495
+      },
+      "sumCPU": 62.173,
+      "sumSampledRssMiB": 198.65,
+      "entryRssMiB": 62.98,
+      "samples": 50,
+      "entryInterfaceBytes": 503166512,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-warm",
+      "trial": 3,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        82.38,
+        81.16,
+        81.16,
+        81.09,
+        81.49,
+        81.34,
+        81.22
+      ],
+      "echoFirstMs": 329.68,
+      "upMBps": 49.192,
+      "downMBps": 48.797,
+      "seconds": 10.2054,
+      "rateMBps": 48.994,
+      "cpuPctCore": {
+        "entry": 16.952,
+        "edge-1": 5.683,
+        "edge-2": 0.196,
+        "relay-1": 8.427,
+        "relay-2": 0.098,
+        "service": 17.54
+      },
+      "sumCPU": 48.896,
+      "sumSampledRssMiB": 141.96,
+      "entryRssMiB": 53.01,
+      "samples": 52,
+      "entryInterfaceBytes": 502759443,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 3,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        82.46,
+        82.48,
+        81.02,
+        81.59,
+        81.05,
+        81.33,
+        81.24
+      ],
+      "echoFirstMs": 328.26,
+      "upMBps": 42.107,
+      "downMBps": 46.948,
+      "seconds": 11.2623,
+      "rateMBps": 44.396,
+      "cpuPctCore": {
+        "entry": 19.445,
+        "edge-1": 3.64,
+        "edge-2": 5.683,
+        "relay-1": 4.617,
+        "relay-2": 7.547,
+        "service": 24.506
+      },
+      "sumCPU": 65.438,
+      "sumSampledRssMiB": 173.62,
+      "entryRssMiB": 63.04,
+      "samples": 57,
+      "entryInterfaceBytes": 861978452,
+      "ingressQuota": "20000 100000",
+      "bundle": "aacaec1663c6f8c3d0798cf4a2c56afa6a09d70afa82f097fcfe2012135d7d66",
+      "label": "new"
+    },
+    {
+      "availability": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "profile": "pvn-mirror",
+      "trial": 3,
+      "bytesPerDirection": 250000000,
+      "targetMBps": 50,
+      "sha256": "8eecb24706be2d2ac96a31009145713ff691b2506d457dca84d91b4f6aa18e0a",
+      "rttMs": [
+        84.07,
+        82.84,
+        81.54,
+        81.78,
+        81.67,
+        81.4,
+        81.34
+      ],
+      "echoFirstMs": 331.4,
+      "upMBps": 36.456,
+      "downMBps": 44.838,
+      "seconds": 12.4332,
+      "rateMBps": 40.215,
+      "cpuPctCore": {
+        "entry": 18.499,
+        "edge-1": 10.215,
+        "edge-2": 6.434,
+        "relay-1": 11.26,
+        "relay-2": 6.917,
+        "service": 25.094
+      },
+      "sumCPU": 78.419,
+      "sumSampledRssMiB": 232.32,
+      "entryRssMiB": 74.37,
+      "samples": 60,
+      "entryInterfaceBytes": 765569425,
+      "ingressQuota": "20000 100000",
+      "bundle": "fb8c58b1c7d9b62e1f099ff1b5f5e7629887d55b1750f09538cb4c77221df80b",
+      "label": "before"
+    }
+  ]
+}
